@@ -1,3 +1,4 @@
+// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -221,7 +222,6 @@ test('a delivered explainer ends its reply with a descriptive absolute-path link
 
 test('every README documents the once-per-conversation default and all mode switches', () => {
   const readmes = {
-    'README.md': /once per conversation/,
     'README_EN.md': /once per conversation/,
     'README_ZH.md': /每次对话最多提一次/,
     'README_JA.md': /会話につき一度だけ/,
