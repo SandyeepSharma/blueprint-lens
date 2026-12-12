@@ -1,3 +1,4 @@
+// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -398,7 +399,7 @@ test('package, lockfile, Skill metadata, escaped Shields badge, and public docs 
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /package-lock\.json must match 2\.13\.0-dev\.0/);
     assert.match(result.stderr, /SKILL\.md metadata version 2\.12 must map to package 2\.13\.0-dev\.0/);
-    assert.match(result.stderr, /README\.md must advertise development identity v2\.13\.0-dev\.0/);
+    assert.match(result.stderr, /README_EN\.md must advertise development identity v2\.13\.0-dev\.0/);
     assert.match(result.stderr, /README_JA\.md must advertise development identity v2\.13\.0-dev\.0/);
     assert.match(result.stderr, /docs\/index\.html must advertise development identity v2\.13\.0-dev\.0/);
     assert.match(result.stderr, /docs\/start\.html must advertise development identity v2\.13\.0-dev\.0/);

@@ -1,3 +1,4 @@
+// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -140,7 +141,7 @@ test('Export menu preserves authored reach until genuine outside dismissal', {
   }
   await checkArtifact(file);
   const repoRoot = path.resolve(skillRoot, '..');
-  const readme = fs.readFileSync(path.join(repoRoot, 'README.md'), 'utf8');
+  const readme = fs.readFileSync(path.join(repoRoot, 'README_EN.md'), 'utf8');
   const links = new Set(Array.from(readme.matchAll(/\]\((examples\/[^)\s]+\.html)\)/g), match => match[1]));
   const examples = fs.readdirSync(path.join(repoRoot, 'examples'))
     .filter(name => name.endsWith('.architecture.json'))

@@ -1,3 +1,4 @@
+// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -17,16 +18,6 @@ const assetPath = path.join(repoRoot, 'docs', 'assets', 'archify-live-proof.gif'
 const receiptPath = path.join(repoRoot, 'docs', 'assets', 'archify-live-proof.json');
 
 const readmeLanguages = [
-  {
-    file: 'README.md',
-    href: './README.md',
-    label: 'English',
-    demos: '## See Archify in action',
-    preview: '## Preview',
-    quickStart: '## Quick start',
-    contributing: '## Contributing',
-    noRepository: /No repository is required/,
-  },
   {
     file: 'README_EN.md',
     href: './README.md',
@@ -415,11 +406,6 @@ test('all README languages show the brand mark and localized launch video', () =
       ? /https:\/\/archify\.si\/zh\/gallery(?=[?#)"])/
       : /https:\/\/archify\.si\/gallery(?=[?#)"])/);
   }
-  assert.equal(
-    fs.readFileSync(path.join(repoRoot, 'README.md'), 'utf8'),
-    fs.readFileSync(path.join(repoRoot, 'README_EN.md'), 'utf8'),
-    'README.md and README_EN.md must stay synchronized',
-  );
 });
 
 test('README installation tables contain a complete DeepSeek Harness row', () => {

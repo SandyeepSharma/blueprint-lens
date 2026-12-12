@@ -1,3 +1,4 @@
+// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
 // Golden-file harness for the archify renderers. No test framework needed:
 // renderers are deterministic, so fresh renders must match the checked-in
 // example HTML aside from platform checkout line endings. Also covers schema enforcement (negative cases),
@@ -249,7 +250,7 @@ check('SKILL.md metadata version matches package.json major.minor',
   !!packageMajorMinor && skillVersion === packageMajorMinor,
   `SKILL.md says ${skillVersion}, package.json says ${pkg.version}`);
 
-for (const readmeName of ['README.md', 'README_EN.md', 'README_ZH.md', 'README_JA.md']) {
+for (const readmeName of ['README_EN.md', 'README_ZH.md', 'README_JA.md']) {
   const readme = fs.readFileSync(path.join(repoRoot, readmeName), 'utf8');
   const badgeVersions = shieldsBadgeMessages(readme, 'version');
   check(`${readmeName} badge matches package.json version`,

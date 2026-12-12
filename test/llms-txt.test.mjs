@@ -1,3 +1,4 @@
+// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,7 +12,6 @@ const discovery = 'npx -y skills@latest add https://archify.si --list --full-dep
 const doctor = 'node <installed-path>/bin/archify.mjs doctor';
 
 const readmes = [
-  ['README.md', '## Quick start', '### 1. Install', 'Thanks to everyone who helped build Archify'],
   ['README_EN.md', '## Quick start', '### 1. Install', 'Thanks to everyone who helped build Archify'],
   ['README_ZH.md', '## 快速开始', '### 1. 安装', '感谢每一位参与构建 Archify 的人'],
   ['README_JA.md', '## クイックスタート', '### 1. インストール', 'Archify の開発を支えてくれたすべての人に感謝します'],
