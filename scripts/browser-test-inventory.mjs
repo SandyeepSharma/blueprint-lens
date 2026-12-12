@@ -28,6 +28,7 @@ export const browserTestFiles = [
   'route-probe-browser.test.mjs',
   'focus-browser.test.mjs',
   'passport-explanation-browser.test.mjs',
+  'component-details-browser.test.mjs', // Blueprint Lens
   'passport-payload-browser.test.mjs',
   'svg-export-img-browser.test.mjs',
   'drilldown-context-browser.test.mjs',

@@ -116,7 +116,7 @@ For a repository investigation, run `node bin/archify.mjs code-analysis prepare 
 
 ## Optional viewer capabilities
 
-Architecture, Workflow, Sequence, Dataflow and Lifecycle nodes may carry optional plain-text `explanation` (1–1200 characters). The focused Semantic Passport offers Explain; prose stays outside canonical SVG and visual exports. Omit the field when the existing label, sublabel and sources are sufficient.
+Architecture, Workflow, Sequence, Dataflow and Lifecycle nodes may carry optional plain-text `explanation` (1–1200 characters). The focused Semantic Passport offers Explain; prose stays outside canonical SVG and visual exports. Omit the field when the existing label, sublabel and sources are sufficient. Blueprint Lens: the same node types may also carry optional `details` for the component details panel, which opens when a reader selects the node: `what` and `why` (each up to 600 characters), `owner`, `stack` (up to 12 short strings), `criticality` (`low`, `medium`, `high` or `critical`) and `links` (up to 6 `{label, href}` with absolute http(s) URLs). Author `why` from evidence the user gave or the repository shows; never invent owners, links or criticality. Like `explanation`, details stay out of the SVG and visual exports.
 
 Omit `meta.animation`. The Viewer’s Live/Still button controls playback, and the Viewer starts in Still when the reader has no saved preference.
 

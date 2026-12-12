@@ -488,5 +488,17 @@
   "viewer.feedback.star": "Star geben",
   "viewer.feedback.starLabel": "Archify auf GitHub einen Stern geben",
   "viewer.feedback.starTitle": "Archify auf GitHub unterstützen",
-  "viewer.feedback.starBody": "Jeder Stern hilft uns, das Projekt offen weiterzuentwickeln."
+  "viewer.feedback.starBody": "Jeder Stern hilft uns, das Projekt offen weiterzuentwickeln.",
+  "viewer.passport.details": "Komponentendetails",
+  "viewer.passport.details.what": "Was es ist",
+  "viewer.passport.details.why": "Warum es existiert",
+  "viewer.passport.details.owner": "Verantwortlich",
+  "viewer.passport.details.stack": "Technologien",
+  "viewer.passport.details.criticality": "Kritikalität",
+  "viewer.passport.details.links": "Links",
+  "viewer.passport.details.notes": "Notizen",
+  "viewer.passport.details.criticality.low": "Niedrig",
+  "viewer.passport.details.criticality.medium": "Mittel",
+  "viewer.passport.details.criticality.high": "Hoch",
+  "viewer.passport.details.criticality.critical": "Kritisch"
 }

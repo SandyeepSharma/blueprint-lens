@@ -488,5 +488,17 @@
   "viewer.feedback.star": "Star を付ける",
   "viewer.feedback.starLabel": "GitHub で Archify にスターを付ける",
   "viewer.feedback.starTitle": "GitHub で Archify を応援",
-  "viewer.feedback.starBody": "ひとつひとつのスターが、オープンソース開発を続ける励みになります。"
+  "viewer.feedback.starBody": "ひとつひとつのスターが、オープンソース開発を続ける励みになります。",
+  "viewer.passport.details": "コンポーネントの詳細",
+  "viewer.passport.details.what": "概要",
+  "viewer.passport.details.why": "存在理由",
+  "viewer.passport.details.owner": "担当",
+  "viewer.passport.details.stack": "技術スタック",
+  "viewer.passport.details.criticality": "重要度",
+  "viewer.passport.details.links": "リンク",
+  "viewer.passport.details.notes": "メモ",
+  "viewer.passport.details.criticality.low": "低",
+  "viewer.passport.details.criticality.medium": "中",
+  "viewer.passport.details.criticality.high": "高",
+  "viewer.passport.details.criticality.critical": "最重要"
 }

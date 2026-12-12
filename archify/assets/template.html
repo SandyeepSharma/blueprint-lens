@@ -6076,6 +6076,45 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         @media (prefers-reduced-motion: reduce) {
           .focus-chip[data-explaining="true"] .semantic-passport-explanation { animation: none; }
         }
+        /* Modified by Blueprint Lens: structured component details (what, why,
+           owner, stack, criticality, links) reuse the explanation face. */
+        .semantic-passport-details-section { display: grid; gap: 0.15rem; }
+        .semantic-passport-details-label {
+          color: var(--text);
+          font-size: 0.5625rem;
+          font-weight: 600;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+        }
+        .semantic-passport-details-section > div { display: grid; gap: 0.3rem; }
+        .semantic-passport-details-criticality {
+          justify-self: start;
+          padding: 0.1rem 0.4rem;
+          border: 1px solid var(--criticality-color, var(--external-stroke));
+          border-radius: 999px;
+          color: var(--criticality-color, var(--external-stroke));
+          font-size: 0.5625rem;
+          font-weight: 600;
+        }
+        .semantic-passport-details-criticality[data-level="low"] { --criticality-color: var(--backend-stroke); }
+        .semantic-passport-details-criticality[data-level="medium"] { --criticality-color: var(--cloud-stroke); }
+        .semantic-passport-details-criticality[data-level="high"] { --criticality-color: var(--messagebus-stroke); }
+        .semantic-passport-details-criticality[data-level="critical"] { --criticality-color: var(--security-stroke); }
+        .semantic-passport-details-stack,
+        .semantic-passport-details-links { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+        .semantic-passport-details-stack li {
+          padding: 0.05rem 0.35rem;
+          border: 1px solid var(--toolbar-border);
+          border-radius: 4px;
+          color: var(--text-muted);
+          font-size: 0.625rem;
+        }
+        .semantic-passport-details-links a {
+          color: var(--reader-accent, var(--frontend-stroke));
+          font-size: 0.6875rem;
+          overflow-wrap: anywhere;
+        }
+        .semantic-passport-details-links a:focus-visible { outline: 2px solid var(--frontend-stroke); outline-offset: 2px; }
 
     /* A short mobile viewport cannot fit the Passport below the page header.
        Keep its controls in the viewport without shrinking the drawing or prose. */
@@ -6539,7 +6578,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </div>
         <div class="relationship-lens-list" id="relationship-lens-list" aria-label="{{i18n:viewer.passport.relations.list}}"></div>
         <div class="semantic-passport-explanation" id="focus-explanation" hidden>
-          <span class="semantic-passport-explanation-eyebrow">{{i18n:viewer.passport.explanation}}</span>
+          <span class="semantic-passport-explanation-eyebrow" id="focus-explanation-eyebrow">{{i18n:viewer.passport.explanation}}</span>
           <strong class="semantic-passport-explanation-title" id="focus-explanation-title"></strong>
           <div class="semantic-passport-explanation-body" id="focus-explanation-body" tabindex="0" aria-labelledby="focus-explanation-title"></div>
           <button class="semantic-passport-explanation-back" id="focus-explanation-back" type="button">{{i18n:viewer.passport.explanation.backLink}}</button>
@@ -9510,10 +9549,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) payload = parsed;
         } catch (_) {}
       }
+      /* Modified by Blueprint Lens: an entry is either explanation prose (a
+         string) or { explanation?, details } carrying structured component
+         details. node() keeps returning prose only; details() returns fields. */
+      function entry(id) {
+        return payload && Object.prototype.hasOwnProperty.call(payload, id) ? payload[id] : null;
+      }
       return {
         node: function (id) {
-          var value = payload && Object.prototype.hasOwnProperty.call(payload, id) ? payload[id] : null;
+          var value = entry(id);
+          if (value && typeof value === 'object' && !Array.isArray(value)) value = value.explanation;
           return typeof value === 'string' && value.trim() ? value : null;
+        },
+        details: function (id) {
+          var value = entry(id);
+          var details = value && typeof value === 'object' && !Array.isArray(value) ? value.details : null;
+          return details && typeof details === 'object' && !Array.isArray(details) ? details : null;
         },
         count: function () { return payload ? Object.keys(payload).length : 0; }
       };
@@ -9743,6 +9794,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       var explainBtn = document.getElementById('btn-focus-explain');
       var explanationFace = document.getElementById('focus-explanation');
       var explanationTitle = document.getElementById('focus-explanation-title');
+      var explanationEyebrow = document.getElementById('focus-explanation-eyebrow');
       var explanationBody = document.getElementById('focus-explanation-body');
       var explanationBack = document.getElementById('focus-explanation-back');
       var explanationBaseHeight = 0;
@@ -10107,6 +10159,82 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function explanationFor(id) {
         return Archify.explanations && typeof Archify.explanations.node === 'function' ? Archify.explanations.node(id) : null;
       }
+      /* Modified by Blueprint Lens: structured component details (what, why,
+         owner, stack, criticality, links) share the explanation face. */
+      function detailsFor(id) {
+        return Archify.explanations && typeof Archify.explanations.details === 'function' ? Archify.explanations.details(id) : null;
+      }
+      function hasReaderContext(id) {
+        return !!(explanationFor(id) || detailsFor(id));
+      }
+      function appendDetailsSection(labelKey, content) {
+        var section = document.createElement('section');
+        section.className = 'semantic-passport-details-section';
+        var heading = document.createElement('span');
+        heading.className = 'semantic-passport-details-label';
+        heading.textContent = viewerText(labelKey);
+        section.appendChild(heading);
+        section.appendChild(content);
+        explanationBody.appendChild(section);
+      }
+      function detailsParagraphs(text) {
+        var wrapper = document.createElement('div');
+        text.split(/\n\s*\n/).forEach(function (paragraph) {
+          var trimmed = paragraph.trim();
+          if (!trimmed) return;
+          var p = document.createElement('p');
+          p.textContent = trimmed;
+          wrapper.appendChild(p);
+        });
+        return wrapper;
+      }
+      function renderDetails(details, text) {
+        var levels = { low: 1, medium: 1, high: 1, critical: 1 };
+        if (details.criticality && levels[details.criticality]) {
+          var badge = document.createElement('span');
+          badge.className = 'semantic-passport-details-criticality';
+          badge.setAttribute('data-level', details.criticality);
+          badge.textContent = viewerText('viewer.passport.details.criticality') + ': '
+            + viewerText('viewer.passport.details.criticality.' + details.criticality);
+          explanationBody.appendChild(badge);
+        }
+        if (typeof details.what === 'string') appendDetailsSection('viewer.passport.details.what', detailsParagraphs(details.what));
+        if (typeof details.why === 'string') appendDetailsSection('viewer.passport.details.why', detailsParagraphs(details.why));
+        if (typeof details.owner === 'string') {
+          var owner = document.createElement('p');
+          owner.textContent = details.owner;
+          appendDetailsSection('viewer.passport.details.owner', owner);
+        }
+        if (Array.isArray(details.stack) && details.stack.length) {
+          var stack = document.createElement('ul');
+          stack.className = 'semantic-passport-details-stack';
+          details.stack.forEach(function (item) {
+            if (typeof item !== 'string') return;
+            var li = document.createElement('li');
+            li.textContent = item;
+            stack.appendChild(li);
+          });
+          appendDetailsSection('viewer.passport.details.stack', stack);
+        }
+        if (Array.isArray(details.links) && details.links.length) {
+          var links = document.createElement('ul');
+          links.className = 'semantic-passport-details-links';
+          details.links.forEach(function (link) {
+            if (!link || typeof link.label !== 'string' || typeof link.href !== 'string') return;
+            if (!/^https?:\/\/\S+$/i.test(link.href)) return;
+            var li = document.createElement('li');
+            var a = document.createElement('a');
+            a.href = link.href;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = link.label;
+            li.appendChild(a);
+            links.appendChild(li);
+          });
+          if (links.firstChild) appendDetailsSection('viewer.passport.details.links', links);
+        }
+        if (text) appendDetailsSection('viewer.passport.details.notes', detailsParagraphs(text));
+      }
       function payloadFor(edgeId) {
         return Archify.payloads && typeof Archify.payloads.edge === 'function' ? Archify.payloads.edge(edgeId) : null;
       }
@@ -10298,14 +10426,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         var needed = explanationFace.scrollHeight - explanationBody.clientHeight + explanationBody.scrollHeight + 2;
         chip.style.height = Math.ceil(Math.min(available, Math.max(explanationBaseHeight, needed))) + 'px';
       }
-      function openExplanation() {
+      function openExplanation(options) {
+        options = options || {};
         if (!explanationFace || chip.hidden || activeIds.length !== 1) return false;
         var text = explanationFor(activeIds[0]);
-        if (!text) return false;
+        var details = detailsFor(activeIds[0]);
+        if (!text && !details) return false;
         var title = label.textContent;
         explanationTitle.textContent = title;
+        if (explanationEyebrow) {
+          explanationEyebrow.textContent = viewerText(details ? 'viewer.passport.details' : 'viewer.passport.explanation');
+        }
+        explanationFace.setAttribute('data-details', details ? 'true' : 'false');
         while (explanationBody.firstChild) explanationBody.removeChild(explanationBody.firstChild);
-        text.split(/\n\s*\n/).forEach(function (paragraph) {
+        if (details) renderDetails(details, text);
+        else text.split(/\n\s*\n/).forEach(function (paragraph) {
           var trimmed = paragraph.trim();
           if (!trimmed) return;
           var p = document.createElement('p');
@@ -10319,8 +10454,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         chip.scrollTop = 0;
         fitExplanation();
         placeRelationshipLens();
-        if (explanationBack) { try { explanationBack.focus({ preventScroll: true }); } catch (_) { try { explanationBack.focus(); } catch (_) {} } }
+        if (explanationBack && options.moveFocus !== false) { try { explanationBack.focus({ preventScroll: true }); } catch (_) { try { explanationBack.focus(); } catch (_) {} } }
         return true;
+      }
+      /* Blueprint Lens: selecting a component that authors structured details
+         opens them straight away; keyboard focus stays on the diagram. */
+      function autoOpenDetails(id) {
+        if (activeIds.length !== 1 || activeIds[0] !== id || !detailsFor(id)) return false;
+        if (chip.getAttribute('data-explaining') === 'true') return true;
+        return openExplanation({ moveFocus: false });
       }
       function toggleExplanation() {
         return chip.getAttribute('data-explaining') === 'true' ? !closeExplanation() : openExplanation();
@@ -10328,7 +10470,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function renderPassport(id, node) {
         closeExplanation({ restoreFocus: false });
         clearPayload();
-        if (explainBtn) explainBtn.hidden = !explanationFor(id);
+        if (explainBtn) explainBtn.hidden = !hasReaderContext(id);
         setPassportValue(detail, node.getAttribute('data-node-sublabel'));
         setPassportValue(kind, viewerKindLabel(node.getAttribute('data-node-kind') || 'node'));
         setPassportValue(context, node.getAttribute('data-node-context'));
@@ -11544,6 +11686,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           if (activeIds.indexOf(id) !== -1 && Archify.view && typeof Archify.view.reveal === 'function') {
             Archify.view.reveal([id], { includeNeighbors: true, reason: 'focus' });
           }
+          autoOpenDetails(id);
         }
         else if (activeIds.length) clear();
       });
@@ -11566,6 +11709,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (activeIds.indexOf(id) !== -1 && Archify.view && typeof Archify.view.reveal === 'function') {
           Archify.view.reveal([id], { includeNeighbors: true, reason: 'focus' });
         }
+        autoOpenDetails(id);
       });
       moveBtn.addEventListener('pointerdown', beginLensDrag);
       moveBtn.addEventListener('pointermove', moveLensDrag);

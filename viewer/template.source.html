@@ -443,7 +443,7 @@
         </div>
         <div class="relationship-lens-list" id="relationship-lens-list" aria-label="{{i18n:viewer.passport.relations.list}}"></div>
         <div class="semantic-passport-explanation" id="focus-explanation" hidden>
-          <span class="semantic-passport-explanation-eyebrow">{{i18n:viewer.passport.explanation}}</span>
+          <span class="semantic-passport-explanation-eyebrow" id="focus-explanation-eyebrow">{{i18n:viewer.passport.explanation}}</span>
           <strong class="semantic-passport-explanation-title" id="focus-explanation-title"></strong>
           <div class="semantic-passport-explanation-body" id="focus-explanation-body" tabindex="0" aria-labelledby="focus-explanation-title"></div>
           <button class="semantic-passport-explanation-back" id="focus-explanation-back" type="button">{{i18n:viewer.passport.explanation.backLink}}</button>
@@ -1052,10 +1052,22 @@
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) payload = parsed;
         } catch (_) {}
       }
+      /* Modified by Blueprint Lens: an entry is either explanation prose (a
+         string) or { explanation?, details } carrying structured component
+         details. node() keeps returning prose only; details() returns fields. */
+      function entry(id) {
+        return payload && Object.prototype.hasOwnProperty.call(payload, id) ? payload[id] : null;
+      }
       return {
         node: function (id) {
-          var value = payload && Object.prototype.hasOwnProperty.call(payload, id) ? payload[id] : null;
+          var value = entry(id);
+          if (value && typeof value === 'object' && !Array.isArray(value)) value = value.explanation;
           return typeof value === 'string' && value.trim() ? value : null;
+        },
+        details: function (id) {
+          var value = entry(id);
+          var details = value && typeof value === 'object' && !Array.isArray(value) ? value.details : null;
+          return details && typeof details === 'object' && !Array.isArray(details) ? details : null;
         },
         count: function () { return payload ? Object.keys(payload).length : 0; }
       };
