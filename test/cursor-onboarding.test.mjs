@@ -1,3 +1,4 @@
+// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -13,7 +14,7 @@ const repoRoot = path.resolve(skillRoot, '..');
 const cursorCommand = 'npx -y skills@latest add https://archify.si --skill archify --skill archify-pr --agent cursor --global --copy --yes';
 
 test('Cursor onboarding stays explicit, bilingual, and backed by the same Skill', () => {
-  const english = fs.readFileSync(path.join(repoRoot, 'README.md'), 'utf8');
+  const english = fs.readFileSync(path.join(repoRoot, 'README_EN.md'), 'utf8');
   const englishMirror = fs.readFileSync(path.join(repoRoot, 'README_EN.md'), 'utf8');
   const chinese = fs.readFileSync(path.join(repoRoot, 'README_ZH.md'), 'utf8');
   const japanese = fs.readFileSync(path.join(repoRoot, 'README_JA.md'), 'utf8');

@@ -24,3 +24,10 @@ permission.
 
 These software licenses cover Archify's embedded runtime and templates, not
 ownership of a user's authored content, business data, or source repository.
+
+Blueprint Lens
+This repository is a modified version of Archify, maintained as Blueprint Lens
+(https://github.com/SandyeepSharma/blueprint-lens). Files changed from the
+upstream source carry a "Modified by Blueprint Lens" notice, and the full
+history of changes is recorded in this repository's Git history. Blueprint Lens
+is not affiliated with or endorsed by the Archify maintainers.

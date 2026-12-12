@@ -1,3 +1,4 @@
+// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -193,7 +194,7 @@ test('MCO public proof is source-backed, valid, and linked from every README', (
 
   const repositorySlug = new URL(source.meta.repository.url).pathname.replace(/^\/|\/$/g, '');
   const shortRevision = source.meta.repository.revision.slice(0, 7);
-  for (const filename of ['README.md', 'README_EN.md', 'README_ZH.md', 'README_JA.md']) {
+  for (const filename of ['README_EN.md', 'README_ZH.md', 'README_JA.md']) {
     const readme = fs.readFileSync(path.join(repoRoot, filename), 'utf8');
     assert.match(readme, /docs\/assets\/mco-runtime-share-card\.png/);
     assert.match(readme, /cases\/mco-runtime\.architecture\.html\?theme=dark&present=1\)/);

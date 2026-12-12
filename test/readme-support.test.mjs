@@ -1,3 +1,4 @@
+// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,7 +8,6 @@ import { parseFragment } from 'parse5';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readmes = [
-  { file: 'README.md', contributing: '## Contributing', contributors: '## Contributors' },
   { file: 'README_EN.md', contributing: '## Contributing', contributors: '## Contributors' },
   { file: 'README_ZH.md', contributing: '## 参与贡献', contributors: '## 贡献者' },
   { file: 'README_JA.md', contributing: '## コントリビュート', contributors: '## コントリビューター' },
@@ -31,7 +31,6 @@ test('every README language places the maintainer support QR codes after contrib
 });
 
 const supportBadges = [
-  { file: 'README.md', heading: 'Support Archify' },
   { file: 'README_EN.md', heading: 'Support Archify' },
   { file: 'README_ZH.md', heading: '支持 Archify' },
   { file: 'README_JA.md', heading: 'Archify を支援する' },

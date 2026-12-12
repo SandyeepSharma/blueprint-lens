@@ -1,3 +1,4 @@
+// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -223,7 +224,7 @@ test('native copy links preserve a host page and opaque reader state without cha
       assert.deepEqual(restored.lens, ['component']);
     }
   }
-  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  const readme = fs.readFileSync(path.join(root, 'README_EN.md'), 'utf8');
   const links = new Set(Array.from(readme.matchAll(/\]\((examples\/[^)\s]+\.html)\)/g), match => match[1]));
   const examples = fs.readdirSync(path.join(root, 'examples'))
     .filter(name => name.endsWith('.architecture.json'))

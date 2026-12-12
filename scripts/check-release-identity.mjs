@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -243,21 +244,19 @@ if (hasSupportedVersion) {
     fail(`archify/assets/template.html generator must be archify ${version}; found ${generatorVersions.join(', ') || '(missing)'}.`);
   }
 
-  const english = read('README.md');
-  const englishMirror = read('README_EN.md');
+  // Blueprint Lens: README.md is the fork's own README; upstream English docs live in README_EN.md.
+  const english = read('README_EN.md');
   const chinese = read('README_ZH.md');
   const japanese = read('README_JA.md');
   const korean = read('README_KO.md');
-  checkReadme('README.md', english, version, 'en', isDevelopment);
-  checkReadme('README_EN.md', englishMirror, version, 'en', isDevelopment);
+  checkReadme('README_EN.md', english, version, 'en', isDevelopment);
   checkReadme('README_ZH.md', chinese, version, 'zh', isDevelopment);
   checkReadme('README_JA.md', japanese, version, 'ja', isDevelopment);
   // The Korean README uses a plain-text release marker rather than a version badge.
   checkReadme('README_KO.md', korean, version, 'ko', isDevelopment, false);
-  for (const [path, content] of [['README.md', english], ['README_EN.md', englishMirror], ['README_ZH.md', chinese], ['README_JA.md', japanese]]) {
+  for (const [path, content] of [['README_EN.md', english], ['README_ZH.md', chinese], ['README_JA.md', japanese]]) {
     checkNoRavenSwitcher(path, content);
   }
-  if (english !== englishMirror) fail('README_EN.md must remain byte-identical to README.md.');
 
   if (newestStableLabel && isDevelopment) {
     const stableMinor = newestStableLabel.split('.').slice(0, 2).join('\\.');
