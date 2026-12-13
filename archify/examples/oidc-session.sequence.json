@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "OIDC Session Flow",
+    "subtitle": "Login, token refresh and logout for a browser app with a backend-for-frontend",
+    "output": "examples/oidc-session.html",
+    "animation": "trace",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "browser",
+      "type": "frontend",
+      "label": "Browser",
+      "sublabel": "user agent",
+      "explanation": "The user's browser. It only ever holds an opaque, HttpOnly session cookie, never a token."
+    },
+    {
+      "id": "bff",
+      "type": "backend",
+      "label": "Web BFF",
+      "sublabel": "OIDC client",
+      "explanation": "Backend-for-frontend. It is the confidential OIDC client and keeps tokens server-side.",
+      "details": {
+        "what": "Confidential OIDC client that runs the authorization code flow with PKCE and maps tokens to a server-side session.",
+        "why": "Keeping tokens out of the browser removes token theft through XSS and lets the server revoke sessions.",
+        "stack": [
+          "Node.js",
+          "openid-client"
+        ],
+        "criticality": "critical"
+      }
+    },
+    {
+      "id": "idp",
+      "type": "security",
+      "label": "IdP",
+      "sublabel": "OIDC provider",
+      "brand": "keycloak",
+      "explanation": "Authenticates the user and issues ID, access and refresh tokens."
+    },
+    {
+      "id": "sessions",
+      "type": "database",
+      "label": "Session Store",
+      "sublabel": "server-side sessions",
+      "explanation": "Maps the session cookie to tokens and expiry. Deleting the record ends the session."
+    },
+    {
+      "id": "gateway",
+      "type": "security",
+      "label": "API Gateway",
+      "sublabel": "JWT validation",
+      "explanation": "Validates the access token signature, audience and expiry before forwarding."
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Orders API",
+      "sublabel": "resource server"
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 586,
+      "label": "1 · Login (code + PKCE)"
+    },
+    {
+      "from": 606,
+      "to": 784,
+      "label": "2 · Authenticated calls"
+    },
+    {
+      "from": 804,
+      "to": 1048,
+      "label": "3 · Access token expiry + refresh"
+    },
+    {
+      "from": 1068,
+      "to": 1246,
+      "label": "4 · Logout + revocation"
+    }
+  ],
+  "messages": [
+    {
+      "from": "browser",
+      "to": "bff",
+      "y": 180,
+      "label": "GET /login",
+      "variant": "emphasis",
+      "note": "no session cookie"
+    },
+    {
+      "from": "bff",
+      "to": "sessions",
+      "y": 246,
+      "label": "store state + nonce + PKCE verifier",
+      "variant": "default"
+    },
+    {
+      "from": "bff",
+      "to": "browser",
+      "y": 288,
+      "label": "302 to /authorize (code_challenge)",
+      "variant": "return"
+    },
+    {
+      "from": "browser",
+      "to": "idp",
+      "y": 330,
+      "label": "authorize + sign in (MFA)",
+      "variant": "security"
+    },
+    {
+      "from": "idp",
+      "to": "browser",
+      "y": 372,
+      "label": "302 callback?code&state",
+      "variant": "return"
+    },
+    {
+      "from": "browser",
+      "to": "bff",
+      "y": 414,
+      "label": "GET /callback",
+      "variant": "default"
+    },
+    {
+      "from": "bff",
+      "to": "idp",
+      "y": 456,
+      "label": "POST /token (code + verifier)",
+      "variant": "security"
+    },
+    {
+      "from": "idp",
+      "to": "bff",
+      "y": 498,
+      "label": "ID + access + refresh tokens",
+      "variant": "return",
+      "note": "access token: 5 min"
+    },
+    {
+      "from": "bff",
+      "to": "browser",
+      "y": 564,
+      "label": "Set-Cookie: sid (HttpOnly, Secure, SameSite)",
+      "variant": "emphasis"
+    },
+    {
+      "from": "browser",
+      "to": "bff",
+      "y": 636,
+      "label": "GET /orders + cookie",
+      "variant": "emphasis"
+    },
+    {
+      "from": "bff",
+      "to": "sessions",
+      "y": 678,
+      "label": "load session by sid",
+      "variant": "default"
+    },
+    {
+      "from": "bff",
+      "to": "gateway",
+      "y": 720,
+      "label": "Bearer access token",
+      "variant": "security"
+    },
+    {
+      "from": "gateway",
+      "to": "api",
+      "y": 762,
+      "label": "forward (claims)",
+      "variant": "default"
+    },
+    {
+      "from": "gateway",
+      "to": "bff",
+      "y": 834,
+      "label": "401 token expired",
+      "variant": "return",
+      "note": "after 5 min"
+    },
+    {
+      "from": "bff",
+      "to": "idp",
+      "y": 900,
+      "label": "refresh_token grant",
+      "variant": "security"
+    },
+    {
+      "from": "idp",
+      "to": "bff",
+      "y": 942,
+      "label": "new access + rotated refresh",
+      "variant": "return"
+    },
+    {
+      "from": "bff",
+      "to": "sessions",
+      "y": 984,
+      "label": "replace tokens, slide expiry",
+      "variant": "default"
+    },
+    {
+      "from": "bff",
+      "to": "gateway",
+      "y": 1026,
+      "label": "retry with new token",
+      "variant": "dashed"
+    },
+    {
+      "from": "browser",
+      "to": "bff",
+      "y": 1098,
+      "label": "POST /logout",
+      "variant": "emphasis"
+    },
+    {
+      "from": "bff",
+      "to": "idp",
+      "y": 1140,
+      "label": "revoke refresh token",
+      "variant": "security"
+    },
+    {
+      "from": "bff",
+      "to": "sessions",
+      "y": 1182,
+      "label": "delete session",
+      "variant": "default"
+    },
+    {
+      "from": "bff",
+      "to": "browser",
+      "y": 1224,
+      "label": "clear cookie + end_session redirect",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Session Model",
+      "items": [
+        "The browser holds only an opaque HttpOnly cookie",
+        "Tokens live in the server-side session store",
+        "Deleting the session record logs the user out everywhere"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Token Lifetimes",
+      "items": [
+        "Access token: short (5 min), validated at the gateway",
+        "Refresh token: rotated on every use",
+        "Idle and absolute session timeouts are enforced by the BFF"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Security Controls",
+      "items": [
+        "PKCE + state + nonce stop code interception and CSRF",
+        "Refresh token reuse is treated as theft and revokes the family",
+        "Logout revokes at the IdP, not only in the browser"
+      ]
+    }
+  ]
+}
