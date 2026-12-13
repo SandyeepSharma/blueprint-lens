@@ -4,15 +4,48 @@ import { throwDiagnosticProblems } from './diagnostics.mjs';
 // Authored `explanation` prose is passport-only reader context. It never
 // enters the SVG, so it is collected here by stable node id and handed to the
 // template as one JSON block; documents without explanations emit nothing.
+//
+// Modified by Blueprint Lens: a node may also author structured `details`
+// (what, why, owner, stack, criticality, links). A node with only an
+// explanation keeps the original string value, so existing artifacts are
+// unchanged; a node with details emits { explanation?, details }.
 export function collectExplanations(diagramType, diagram) {
   const collection = NODE_COLLECTIONS[diagramType];
   const nodes = collection && Array.isArray(diagram?.[collection]) ? diagram[collection] : [];
   const explanations = {};
   nodes.forEach((node) => {
-    if (typeof node?.explanation !== 'string' || node.explanation.trim() === '') return;
-    explanations[node.id] = node.explanation.trim();
+    const text = typeof node?.explanation === 'string' && node.explanation.trim() !== '' ? node.explanation.trim() : null;
+    const details = normalizeComponentDetails(node?.details);
+    if (details) explanations[node.id] = text ? { explanation: text, details } : { details };
+    else if (text) explanations[node.id] = text;
   });
   return Object.keys(explanations).length ? explanations : null;
+}
+
+export const CRITICALITY_LEVELS = Object.freeze(['low', 'medium', 'high', 'critical']);
+
+// Defensive copy of authored details: schema validation runs first, but the
+// reader payload only ever carries known fields, trimmed text, and http(s) links.
+export function normalizeComponentDetails(details) {
+  if (!details || typeof details !== 'object' || Array.isArray(details)) return null;
+  const text = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
+  const out = {};
+  for (const key of ['what', 'why', 'owner']) {
+    const value = text(details[key]);
+    if (value) out[key] = value;
+  }
+  if (Array.isArray(details.stack)) {
+    const stack = details.stack.map(text).filter(Boolean);
+    if (stack.length) out.stack = stack;
+  }
+  if (CRITICALITY_LEVELS.includes(details.criticality)) out.criticality = details.criticality;
+  if (Array.isArray(details.links)) {
+    const links = details.links
+      .map((link) => ({ label: text(link?.label), href: text(link?.href) }))
+      .filter((link) => link.label && link.href && /^https?:\/\/\S+$/i.test(link.href));
+    if (links.length) out.links = links;
+  }
+  return Object.keys(out).length ? out : null;
 }
 
 const RELATIONSHIP_COLLECTIONS = {

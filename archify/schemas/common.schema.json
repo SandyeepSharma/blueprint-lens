@@ -242,6 +242,36 @@
       "description": "Ordered child diagrams. Passport lists all; Ctrl+click / double-click opens the first entry.",
       "items": { "$ref": "#/$defs/drilldownTarget" }
     },
+    "componentDetails": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "Blueprint Lens: structured reader context shown in the component details panel. Reader-only; never rendered into the SVG or visual exports.",
+      "properties": {
+        "what": { "type": "string", "minLength": 1, "maxLength": 600, "description": "What the component is and does." },
+        "why": { "type": "string", "minLength": 1, "maxLength": 600, "description": "Why the component exists in this system: the need or decision it serves." },
+        "owner": { "type": "string", "minLength": 1, "maxLength": 120, "description": "Owning team or person." },
+        "stack": {
+          "type": "array", "minItems": 1, "maxItems": 12, "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 48 },
+          "description": "Key technologies, e.g. [\"Go\", \"PostgreSQL 16\"]."
+        },
+        "criticality": { "enum": ["low", "medium", "high", "critical"], "description": "Business criticality of the component." },
+        "links": {
+          "type": "array", "minItems": 1, "maxItems": 6,
+          "description": "Operational links such as runbook, repository, or dashboard. Absolute http(s) URLs only.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "href"],
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 48 },
+              "href": { "type": "string", "minLength": 8, "maxLength": 2048, "pattern": "^https?://[^\\s]+$" }
+            }
+          }
+        }
+      }
+    },
     "parentHref": {
       "$ref": "#/$defs/relativeHtmlHref",
       "description": "Authored parent diagram for the Back control. Runtime may also use ?from=."

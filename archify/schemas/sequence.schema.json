@@ -127,6 +127,7 @@
             "minLength": 1
           },
           "explanation": { "type": "string", "minLength": 1, "maxLength": 1200 },
+          "details": { "$ref": "common.schema.json#/$defs/componentDetails" },
           "sublabel": {
             "type": "string"
           },
