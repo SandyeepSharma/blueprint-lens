@@ -1,3 +1,4 @@
+// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,10 +24,6 @@ const bundled = Object.freeze({
   skillVersion: release.skillVersion,
   dshVersion: release.dshVersion,
   sourceCommit: release.sourceCommit,
-});
-
-test('README.md and README_EN.md stay byte-identical after the DSH docs', () => {
-  assert.equal(read('README.md'), read('README_EN.md'));
 });
 
 test('DSH documentation identifies the published release and its pinned snapshot', () => {
@@ -85,7 +82,7 @@ test('default-root behavior is documented for both published releases', () => {
 });
 
 test('English, Chinese, and Japanese docs cover install, invoke, uninstall, community wording, and Produced Files', () => {
-  const englishRoot = read('README.md');
+  const englishRoot = read('README_EN.md');
   const chineseRoot = read('README_ZH.md');
   const japaneseRoot = read('README_JA.md');
   const integration = read('integrations/deepseek-harness/README.md');
@@ -129,7 +126,7 @@ test('English, Chinese, and Japanese docs cover install, invoke, uninstall, comm
 });
 
 test('Skills CLI, Cursor, Codex, Claude Code, OpenCode, and Raven remain the default main path', () => {
-  const english = read('README.md');
+  const english = read('README_EN.md');
   const chinese = read('README_ZH.md');
   const japanese = read('README_JA.md');
   const quickStartInstall = /^```bash\nnpx -y skills@latest add https:\/\/archify\.si --skill archify --skill archify-pr --agent cursor --global --copy --yes\n```$/m;

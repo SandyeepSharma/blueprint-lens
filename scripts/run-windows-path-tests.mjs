@@ -259,8 +259,14 @@ async function runControlledWindowsPathE2E() {
     });
     requireSuccess('repository revision discovery', revision);
     const evidenceDiagram = JSON.parse(fs.readFileSync(architectureInput, 'utf8'));
+    // Modified by Blueprint Lens: record the checkout's own origin so the
+    // evidence check also passes in forks, not only in tt-a1i/archify.
+    const origin = spawnSync('git', ['-C', repoRoot, 'remote', 'get-url', 'origin'], { encoding: 'utf8' });
+    const originUrl = origin.status === 0 && /^https:\/\/github\.com\//.test(origin.stdout.trim())
+      ? origin.stdout.trim().replace(/\.git$/, '')
+      : 'https://github.com/tt-a1i/archify';
     evidenceDiagram.meta.repository = {
-      url: 'https://github.com/tt-a1i/archify',
+      url: originUrl,
       revision: revision.stdout.trim(),
     };
     evidenceDiagram.components[0].sources = [{

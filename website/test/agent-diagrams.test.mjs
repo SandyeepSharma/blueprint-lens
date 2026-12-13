@@ -1,3 +1,4 @@
+// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -141,7 +142,7 @@ test('both agent guide routes are included in the actual sitemap and allowed Ind
 });
 
 test('README entry points link directly to the matching language guide', () => {
-  for (const name of ['README.md', 'README_EN.md', 'README_ZH.md']) {
+  for (const name of ['README_EN.md', 'README_ZH.md']) {
     const source = fs.readFileSync(new URL(`../../${name}`, import.meta.url), 'utf8');
     const link = name === 'README_ZH.md'
       ? '[用 Agent 画图并检查结果](https://archify.si/zh/agent-diagrams)'
@@ -149,7 +150,6 @@ test('README entry points link directly to the matching language guide', () => {
     assert.ok(source.includes(link), `${name}: descriptive guide discovery`);
     assert.ok(source.indexOf(link) < source.indexOf('<a id="sponsors">'), `${name}: link stays with quick start`);
   }
-  assert.equal(fs.readFileSync(new URL('../../README.md', import.meta.url), 'utf8'), fs.readFileSync(new URL('../../README_EN.md', import.meta.url), 'utf8'));
 });
 
 

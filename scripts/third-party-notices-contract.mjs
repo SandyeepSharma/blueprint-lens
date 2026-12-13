@@ -1,3 +1,4 @@
+// Modified by Blueprint Lens: infrastructure and CI/CD marks added; Vue.js mark removed.
 const REQUIRED_DISCLOSURES = [
   ['Simple Icons pinned version', 'Simple Icons 16.28.0'],
   ['Simple Icons pinned source', 'https://github.com/simple-icons/simple-icons/tree/16.28.0'],
@@ -21,9 +22,6 @@ const REQUIRED_DISCLOSURES = [
   ['Rust source', 'https://www.rust-lang.org'],
   ['Rust license', 'CC-BY-SA-4.0'],
   ['Rust media guide', 'https://www.rust-lang.org/policies/media-guide'],
-  ['Vue source', 'https://github.com/vuejs/art/blob/a1c78b74569b70a25300925b4eacfefcc143b8f6/logo.svg'],
-  ['Vue license', 'CC-BY-NC-SA-4.0'],
-  ['Vue artwork terms', 'https://github.com/vuejs/art/blob/a1c78b74569b70a25300925b4eacfefcc143b8f6/README.md'],
   ['OpenAI section', '## OpenAI mark'],
   ['OpenAI source', 'https://openai.com/brand/'],
   ['OpenAI provenance boundary', 'not from Simple Icons'],

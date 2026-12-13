@@ -417,6 +417,9 @@ jobs:
           package-manager-cache: false
           node-version: 22
       - name: Public notifier manifest must reference an existing stable Release
+        # Modified by Blueprint Lens: Archify's update-notifier Releases exist only
+        # upstream; a fork has no stable Release to bind to, so skip it elsewhere.
+        if: github.repository == 'tt-a1i/archify'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
