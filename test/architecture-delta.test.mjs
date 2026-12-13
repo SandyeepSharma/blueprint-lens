@@ -171,7 +171,7 @@ test('the Architecture comparison accounts for every schema field', () => {
       keys: { id: 'renamed-buyer' },
       groups: {
         semantic: { type: 'frontend', label: 'Customers', sublabel: 'Web', tag: 'Public', brand: 'redis', icon: 'none',
-          explanation: 'Starts checkout.', href: 'buyers.html', drilldowns: [{ label: 'Details', href: 'details.html' }], change: 'modified', emphasis: true },
+          explanation: 'Starts checkout.', details: { why: 'Buyers start checkout.' }, href: 'buyers.html', drilldowns: [{ label: 'Details', href: 'details.html' }], change: 'modified', emphasis: true },
         evidence: { sources: [{ path: 'src/buyers.js' }] },
         geometry: { row: 1, col: 1, pos: [50, 250], size: [130, 60] },
       },

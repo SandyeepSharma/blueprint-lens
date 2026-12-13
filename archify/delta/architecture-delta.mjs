@@ -183,7 +183,8 @@ function fieldChanges(before, after, groups) {
 }
 
 const COMPONENT_FIELDS = {
-  semantic: ['type', 'label', 'sublabel', 'tag', 'brand', 'icon', 'explanation', 'href', 'drilldowns', 'change', 'emphasis'],
+  // Modified by Blueprint Lens: structured component details are semantic, like explanation.
+  semantic: ['type', 'label', 'sublabel', 'tag', 'brand', 'icon', 'explanation', 'details', 'href', 'drilldowns', 'change', 'emphasis'],
   evidence: ['sources'],
   geometry: ['row', 'col', 'pos', 'size'],
 };
