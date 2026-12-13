@@ -1,9 +1,14 @@
 # Built-in brand marks
 
-Archify ships a bounded catalogue of 107 commonly used brands for architecture,
+Archify ships a bounded catalogue of 167 commonly used brands for architecture,
 workflow, sequence, data-flow, and lifecycle nodes. The mark is optional authored
 identity: it never replaces the node's semantic `type`, color, label, or
 relationships.
+
+Blueprint Lens adds infrastructure, CI/CD, service-mesh, identity, observability,
+and data marks (for example NGINX, Vault, Istio, Tekton, SonarQube, OpenTelemetry)
+and removes the Vue.js mark, whose non-commercial license does not suit commercial use.
+AWS and Azure are not in Simple Icons; see their official architecture icon sets.
 
 Unknown sites are handled by an explicit two-stage workflow. Run
 `node bin/archify.mjs brands capture <url> --json`, then author the returned
