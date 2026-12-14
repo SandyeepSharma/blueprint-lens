@@ -45,6 +45,10 @@
       var payloadSummary = document.getElementById('focus-payload-summary');
       var payloadStatus = document.getElementById('focus-payload-status');
       var payloadBody = document.getElementById('focus-payload-body');
+      /* Modified by Blueprint Lens: relationship connection details. */
+      var connectionSection = document.getElementById('focus-connection');
+      var connectionFields = document.getElementById('focus-connection-fields');
+      var connectionDescription = document.getElementById('focus-connection-description');
       var moveBtn = document.getElementById('btn-focus-move');
       var activeIds = [];
       var hoveredRelationship = null;
@@ -433,6 +437,21 @@
             + viewerText('viewer.passport.details.criticality.' + details.criticality);
           explanationBody.appendChild(badge);
         }
+        /* Modified by Blueprint Lens: exposure and data classification feed the Security overlay. */
+        if (/^(internet|internal|private)$/.test(details.exposure || '')) {
+          var exposure = document.createElement('p');
+          exposure.className = 'semantic-passport-details-exposure';
+          exposure.setAttribute('data-exposure', details.exposure);
+          exposure.textContent = viewerText('viewer.security.exposure.' + details.exposure);
+          appendDetailsSection('viewer.passport.details.exposure', exposure);
+        }
+        if (/^(public|internal|confidential|restricted)$/.test(details.dataClassification || '')) {
+          var classification = document.createElement('p');
+          classification.className = 'semantic-passport-details-classification';
+          classification.setAttribute('data-classification', details.dataClassification);
+          classification.textContent = viewerText('viewer.security.class.' + details.dataClassification);
+          appendDetailsSection('viewer.passport.details.data', classification);
+        }
         if (typeof details.what === 'string') appendDetailsSection('viewer.passport.details.what', detailsParagraphs(details.what));
         if (typeof details.why === 'string') appendDetailsSection('viewer.passport.details.why', detailsParagraphs(details.why));
         if (typeof details.owner === 'string') {
@@ -549,7 +568,55 @@
         row.appendChild(value);
         return row;
       }
+      function connectionFor(edgeId) {
+        return Archify.connections && typeof Archify.connections.edge === 'function' ? Archify.connections.edge(edgeId) : null;
+      }
+      function clearConnection() {
+        if (!connectionSection) return;
+        connectionSection.hidden = true;
+        connectionFields.textContent = '';
+        connectionDescription.hidden = true;
+        connectionDescription.textContent = '';
+      }
+      function renderConnection(record) {
+        clearConnection();
+        if (!connectionSection || !record || !record.id) return false;
+        var connection = connectionFor(record.id);
+        if (!connection) return false;
+        function field(labelKey, value, attribute) {
+          if (value === undefined || value === null || value === '') return;
+          var term = document.createElement('dt');
+          term.textContent = viewerText(labelKey);
+          var definition = document.createElement('dd');
+          definition.textContent = String(value);
+          if (attribute) definition.setAttribute(attribute.name, attribute.value);
+          connectionFields.appendChild(term);
+          connectionFields.appendChild(definition);
+        }
+        field('viewer.passport.connection.protocol', typeof connection.protocol === 'string' ? connection.protocol : null);
+        field('viewer.passport.connection.port', typeof connection.port === 'number' ? connection.port : null);
+        if (connection.mode === 'sync' || connection.mode === 'async') {
+          field('viewer.passport.connection.mode', viewerText('viewer.passport.connection.mode.' + connection.mode));
+        }
+        field('viewer.passport.connection.auth', typeof connection.auth === 'string' ? connection.auth : null);
+        if (/^(none|tls|mtls)$/.test(connection.encryption || '')) {
+          field('viewer.passport.connection.encryption', viewerText('viewer.security.encryption.' + connection.encryption),
+            { name: 'data-encryption', value: connection.encryption });
+        }
+        if (/^(public|internal|confidential|restricted)$/.test(connection.dataClassification || '')) {
+          field('viewer.passport.connection.data', viewerText('viewer.security.class.' + connection.dataClassification),
+            { name: 'data-classification', value: connection.dataClassification });
+        }
+        if (typeof connection.description === 'string' && connection.description.trim()) {
+          connectionDescription.textContent = connection.description.trim();
+          connectionDescription.hidden = false;
+        }
+        if (!connectionFields.firstChild && connectionDescription.hidden) return false;
+        connectionSection.hidden = false;
+        return true;
+      }
       function clearPayload() {
+        clearConnection();
         if (!payloadSection) return;
         payloadSection.hidden = true;
         payloadSection.removeAttribute('data-payload-mode');
@@ -1291,6 +1358,7 @@
         });
         revealPinnedRelationship(record);
         renderPayload(record);
+        renderConnection(record);
         if (options.updateUrl !== false && record.id) {
           try { history.replaceState(null, '', location.pathname + location.search + '#relation=' + encodeURIComponent(record.id)); } catch (_) {}
         }

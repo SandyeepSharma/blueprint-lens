@@ -190,7 +190,8 @@ const COMPONENT_FIELDS = {
 };
 const CONNECTION_FIELDS = {
   topology: ['from', 'to'],
-  semantic: ['label', 'variant', 'change', 'emphasis'],
+  // Modified by Blueprint Lens: connection details (protocol, encryption, ...) are semantic.
+  semantic: ['label', 'variant', 'connection', 'change', 'emphasis'],
   geometry: ['fromSide', 'toSide', 'route', 'via', 'labelAt', 'labelDx', 'labelDy', 'labelSegment', 'width'],
 };
 const BOUNDARY_FIELDS = { scope: ['wraps'], geometry: ['pad'], semantic: ['change', 'emphasis'] };

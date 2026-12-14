@@ -14,7 +14,7 @@ const shared = /^(geometry|spatial-grid|svg-path-(?:analysis|checker)|layout-rul
 const viewer = /^(viewer-|reader-|desktop-|semantic-|finder|focus|intent-|crossover-|animation|export-|motion-|offline-|i18n|relationship-|share-|reach-|presentation|story-)/;
 const semanticsTests = {
   'svg-semantics': ['drilldown-navigation.test.mjs', 'settled-flow.test.mjs'],
-  'diagram-semantics': ['explainer-validation.test.mjs', 'passport-explanation.test.mjs', 'component-details.test.mjs',
+  'diagram-semantics': ['explainer-validation.test.mjs', 'passport-explanation.test.mjs', 'component-details.test.mjs', 'connection-details.test.mjs', 'session-flow-examples.test.mjs',
     'relationship-permalink.test.mjs', 'reference-bundle-repairs.test.mjs'],
   'package-archive': ['package-archive.test.mjs', 'skill-installation.test.mjs', 'cursor-onboarding.test.mjs'],
 };

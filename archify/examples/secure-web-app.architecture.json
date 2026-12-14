@@ -1,0 +1,384 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Web App Security Review",
+    "subtitle": "Exposure, data classification and transport encryption for the sample web app",
+    "output": "secure-web-app.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "users",
+      "type": "external",
+      "label": "Users",
+      "sublabel": "Browser / Mobile",
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        120,
+        60
+      ],
+      "details": {
+        "exposure": "internet",
+        "dataClassification": "public"
+      }
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "Auth Provider",
+      "sublabel": "OAuth 2.0",
+      "pos": [
+        40,
+        110
+      ],
+      "size": [
+        120,
+        64
+      ],
+      "tag": "JWT + PKCE",
+      "details": {
+        "exposure": "internet",
+        "dataClassification": "restricted",
+        "what": "Managed OAuth 2.0 / OIDC provider.",
+        "why": "Centralizes login, MFA and token issuance so services never handle passwords."
+      }
+    },
+    {
+      "id": "cdn",
+      "type": "cloud",
+      "label": "CloudFront",
+      "sublabel": "CDN",
+      "pos": [
+        250,
+        300
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "details": {
+        "exposure": "internet",
+        "dataClassification": "public"
+      }
+    },
+    {
+      "id": "lb",
+      "type": "cloud",
+      "label": "Load Balancer",
+      "sublabel": "HTTPS :443",
+      "pos": [
+        460,
+        300
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "details": {
+        "exposure": "internet",
+        "dataClassification": "internal"
+      }
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API Server",
+      "sublabel": "FastAPI :8000",
+      "pos": [
+        670,
+        300
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "details": {
+        "exposure": "internal",
+        "dataClassification": "confidential",
+        "what": "Order and account API.",
+        "why": "Single place that enforces authorization on customer data.",
+        "criticality": "critical"
+      }
+    },
+    {
+      "id": "cache",
+      "type": "database",
+      "label": "Redis",
+      "sublabel": "cache :6379",
+      "pos": [
+        670,
+        150
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "details": {
+        "exposure": "private",
+        "dataClassification": "confidential"
+      }
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "primary :5432",
+      "pos": [
+        880,
+        300
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "details": {
+        "exposure": "private",
+        "dataClassification": "restricted",
+        "what": "Primary customer and payment record store.",
+        "why": "Durable source of truth for orders and payment references.",
+        "criticality": "critical"
+      }
+    },
+    {
+      "id": "s3",
+      "type": "cloud",
+      "label": "S3",
+      "sublabel": "static assets",
+      "pos": [
+        250,
+        440
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "tag": "OAI protected",
+      "details": {
+        "exposure": "internal",
+        "dataClassification": "public"
+      }
+    },
+    {
+      "id": "queue",
+      "type": "messagebus",
+      "label": "SQS",
+      "sublabel": "job queue",
+      "pos": [
+        670,
+        440
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "details": {
+        "exposure": "private",
+        "dataClassification": "confidential"
+      }
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Worker",
+      "sublabel": "async jobs",
+      "pos": [
+        880,
+        440
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "details": {
+        "exposure": "private",
+        "dataClassification": "confidential"
+      }
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "AWS Region: us-west-2",
+      "wraps": [
+        "cdn",
+        "lb",
+        "api",
+        "cache",
+        "db",
+        "s3",
+        "queue",
+        "worker"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "sg-api :443/:8000",
+      "wraps": [
+        "lb",
+        "api"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "users-to-cdn",
+      "from": "users",
+      "to": "cdn",
+      "label": "HTTPS",
+      "variant": "emphasis",
+      "connection": {
+        "protocol": "HTTPS",
+        "port": 443,
+        "mode": "sync",
+        "encryption": "tls",
+        "dataClassification": "public"
+      }
+    },
+    {
+      "id": "jwt-verification",
+      "from": "auth",
+      "to": "api",
+      "label": "verify JWT",
+      "variant": "security",
+      "fromSide": "right",
+      "connection": {
+        "protocol": "HTTPS",
+        "port": 443,
+        "mode": "sync",
+        "auth": "JWKS public keys",
+        "encryption": "tls",
+        "description": "The API fetches signing keys and validates JWT signature, audience and expiry locally."
+      }
+    },
+    {
+      "id": "cdn-to-lb",
+      "from": "cdn",
+      "to": "lb",
+      "connection": {
+        "protocol": "HTTPS",
+        "port": 443,
+        "mode": "sync",
+        "encryption": "tls"
+      }
+    },
+    {
+      "id": "static-assets",
+      "from": "cdn",
+      "to": "s3",
+      "label": "static",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelDy": 58,
+      "connection": {
+        "protocol": "HTTPS",
+        "mode": "sync",
+        "auth": "Origin access identity",
+        "encryption": "tls",
+        "dataClassification": "public"
+      }
+    },
+    {
+      "id": "lb-to-api",
+      "from": "lb",
+      "to": "api",
+      "connection": {
+        "protocol": "HTTP",
+        "port": 8000,
+        "mode": "sync",
+        "encryption": "none",
+        "dataClassification": "confidential",
+        "description": "TLS terminates at the load balancer; traffic to the API is plaintext inside the VPC."
+      }
+    },
+    {
+      "id": "cache-read-through",
+      "from": "api",
+      "to": "cache",
+      "label": "read-through",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "labelDy": -32,
+      "connection": {
+        "protocol": "RESP",
+        "port": 6379,
+        "mode": "sync",
+        "auth": "Redis AUTH",
+        "encryption": "tls"
+      }
+    },
+    {
+      "id": "api-sql",
+      "from": "api",
+      "to": "db",
+      "label": "SQL",
+      "connection": {
+        "protocol": "PostgreSQL",
+        "port": 5432,
+        "mode": "sync",
+        "auth": "IAM database auth",
+        "encryption": "mtls",
+        "dataClassification": "restricted"
+      }
+    },
+    {
+      "id": "enqueue-job",
+      "from": "api",
+      "to": "queue",
+      "label": "enqueue",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelDy": 58,
+      "connection": {
+        "protocol": "HTTPS",
+        "mode": "async",
+        "auth": "IAM role",
+        "encryption": "tls",
+        "dataClassification": "confidential"
+      }
+    },
+    {
+      "id": "queue-to-worker",
+      "from": "queue",
+      "to": "worker",
+      "connection": {
+        "protocol": "HTTPS",
+        "mode": "async",
+        "auth": "IAM role",
+        "encryption": "tls"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Edge",
+      "items": [
+        "CloudFront CDN fronts all traffic",
+        "S3 serves static assets via OAI"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Application",
+      "items": [
+        "FastAPI behind an HTTPS load balancer",
+        "Redis read-through cache",
+        "Async work drained from SQS by a worker"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Security",
+      "items": [
+        "OAuth 2.0 with JWT + PKCE",
+        "API + LB isolated in a security group"
+      ]
+    }
+  ]
+}

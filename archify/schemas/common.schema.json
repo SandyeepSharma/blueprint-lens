@@ -257,6 +257,8 @@
           "description": "Key technologies, e.g. [\"Go\", \"PostgreSQL 16\"]."
         },
         "criticality": { "enum": ["low", "medium", "high", "critical"], "description": "Business criticality of the component." },
+        "exposure": { "enum": ["internet", "internal", "private"], "description": "Blueprint Lens: network exposure. internet: reachable from the public internet; internal: inside the organization network; private: only inside its own service boundary." },
+        "dataClassification": { "$ref": "#/$defs/dataClassification", "description": "Blueprint Lens: the most sensitive data the component stores or processes." },
         "links": {
           "type": "array", "minItems": 1, "maxItems": 6,
           "description": "Operational links such as runbook, repository, or dashboard. Absolute http(s) URLs only.",
@@ -270,6 +272,22 @@
             }
           }
         }
+      }
+    },
+    "dataClassification": { "enum": ["public", "internal", "confidential", "restricted"] },
+    "connectionDetails": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "Blueprint Lens: reader-only relationship details shown when a reader selects the relationship and read by the Security overlay. Never rendered into the SVG or visual exports. Requires the relationship id.",
+      "properties": {
+        "protocol": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Wire protocol, e.g. HTTPS, gRPC, AMQP, PostgreSQL." },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "mode": { "enum": ["sync", "async"], "description": "Synchronous request/response or asynchronous messaging." },
+        "auth": { "type": "string", "minLength": 1, "maxLength": 80, "description": "How the caller authenticates, e.g. OAuth 2.0 bearer, mTLS, API key." },
+        "encryption": { "enum": ["none", "tls", "mtls"], "description": "Transport encryption. none marks plaintext traffic for the Security overlay." },
+        "dataClassification": { "$ref": "#/$defs/dataClassification", "description": "Most sensitive data carried by this relationship." },
+        "description": { "type": "string", "minLength": 1, "maxLength": 600 }
       }
     },
     "parentHref": {
