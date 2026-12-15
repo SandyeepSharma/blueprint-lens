@@ -675,15 +675,15 @@ test('disjoint vertical-channel intervals keep the same default rail', t => {
   assert.deepEqual(paths.lower, [[156, 385], [200, 385], [200, 499], [259, 499]]);
 });
 
-// Frozen public SVG bytes from dev e23fc2c5, with only the legend row
+// Frozen public SVG bytes from dev e23fc2c5 (identifiers renamed), with only the legend row
 // re-measured at its rendered font size. The complete HTML/receipt byte
 // comparison is recorded in the PR evidence; SVG isolates renderer behavior
 // from unrelated future Viewer-template changes.
 for (const [name, mutate, expectedSha256] of [
-  ['standard-auto', diagram => { diagram.meta.quality_profile = 'standard'; }, '99637c1e91964415abeff668d89e7126ff12960d69d535a570f7a452b088f528'],
-  ['explicit-viewbox', diagram => { diagram.meta.viewBox = [1080, 720]; }, 'd738f4c38e336886aaf86bc769ea8b401e540da0f9566330b559408340968879'],
-  ['explicit-one-width', diagram => { diagram.nodes[0].width = 152; }, '0533eb9cfbd3a6a5bbd99c01342a3cf07429dc834fd2d446409eb35448a601ec'],
-  ['explicit-both', diagram => { diagram.meta.viewBox = [1080, 720]; diagram.nodes[0].width = 152; }, '0d2ee82e89eeb9e1c83e2002f72b004adfe876fb6d50dc91d465f8e778d3e8dd'],
+  ['standard-auto', diagram => { diagram.meta.quality_profile = 'standard'; }, 'c6af9abcde5f2d02e25ead132a1748e0bad5b79b306fdbfe043c31fbbcb80862'],
+  ['explicit-viewbox', diagram => { diagram.meta.viewBox = [1080, 720]; }, '55a640f595b729c58501e37406c81a78535eb2b54ac1ff352299e3746fee0c38'],
+  ['explicit-one-width', diagram => { diagram.nodes[0].width = 152; }, '08b03b55d438a6ad70d4da8df89ba4830227ba4cc328996a0c9c2d5a230ec574'],
+  ['explicit-both', diagram => { diagram.meta.viewBox = [1080, 720]; diagram.nodes[0].width = 152; }, 'd9e4a39ed1b197d2c78756b7f8e328964bd6fa3737480ff04dc2b264f38e6251'],
 ]) {
   test(`dev geometry compatibility outside default motion for ${name}`, t => {
     const diagram = smallFootprintDiagram({ id: 'f' });

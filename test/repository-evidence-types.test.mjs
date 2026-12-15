@@ -211,7 +211,7 @@ for (const [typeIndex, shape] of TYPES.entries()) {
 
     // Evidence stays keyed to the rendered subject for Focus/Finder lookup.
     assert.match(html, new RegExp(`data-node-id="${first}"`));
-    assert.doesNotMatch(html, /Blueprint Lens\.sourceEvidence\.installBeacons\(\)|classList\.add\('source-evidence-beacon'\)/);
+    assert.doesNotMatch(html, /BlueprintLens\.sourceEvidence\.installBeacons\(\)|classList\.add\('source-evidence-beacon'\)/);
 
     const svg = html.match(/<svg\b[\s\S]*?<\/svg>/)?.[0] || '';
     assert.doesNotMatch(svg, /src\/router\.js|github\.com\/example\/evidence-repo|source-evidence/);

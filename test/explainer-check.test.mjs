@@ -292,7 +292,7 @@ test('render output dispatch uses only effective Explainer marker attributes', (
   for (const [htmlAttrs, head] of [
     ['', `<!-- ${fakeMarkers} -->`],
     ['', `<script>const example = '${fakeMarkers}';</script>`],
-    [' data-blueprint-lens-artifact="architecture" DATA-BLUEPRINT_LENS-ARTIFACT="explainer"', ''],
+    [' data-blueprint-lens-artifact="architecture" DATA-BLUEPRINT-LENS-ARTIFACT="explainer"', ''],
     ['', '<script id="other" ID="blueprint-lens-explainer-prepared"></script>'],
   ]) {
     const html = `<!doctype html><html${htmlAttrs}><head>${head}</head><body>${svg}</body></html>`;
@@ -302,7 +302,7 @@ test('render output dispatch uses only effective Explainer marker attributes', (
   }
 
   const html = fixture().replace('data-blueprint-lens-artifact="explainer"',
-    'DATA-BLUEPRINT_LENS-ARTIFACT="ExPlAiNeR" data-blueprint-lens-artifact="architecture"');
+    'DATA-BLUEPRINT-LENS-ARTIFACT="ExPlAiNeR" data-blueprint-lens-artifact="architecture"');
   const result = checkRenderOutputHtml(html);
   assert.equal(result.family, 'explainer');
   assert.deepEqual(result.diagnostics, []);

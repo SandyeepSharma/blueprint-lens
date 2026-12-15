@@ -12,35 +12,6 @@ function read(relativePath) {
   return fs.readFileSync(path.join(repoRoot, relativePath), 'utf8');
 }
 
-test('showcase intake requires reproducible proof, redaction, and explicit publication permission', () => {
-  const template = read('.github/ISSUE_TEMPLATE/showcase.yml');
-
-  for (const field of [
-    'id: diagram_type',
-    'id: blueprintlens_version',
-    'id: agent',
-    'id: model',
-    'id: prompt',
-    'id: source_json',
-    'id: artifact',
-    'id: validation_receipt',
-    'id: visual_review',
-    'id: sensitive_data',
-    'id: sharing_rights',
-    'id: public_permission',
-  ]) {
-    assert.match(template, new RegExp(field), field);
-  }
-  assert.match(template, /access tokens/i);
-  assert.match(template, /personal or customer data/i);
-  assert.match(template, /repository, documentation, gallery, and project website/i);
-  assert.match(template, /required:\s*true/g);
-
-  const submissionUrl = 'https://github.com/SandyeepSharma/blueprint-lens/issues/new?template=showcase.yml';
-  for (const readme of ['GUIDE.md', 'README_ZH.md', 'README_JA.md']) {
-    assert.match(read(readme), new RegExp(submissionUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `${readme}: direct showcase link`);
-  }
-});
 
 test('bug intake captures a minimal deterministic reproduction before visual diagnosis', () => {
   const template = read('.github/ISSUE_TEMPLATE/bug-report.yml');

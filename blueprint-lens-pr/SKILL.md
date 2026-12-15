@@ -9,7 +9,7 @@ metadata:
 
 # Blueprint Lens PR
 
-> **Prerequisite:** This Skill requires the core `blueprint-lens` Skill (`blueprint-lens/bin/blueprint-lens.mjs`). Install both together for your target agent with `npx -y skills@latest add https://sandyeepsharma.github.io/blueprint-lens --skill blueprint-lens --skill blueprint-lens-pr --agent <agent> --global --copy --yes` (omit `--global` for a project-only install; on native Windows, install Devin without `--global`).
+> **Prerequisite:** This Skill requires the core `blueprint-lens` Skill (`blueprint-lens/bin/blueprint-lens.mjs`). Install both together for your target agent with `npx -y skills@latest add SandyeepSharma/blueprint-lens --skill blueprint-lens --skill blueprint-lens-pr --agent <agent> --global --copy --yes` (omit `--global` for a project-only install; on native Windows, install Devin without `--global`).
 
 Turn a branch change or pull request into diagrams that show what changed, where it propagates, and with what neighbours. Read the code as the authority; report evidence, never a risk verdict.
 

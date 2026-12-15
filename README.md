@@ -1,6 +1,15 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/blueprint-lens-lockup-dark.svg">
+    <img src="docs/assets/blueprint-lens-lockup-light.svg" alt="Blueprint Lens" width="420">
+  </picture>
+</p>
+
 # Blueprint Lens
 
 **Interactive architecture diagrams that explain themselves.**
+
+<p align="center"><img src="docs/assets/blueprint-lens-readme-hero.png" alt="Blueprint Lens turns a description into an interactive architecture diagram" width="900"></p>
 
 Blueprint Lens turns a system description, a Mermaid diagram, or a real codebase into an
 explorable, standalone HTML diagram. Our focus is on making every diagram answer two

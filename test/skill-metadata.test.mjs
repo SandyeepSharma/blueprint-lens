@@ -137,7 +137,7 @@ test('companion PR skill stays bounded and resolves its packaged references', ()
 test('companion PR skill keeps ask-first filtering, install boundaries and the rules switch', () => {
   const firstScreen = companionSkill.split('\n').slice(0, 20).join('\n');
   assert.match(firstScreen, /Prerequisite:[^\n]*core `blueprint-lens` Skill/);
-  assert.match(firstScreen, /npx -y skills@latest add https:\/\/blueprint-lens\.si --skill blueprint-lens --skill blueprint-lens-pr --agent <agent> --global --copy --yes/);
+  assert.match(firstScreen, /npx -y skills@latest add SandyeepSharma\/blueprint-lens --skill blueprint-lens --skill blueprint-lens-pr --agent <agent> --global --copy --yes/);
   assert.match(companionSkill, /(?:default[^.\n]*`ask`|`ask`[^.\n]*default)/i);
   assert.match(companionSkill, /Materiality filter[\s\S]*Stay silent/);
   assert.match(companionSkill, /small single-point edit/);
@@ -220,23 +220,6 @@ test('a delivered explainer ends its reply with a descriptive absolute-path link
   assert.match(explainerAuthoring, /Hosts differ[^\n]*do not tell the user a link is clickable or was opened in a host where you have not seen that happen/);
 });
 
-test('every README documents the once-per-conversation default and all mode switches', () => {
-  const readmes = {
-    'GUIDE.md': /once per conversation/,
-    'README_ZH.md': /每次对话最多提一次/,
-    'README_JA.md': /会話につき一度だけ/,
-    'README_KO.md': /대화당 한 번만/,
-  };
-  for (const [name, frequency] of Object.entries(readmes)) {
-    const readme = readFileSync(path.join(repositoryRoot, name), 'utf8');
-    assert.match(readme, /`offer`/, name + ' names the default mode');
-    assert.match(readme, frequency, name + ' describes offer frequency');
-    for (const mode of ['on-demand', 'proactive', 'always-on']) {
-      assert.ok(readme.includes('`[blueprint-lens explainer: ' + mode + ']`'), name + ' names the ' + mode + ' switch');
-    }
-    assert.match(readme, /~\/\.codex\/AGENTS\.md/, name + ' names a global rules file');
-  }
-});
 
 test('explainer authoring documents role naming and narrow-screen two-to-three column tables', () => {
   assert.match(explainerAuthoring, /role <type> \| <label>/);

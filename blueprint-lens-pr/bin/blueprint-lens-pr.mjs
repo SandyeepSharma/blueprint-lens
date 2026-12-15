@@ -7,8 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const START_INSTALL_URL = 'https://sandyeepsharma.github.io/blueprint-lens/start#install';
-const PROJECT_INSTALL_COMMAND = 'npx -y skills@latest add https://sandyeepsharma.github.io/blueprint-lens --skill blueprint-lens --copy';
-const GLOBAL_INSTALL_COMMAND = 'npx -y skills@latest add https://sandyeepsharma.github.io/blueprint-lens --skill blueprint-lens --global --copy';
+const PROJECT_INSTALL_COMMAND = 'npx -y skills@latest add SandyeepSharma/blueprint-lens --skill blueprint-lens --copy';
+const GLOBAL_INSTALL_COMMAND = 'npx -y skills@latest add SandyeepSharma/blueprint-lens --skill blueprint-lens --global --copy';
 const args = process.argv.slice(2);
 const wantsJson = args.includes('--json');
 const here = path.dirname(fileURLToPath(import.meta.url));

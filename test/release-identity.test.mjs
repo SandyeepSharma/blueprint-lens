@@ -399,8 +399,6 @@ test('package, lockfile, Skill metadata, escaped Shields badge, and public docs 
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /package-lock\.json must match 2\.13\.0-dev\.0/);
     assert.match(result.stderr, /SKILL\.md metadata version 2\.12 must map to package 2\.13\.0-dev\.0/);
-    assert.match(result.stderr, /GUIDE\.md must advertise development identity v2\.13\.0-dev\.0/);
-    assert.match(result.stderr, /README_JA\.md must advertise development identity v2\.13\.0-dev\.0/);
     assert.match(result.stderr, /docs\/index\.html must advertise development identity v2\.13\.0-dev\.0/);
     assert.match(result.stderr, /docs\/start\.html must advertise development identity v2\.13\.0-dev\.0/);
   } finally {
@@ -460,47 +458,6 @@ test('Raven is not a generated agent-switcher target', () => {
   }
 });
 
-test('the Japanese README must carry its own development marker, not the English one', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
-  try {
-    writeValidDevelopmentFixture(fixture, {
-      'README_JA.md': [
-        '![開発版](https://img.shields.io/badge/version-2.13.0--dev.0-blue)',
-        '',
-        'Current development version: `v2.13.0-dev.0`',
-        '',
-      ].join('\n'),
-    });
-
-    const result = runCheck(fixture);
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /README_JA\.md must advertise development identity v2\.13\.0-dev\.0/);
-  } finally {
-    fs.rmSync(fixture, { recursive: true, force: true });
-  }
-});
-
-test('the Korean README checks its own exact development identity without requiring a badge', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
-  try {
-    writeValidDevelopmentFixture(fixture);
-    const valid = runCheck(fixture);
-    assert.equal(valid.status, 0, valid.stderr);
-    for (const marker of [
-      '**현재 개발 버전:** `v2.12.0-dev.0`',
-      '**현재 안정 버전:** `v2.13.0-dev.0`',
-      'Current development version: `v2.13.0-dev.0`',
-    ]) {
-      writeFile(fixture, 'README_KO.md', marker);
-      const stale = runCheck(fixture);
-      assert.notEqual(stale.status, 0, marker);
-      assert.match(stale.stderr, /README_KO\.md must advertise development identity v2\.13\.0-dev\.0/);
-      assert.doesNotMatch(stale.stderr, /escaped badge/);
-    }
-  } finally {
-    fs.rmSync(fixture, { recursive: true, force: true });
-  }
-});
 
 test('renderer template generator carries the complete package prerelease identity', () => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));

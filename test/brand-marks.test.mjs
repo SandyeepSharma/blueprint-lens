@@ -831,7 +831,7 @@ test('viewer exposes brand identity to Passport and Finder with sources in the F
   const template = fs.readFileSync(path.join(skillRoot, 'assets', 'template.html'), 'utf8');
   assert.match(template, /id="focus-brand" data-passport="brand" hidden/);
   assert.match(template, /node\.getAttribute\('data-node-brand'\)/);
-  assert.doesNotMatch(template, /Blueprint Lens\.sourceEvidence\.installBeacons\(\)|classList\.add\('source-evidence-beacon'\)/);
+  assert.doesNotMatch(template, /BlueprintLens\.sourceEvidence\.installBeacons\(\)|classList\.add\('source-evidence-beacon'\)/);
   assert.match(template, /sourceSearch \+ ' ' \+ text\)\.toLowerCase\(\) \+ ' ' \+ brand\.toLowerCase\(\)/);
 });
 

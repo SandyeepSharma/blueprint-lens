@@ -33,7 +33,7 @@ const stageLabelsFor = (isZh) => (isZh
       feedbackTagline: '把你想理解、规划或分享的事，变成可以互动的可视化作品。',
       feedbackTrigger: '反馈', feedbackIssue: '提交 Issue', feedbackIssueHint: '反馈问题或功能建议',
       feedbackEmail: '发邮件反馈', feedbackCopyEmail: '复制邮箱地址', feedbackCopied: '已复制',
-      feedbackStarPrompt: '如果 Blueprint Lens 帮到了你',
+      feedbackStarPrompt: '觉得有帮助？',
       feedbackStar: '点个 Star', feedbackStarLabel: '在 GitHub 给 Blueprint Lens 点 Star',
       feedbackStarTitle: '在 GitHub 支持 Blueprint Lens', feedbackStarBody: '你的每一颗 Star，都是我们持续开源打磨的最大动力。',
     }
@@ -268,9 +268,6 @@ ${toolbar.css}
       <summary class="stage-feedback-btn"><span class="stage-feedback-icon" data-icon="chat" aria-hidden="true"></span><span>${labels.feedbackTrigger}</span></summary>
       <div class="stage-feedback-popover" role="menu" aria-label="${labels.feedbackTrigger}">
         <a class="stage-feedback-item" role="menuitem" href="https://github.com/SandyeepSharma/blueprint-lens/issues/new/choose" target="_blank" rel="noopener noreferrer"><span class="stage-feedback-item-icon" data-icon="issue" aria-hidden="true"></span><span class="stage-feedback-item-copy"><strong>${labels.feedbackIssue}</strong><span>${labels.feedbackIssueHint}</span></span></a>
-        <a class="stage-feedback-item" role="menuitem" href="mailto:2801884530@qq.com?subject=Blueprint Lens%20feedback"><span class="stage-feedback-item-icon" data-icon="mail" aria-hidden="true"></span><span class="stage-feedback-item-copy"><strong>${labels.feedbackEmail}</strong><span>2801884530@qq.com</span></span></a>
-        <div class="stage-feedback-divider" role="separator"></div>
-        <button class="stage-feedback-item stage-feedback-copy" type="button" role="menuitem" data-copy-email="2801884530@qq.com" data-copied-text="${labels.feedbackCopied}"><span class="stage-feedback-item-icon" data-icon="copy" aria-hidden="true"></span><span class="stage-feedback-item-copy"><strong data-copy-label>${labels.feedbackCopyEmail}</strong></span></button>
       </div>
     </details>
   </footer>

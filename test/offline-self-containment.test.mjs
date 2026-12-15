@@ -77,7 +77,7 @@ test('every checked-in viewer artifact carries its font and reaches no external 
   const tracked = spawnSync('git', ['ls-files', '-z', '--', 'docs', 'examples'], { cwd: repoRoot, encoding: 'utf8' });
   assert.equal(tracked.status, 0, tracked.stderr);
   const artifacts = tracked.stdout.split('\0').filter((entry) => entry.endsWith('.html'))
-    .filter((entry) => /Blueprint Lens\.readerLayout/.test(fs.readFileSync(path.join(repoRoot, entry), 'utf8')));
+    .filter((entry) => /BlueprintLens\.readerLayout/.test(fs.readFileSync(path.join(repoRoot, entry), 'utf8')));
   for (const required of ['examples/checkout-platform-delta.html', ...DIAGRAMS.map(([, , output]) => `examples/${output}`)]) {
     assert.ok(artifacts.includes(required), `missing delivery-chain artifact: ${required}`);
   }

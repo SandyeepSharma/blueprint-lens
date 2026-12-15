@@ -14,10 +14,8 @@ const footer = '<footer class="page-feedback';
 const colophon = '<div class="colophon-feedback';
 const storyFooter = '<footer class="story-feedback';
 const links = [
-  'mailto:2801884530@qq.com?subject=Blueprint Lens%20feedback',
   'https://github.com/SandyeepSharma/blueprint-lens/issues/new/choose',
   'href="https://github.com/SandyeepSharma/blueprint-lens"',
-  'data-copy-email="2801884530@qq.com"',
 ];
 
 function render(t, type, example, mutate) {
@@ -40,7 +38,7 @@ test('diagram pages carry the feedback colophon and star card unless meta.feedba
   for (const link of links) assert.ok(shown.includes(link), link);
   const hidden = render(t, 'architecture', 'web-app.architecture.json', (spec) => { spec.meta.feedback_links = false; });
   assert.ok(!hidden.includes(footer));
-  assert.ok(!hidden.includes('mailto:'));
+  assert.ok(!hidden.includes('issues/new/choose'));
 });
 
 test('explainer pages carry the feedback colophon and star card unless meta.feedback_links is false', (t) => {
@@ -50,7 +48,7 @@ test('explainer pages carry the feedback colophon and star card unless meta.feed
   for (const link of links) assert.ok(shown.includes(link), link);
   const hidden = render(t, 'explainer', 'delivery.explainer.json', (spec) => { spec.meta.feedback_links = false; });
   assert.ok(!hidden.includes(colophon));
-  assert.ok(!hidden.includes('mailto:'));
+  assert.ok(!hidden.includes('issues/new/choose'));
 });
 
 test('story studio follows the source diagram feedback setting', (t) => {
@@ -86,5 +84,5 @@ test('story studio follows the source diagram feedback setting', (t) => {
   buildStory(renderHtml(false, 'hidden'), briefPath, hiddenOut, { standalone: true, repoRoot });
   const hidden = fs.readFileSync(hiddenOut, 'utf8');
   assert.ok(!hidden.includes(storyFooter));
-  assert.ok(!hidden.includes('mailto:'));
+  assert.ok(!hidden.includes('issues/new/choose'));
 });

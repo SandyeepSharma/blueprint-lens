@@ -37,7 +37,7 @@ test('all typed renderers inherit one viewer-only Diagram Guide', () => {
     const html = render(mode, example);
     assert.match(html, /id="diagram-guide" hidden role="dialog" aria-modal="false" aria-labelledby="diagram-guide-title"/, mode);
     assert.match(html, /id="btn-diagram-guide"[^>]+aria-label="Open diagram guide"[^>]+aria-haspopup="dialog"[^>]+aria-expanded="false"/, mode);
-    assert.doesNotMatch(canonicalSvg(html), /diagram-guide|Blueprint Lens\.guide|Explore this system/, mode);
+    assert.doesNotMatch(canonicalSvg(html), /diagram-guide|BlueprintLens\.guide|Explore this system/, mode);
   }
 });
 

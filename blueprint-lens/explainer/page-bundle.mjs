@@ -100,7 +100,7 @@ export const EXPLAINER_READER_WORDS = Object.freeze({
     answer: '结论',
     feedback: Object.freeze({
       trigger: '反馈', issue: '提交 Issue', issueHint: '反馈问题或功能建议',
-      email: '发邮件反馈', copyEmail: '复制邮箱地址', starPrompt: '如果 Blueprint Lens 帮到了你',
+      email: '发邮件反馈', copyEmail: '复制邮箱地址', starPrompt: '觉得有帮助？',
       star: '点个 Star', starLabel: '在 GitHub 给 Blueprint Lens 点 Star', starTitle: '在 GitHub 支持 Blueprint Lens',
       starBody: '你的每一颗 Star，都是我们持续开源打磨的最大动力。',
     }),

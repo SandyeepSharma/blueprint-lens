@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "4933d9ac-bd67-487a-997f-947ddced18cc",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "/home/user/blueprint-lens/docs/cases/explainer/p99-tail-latency.blueprint-lens.md",
+  "output": "/home/user/blueprint-lens/docs/cases/explainer/p99-tail-latency.html",
+  "specification": {
+    "sha256": "edb7076ee9868383d0ff7e66443e3a89d7d445c17076ee04add0c8a17bea069f",
+    "bytes": 4251
+  },
+  "artifact": {
+    "sha256": "9731f2372d28c872e9ee4f3559bf58e910a8b6f8048ae1bc3e0f7c97211f7d0c",
+    "bytes": 643917
+  },
+  "explainer": {
+    "preparedSha256": "06ff9bfa661cd954ab4327a55151218336fa13f0d3df838514675561e48f9508",
+    "dependencies": [
+      {
+        "kind": "diagram-spec",
+        "id": "p99-triage",
+        "inline": true,
+        "sha256": "431a9512995eed42dcdd537fb87186adf4088ec9ec8cd3b702155e6cf568c28e",
+        "bytes": 1506
+      }
+    ]
+  }
+}

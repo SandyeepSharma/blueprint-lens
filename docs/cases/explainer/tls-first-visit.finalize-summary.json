@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/user/blueprint-lens/docs/cases/explainer/tls-first-visit.blueprint-lens.md",
+    "sha256": "8ee5b874fae2d691aa264906a8ffe96464443fab18548a950f5c95a07ae7bc7e",
+    "bytes": 4441
+  },
+  "artifact": {
+    "path": "/home/user/blueprint-lens/docs/cases/explainer/tls-first-visit.html",
+    "sha256": "205cfd6191b6d06708cffc73be898d0afc82a900ab6a8f14a4f59ddd16c50ceb",
+    "bytes": 648120
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "not-run"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/user/blueprint-lens/docs/cases/explainer/tls-first-visit.finalize.json",
+    "summaryReceipt": "/home/user/blueprint-lens/docs/cases/explainer/tls-first-visit.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 1432,
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  }
+}

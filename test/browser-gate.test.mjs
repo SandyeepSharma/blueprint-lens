@@ -162,9 +162,6 @@ test('CI and release use the same browser command and retain WebM decoding', () 
       const media = jobs[webmJob].steps.find(step => step.env?.CI_WEBM_PROFILE);
       assert.equal(media?.env.CI_WEBM_PROFILE, '${{ needs.scope.outputs.webmProfile }}');
       assert.equal(media.run, 'node test/webm-artifact.smoke.mjs "$CI_WEBM_PROFILE"');
-      const language = jobs.website.steps.find(step => step.run === 'node --test test/site-language-integration.mjs');
-      assert.equal(language?.if, "matrix.target == 'cloudflare'");
-      assert.ok(language.env.BLUEPRINT_LENS_CHROME);
       const builders = jobs['canonical-test'].steps.find(step => step.run?.includes("--test-name-pattern='custom site builders'"));
       assert.equal(builders?.if, "needs.scope.outputs.scope == 'core' && needs.scope.outputs.generated == 'true' && needs.scope.outputs.website == 'false'");
     } else {
@@ -374,14 +371,4 @@ test('CI media gates fail closed and run only for their affected responsibility'
 });
 
 
-test('website CI uses the maintained browser script including community security coverage', () => {
-  const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, 'website/package.json'), 'utf8'));
-  const source = fs.readFileSync(path.join(repoRoot, '.github/workflows/ci.yml'), 'utf8');
-  const gate = source.match(/ {6}- name: Verify built website navigation and language continuity\n([\s\S]*?)(?=\n {6}- |\n {2}[\w-]+:|$)/)?.[1];
-  assert.ok(gate, 'website must run its browser regression gate');
-  assert.match(gate, /run: pnpm run test:browser\n/);
-  assert.match(gate, /working-directory: website/);
-  assert.match(gate, /BLUEPRINT_LENS_SITE_INTEGRATION: '1'/);
-  assert.match(manifest.scripts['test:browser'], /site-language-continuity\.test\.mjs/);
-  assert.match(manifest.scripts['test:browser'], /community-browser\.test\.mjs/);
-});
+

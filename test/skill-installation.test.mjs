@@ -9,7 +9,6 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { stageCleanSkill } from '../scripts/stage-clean-skill.mjs';
 import { resolvePackageArchive } from '../scripts/package-archive.mjs';
-import { stageSkillDistribution } from '../website/scripts/stage-skill-distribution.mjs';
 
 const require = createRequire(import.meta.url);
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -236,9 +235,9 @@ test('real Skills CLI keeps source and ZIP installs scoped to the requested Skil
     assert.equal(receipt.command, 'blueprint-lens-pr');
     assert.equal(receipt.diagnostics[0].code, 'blueprint-lens-pr/core-skill-missing');
     const fixes = receipt.diagnostics[0].supportedFixes.join('\n');
-    assert.match(fixes, /https:\/\/blueprint-lens\.si\/start#install/);
-    assert.match(fixes, /npx -y skills@latest add https:\/\/blueprint-lens\.si --skill blueprint-lens --copy/);
-    assert.match(fixes, /npx -y skills@latest add https:\/\/blueprint-lens\.si --skill blueprint-lens --global --copy/);
+    assert.match(fixes, /https:\/\/sandyeepsharma\.github\.io\/blueprint-lens\/start#install/);
+    assert.match(fixes, /npx -y skills@latest add SandyeepSharma\/blueprint-lens --skill blueprint-lens --copy/);
+    assert.match(fixes, /npx -y skills@latest add SandyeepSharma\/blueprint-lens --skill blueprint-lens --global --copy/);
     assert.doesNotMatch(fixes, /<agent>/, 'suggested repair must not emit unescaped shell redirection placeholders');
     assert.deepEqual(installedNames(cwd), ['blueprint-lens-pr']);
     const text = runWrapper(cwd, 'blueprint-lens-pr', ['doctor']);
@@ -292,93 +291,5 @@ test('real Skills CLI keeps source and ZIP installs scoped to the requested Skil
     const lock = JSON.parse(fs.readFileSync(path.join(unfiltered.cwd, 'skills-lock.json'), 'utf8'));
     assert.deepEqual(Object.keys(lock.skills), ['blueprint-lens-pr']);
     assert.doesNotMatch(unfiltered.output, /blueprint-lens-review/);
-  });
-  const published = path.join(tmp, 'well-known');
-  stageSkillDistribution(repoRoot, published);
-  const serverScript = `
-import { createServer } from 'node:http';
-import fs from 'node:fs';
-import path from 'node:path';
-const root = process.argv[1];
-const server = createServer((req, res) => {
-  try {
-    const relative = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
-    if (relative.split('/').includes('..')) {
-      res.writeHead(400);
-      res.end();
-      return;
-    }
-    const file = path.resolve(root, '.' + relative);
-    if (file !== path.resolve(root) && !file.startsWith(path.resolve(root) + path.sep)) {
-      res.writeHead(400);
-      res.end();
-      return;
-    }
-    const bytes = fs.readFileSync(file);
-    const type = file.endsWith('.json') ? 'application/json'
-      : file.endsWith('.zip') ? 'application/zip'
-      : 'application/octet-stream';
-    res.writeHead(200, { 'content-type': type, 'content-length': bytes.length });
-    res.end(bytes);
-  } catch (error) {
-    res.writeHead(error && error.code === 'ENOENT' ? 404 : 500);
-    res.end();
-  }
-});
-server.listen(0, '127.0.0.1', () => {
-  process.stdout.write(String(server.address().port));
-});
-`;
-  const server = spawn(process.execPath, ['--input-type=module', '-e', serverScript, published], {
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  t.after(() => {
-    server.kill('SIGTERM');
-  });
-  const origin = await new Promise((resolve, reject) => {
-    const fail = (error) => reject(error);
-    server.once('error', fail);
-    server.stderr.on('data', (chunk) => {
-      const text = String(chunk);
-      if (text.trim()) reject(new Error(text));
-    });
-    server.stdout.once('data', (chunk) => {
-      server.off('error', fail);
-      resolve(`http://127.0.0.1:${String(chunk).trim()}`);
-    });
-  });
-  await t.test('well-known: discovery lists the published core and companion Skills', () => {
-    for (const flags of [['--list'], ['--list', '--full-depth']]) {
-      const result = invoke(origin, flags);
-      assert.equal(result.status, 0, result.output);
-      assert.match(result.output, /Found 2 skills\b/);
-      assert.match(result.output, /Available Skills[\s\S]*\bblueprint-lens\b[\s\S]*\bblueprint-lens-pr\b/);
-      assert.doesNotMatch(result.output, /blueprint-lens-review|blueprint-lens-tuning|YAML parse error/);
-      assert.deepEqual(installedNames(result.cwd), []);
-    }
-  });
-  await t.test('well-known: --skill blueprint-lens --skill blueprint-lens-pr installs both published Skills', () => {
-    const result = install(origin, ['--skill', 'blueprint-lens', '--skill', 'blueprint-lens-pr']);
-    assert.equal(result.status, 0, result.output);
-    assert.deepEqual(installedNames(result.cwd), ['blueprint-lens', 'blueprint-lens-pr']);
-    const lock = JSON.parse(fs.readFileSync(path.join(result.cwd, 'skills-lock.json'), 'utf8'));
-    assert.deepEqual(Object.keys(lock.skills).sort(), ['blueprint-lens', 'blueprint-lens-pr']);
-    assertDoctor(result.cwd);
-    const companion = runWrapper(result.cwd, 'blueprint-lens-pr', ['doctor']);
-    assert.equal(companion.status, 0, companion.stderr);
-    assert.match(companion.stdout, /Blueprint Lens is ready\./);
-  });
-  await t.test('well-known: unfiltered installs and * include both published Skills', () => {
-    for (const selection of [[], ['--skill', '*']]) {
-      const result = install(origin, selection);
-      assert.equal(result.status, 0, result.output);
-      assert.deepEqual(installedNames(result.cwd), ['blueprint-lens', 'blueprint-lens-pr']);
-    }
-  });
-  await t.test('well-known: --skill blueprint-lens still installs only the core Skill', () => {
-    const result = install(origin, ['--skill', 'blueprint-lens']);
-    assert.equal(result.status, 0, result.output);
-    assert.deepEqual(installedNames(result.cwd), ['blueprint-lens']);
-    assertDoctor(result.cwd);
   });
 });

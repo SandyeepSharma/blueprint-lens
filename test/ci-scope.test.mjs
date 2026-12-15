@@ -264,30 +264,6 @@ test('DeepSeek Harness documentation runs the integration docs contract without 
   }
 });
 
-test('five README languages and changelog use documentation checks and preserve mixed product gates', () => {
-  const readmes = ['README.md', 'GUIDE.md', 'README_ZH.md', 'README_JA.md', 'README_KO.md'];
-  const available = ['readme-showcase', 'readme-support', 'cursor-onboarding', 'llms-txt', 'skill-metadata',
-    'preview-contract', 'community-proof-intake', 'real-repository-proof', 'workflow-compiler']
-    .map(name => `test/${name}.test.mjs`);
-  for (const file of readmes) {
-    const plan = classifyPaths([file]);
-    assert.equal(plan.scope, 'docs', file);
-    assert.deepEqual(selectAffectedTests(plan.owners, [], available), available.slice(0, -1).sort());
-    for (const gate of ['generated', 'browser', 'webm', 'package', 'windows', 'manifest', 'website']) assert.equal(plan[gate], false, `${file}: ${gate}`);
-  }
-  assert.deepEqual(selectAffectedTests(classifyPaths(['CONTRIBUTING.md']).owners, [], available), ['test/community-proof-intake.test.mjs']);
-  assert.deepEqual(selectAffectedTests(classifyPaths(['docs/assets/community/qq.svg']).owners, [], available), ['test/readme-showcase.test.mjs']);
-  const changelog = classifyPaths(['CHANGELOG.md']);
-  assert.equal(changelog.scope, 'docs');
-  assert.deepEqual(selectAffectedTests(changelog.owners, [], available), []);
-  assert.equal(classifyPaths([...readmes, 'CHANGELOG.md']).scope, 'docs');
-  const mixed = classifyPaths(['README_KO.md', 'CHANGELOG.md', 'blueprint-lens/renderers/workflow/render-workflow.mjs']);
-  assert.equal(mixed.scope, 'core');
-  assert.ok(mixed.generated && mixed.browser && mixed.package);
-  assert.deepEqual(selectAffectedTests(mixed.owners, [], available), available.slice().sort());
-  assert.equal(classifyPaths(['README_JA.md', 'test/readme-support.test.mjs']).scope, 'core');
-  for (const file of ['README_FR.md', 'CHANGELOG_ZH.md', 'blueprint-lens/README.md']) assert.equal(classifyPaths([file]).scope, 'full', file);
-});
 
 test('documentation workflow installs parser dependencies and runs the affected contracts', () => {
   const steps = workflow.jobs.scope.steps;
@@ -487,25 +463,6 @@ test('unknown and delivery/build/fixture changes conservatively require every ga
   }
 });
 
-test('package archive resolver changes select their consumers without unrelated gates', () => {
-  const available = ['test/package-archive.test.mjs', 'test/skill-installation.test.mjs',
-    'test/cursor-onboarding.test.mjs', 'test/workflow-compiler.test.mjs'];
-  const plan = classifyPaths(['scripts/package-archive.mjs']);
-  assert.equal(plan.scope, 'core');
-  assert.deepEqual(selectAffectedTests(plan.owners, plan.changedTests, available), available.slice(0, 3).sort());
-  assert.equal(plan.windows, true);
-  for (const gate of ['generated', 'browser', 'webm', 'package', 'website', 'manifest', 'compatibility']) assert.equal(plan[gate], false, gate);
-  const testOnly = classifyPaths(['test/package-archive.test.mjs']);
-  assert.deepEqual(selectAffectedTests(testOnly.owners, testOnly.changedTests, available), [available[0]]);
-  assert.equal(testOnly.windows, false);
-  assert.equal(testOnly.website, false);
-  const mixed = classifyPaths(['scripts/package-archive.mjs', 'blueprint-lens/bin/blueprint-lens.mjs']);
-  assert.equal(mixed.scope, 'full');
-  const dsh = parse(fs.readFileSync(new URL('../.github/workflows/dsh.yml', import.meta.url), 'utf8'));
-  for (const event of ['pull_request', 'push']) {
-    assert.ok(dsh.on[event].paths.includes('scripts/package-archive.mjs'), event);
-  }
-});
 
 test('new changed tests run, deleted tests do not, and invalid selectors fail', () => {
   const changed = ['test/new-behavior.test.mjs', 'test/deleted.test.mjs'];

@@ -296,7 +296,7 @@ test('generated artifacts omit the promotional footer and shortcut manual', () =
 test('viewer gives wide screens a larger canvas without forcing a subtitle row', () => {
   const template = fs.readFileSync(path.join(skillRoot, 'assets', 'template.html'), 'utf8');
   assert.match(template, /max-width: var\(--blueprint-lens-reader-width, 1440px\)/);
-  assert.match(template, /Blueprint Lens\.readerLayout = \(function \(\)/);
+  assert.match(template, /BlueprintLens\.readerLayout = \(function \(\)/);
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-title-hierarchy-'));
   try {

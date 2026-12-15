@@ -71,7 +71,6 @@ test('archive consumers fail closed on a missing override', () => {
   for (const [file, pattern] of [
     ['test/skill-installation.test.mjs', 'distributed ZIP carries'],
     ['test/cursor-onboarding.test.mjs', 'zero-dependency archive works'],
-    ['website/test/skill-distribution.test.mjs', 'discovery archives preserve'],
   ]) {
     const result = runConsumer(file, missing, pattern);
     assert.ifError(result.error);

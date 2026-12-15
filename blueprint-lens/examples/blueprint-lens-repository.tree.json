@@ -13,8 +13,8 @@
   "nodes": [
     {
       "id": "repo",
-      "label": "blueprint-lens repository",
-      "sublabel": "Skill, viewer, and site"
+      "label": "Blueprint Lens",
+      "sublabel": "Repo: Skill, viewer, site"
     },
     {
       "id": "skill",

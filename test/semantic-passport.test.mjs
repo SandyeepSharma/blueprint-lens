@@ -126,7 +126,7 @@ test('Relationship Lens renders one Semantic Passport and copyable stable focus 
   assert.match(html, /clearBtn\.addEventListener\('click', function \(\) \{ clear\(\{ restoreFocus: true \}\); \}\)/);
   assert.match(html, /chip\.hidden \|\| !target \|\| typeof target\.closest !== 'function' \|\| chip\.contains\(target\)/);
   assert.match(html, /document\.addEventListener\('click',[\s\S]+?clear\(\);\s+\}, true\);/);
-  assert.match(html, /Blueprint Lens\.focus\.clear\(\{ restoreFocus: true \}\)/);
+  assert.match(html, /BlueprintLens\.focus\.clear\(\{ restoreFocus: true \}\)/);
   assert.match(html, /renderRelationshipLens\(normalized\[0\],\s*byId\);\s*placeRelationshipLens\(\);/);
   assert.match(html, /applyReachability[\s\S]*?placeRelationshipLens\(\);/);
   assert.match(html, /clearRelationshipPreview[\s\S]*?renderRelationshipCopyAction\(\);\s*placeRelationshipLens\(\);/);

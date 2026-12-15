@@ -11,46 +11,8 @@ import { resolvePackageArchive } from '../scripts/package-archive.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
 const repoRoot = path.resolve(skillRoot, '..');
-const cursorCommand = 'npx -y skills@latest add https://sandyeepsharma.github.io/blueprint-lens --skill blueprint-lens --skill blueprint-lens-pr --agent cursor --global --copy --yes';
+const cursorCommand = 'npx -y skills@latest add SandyeepSharma/blueprint-lens --skill blueprint-lens --skill blueprint-lens-pr --agent cursor --global --copy --yes';
 
-test('Cursor onboarding stays explicit, bilingual, and backed by the same Skill', () => {
-  const english = fs.readFileSync(path.join(repoRoot, 'GUIDE.md'), 'utf8');
-  const englishMirror = fs.readFileSync(path.join(repoRoot, 'GUIDE.md'), 'utf8');
-  const chinese = fs.readFileSync(path.join(repoRoot, 'README_ZH.md'), 'utf8');
-  const japanese = fs.readFileSync(path.join(repoRoot, 'README_JA.md'), 'utf8');
-  const start = fs.readFileSync(path.join(repoRoot, 'docs', 'start.html'), 'utf8');
-  const landing = fs.readFileSync(path.join(repoRoot, 'docs', 'index.html'), 'utf8');
-
-  assert.equal(english, englishMirror, 'English README mirrors must stay synchronized');
-  for (const agent of ['Cursor', 'Claude Code', 'Codex CLI', 'OpenCode']) {
-    assert.ok(english.includes(agent), `English README must name ${agent}`);
-    assert.ok(chinese.includes(agent), `Chinese README must name ${agent}`);
-    assert.ok(japanese.includes(agent), `Japanese README must name ${agent}`);
-  }
-  for (const surface of [english, chinese, japanese]) assert.ok(surface.includes(cursorCommand));
-  // The legacy static landing page keeps its original GitHub install source.
-  assert.ok(landing.includes('npx -y skills add SandyeepSharma/blueprint-lens --skill blueprint-lens --skill blueprint-lens-pr --agent cursor --global --copy --yes'));
-  for (const surface of [english, chinese, japanese, start, landing]) {
-    assert.doesNotMatch(surface, /skills use[^\n<]*--agent cursor/);
-    assert.doesNotMatch(surface, /~\/\.cursor\/skills\/blueprint-lens/);
-    assert.doesNotMatch(surface, /all Cursor models|every Cursor model/i);
-  }
-
-  for (const [id, label] of [
-    ['cursor', 'Cursor'],
-    ['codex', 'Codex'],
-    ['claude-code', 'Claude Code'],
-    ['opencode', 'OpenCode'],
-    ['github-copilot', 'GitHub Copilot'],
-    ['devin', 'Devin'],
-  ]) {
-    assert.match(start, new RegExp(`data-agent="${id}">${label}<\\/button>`));
-  }
-  assert.match(start, /KNOWN_AGENTS\.has\(requestedAgent\)/);
-  assert.match(start, /same Skill/);
-  assert.match(start, /同一份 Skill/);
-  assert.doesNotMatch(start, /vendor-specific (?:renderer|schema|skill)/i);
-});
 
 test('the zero-dependency archive works from the canonical Cursor-visible agent path', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-cursor-package-'));

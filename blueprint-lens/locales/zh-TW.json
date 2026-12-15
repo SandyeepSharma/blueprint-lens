@@ -225,7 +225,7 @@
   "viewer.feedback.issueHint": "回報問題或功能建議",
   "viewer.feedback.email": "寄信回饋",
   "viewer.feedback.copyEmail": "複製信箱地址",
-  "viewer.feedback.starPrompt": "如果 Blueprint Lens 幫到了你",
+  "viewer.feedback.starPrompt": "覺得有幫助？",
   "viewer.feedback.star": "按個 Star",
   "viewer.feedback.starLabel": "在 GitHub 給 Blueprint Lens 按 Star",
   "viewer.feedback.starTitle": "在 GitHub 支持 Blueprint Lens",

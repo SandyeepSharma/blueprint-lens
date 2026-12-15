@@ -157,7 +157,7 @@ test('all typed renderers inherit one viewer-only Semantic Radar', () => {
     assert.match(html, /id="overview-map-expand"[^>]+aria-label="Open full semantic radar"/, mode);
     assert.match(html, /id="overview-map-feedback" role="status" aria-live="polite" hidden/, mode);
     assert.match(html, /id="btn-overview-map"[^>]+aria-label="Open semantic radar"[^>]+aria-expanded="false"[^>]+aria-controls="overview-map"/, mode);
-    assert.match(html, /Blueprint Lens\.radar = \(function \(\)/, mode);
+    assert.match(html, /BlueprintLens\.radar = \(function \(\)/, mode);
     assert.match(html, /document\.createElementNS\(namespace, 'svg'\)/, mode);
     assert.match(html, /mapSvg\.setAttribute\('aria-label', viewerText\('viewer\.radar\.nodes'\)\)/, mode);
     assert.match(html, /diagram\.querySelectorAll\('\[data-node-id\]'\)/, mode);
@@ -172,8 +172,8 @@ test('Semantic Radar derives semantic node bounds and focuses stable IDs', () =>
   assert.match(html, /rect\.setAttribute\('data-radar-node-id', id\)/);
   assert.match(html, /rect\.setAttribute\('data-kind', node\.getAttribute\('data-node-kind'\) \|\| 'neutral'\)/);
   assert.match(html, /rect\.setAttribute\('aria-label', viewerText\('viewer\.radar\.focus'/);
-  assert.match(html, /Blueprint Lens\.focus\.set\(id, \{ toggle: false \}\)/);
-  assert.match(html, /Blueprint Lens\.view\.reveal\(\[id\], \{ includeNeighbors: true, reason: 'radar' \}\)/);
+  assert.match(html, /BlueprintLens\.focus\.set\(id, \{ toggle: false \}\)/);
+  assert.match(html, /BlueprintLens\.view\.reveal\(\[id\], \{ includeNeighbors: true, reason: 'radar' \}\)/);
   assert.match(html, /function bringNodeIntoWindow\(node\)/);
   assert.match(html, /window\.scrollY \+ rect\.top \+ rect\.height \/ 2 - window\.innerHeight \/ 2/);
   assert.match(html, /data-radar-active/);
@@ -183,7 +183,7 @@ test('Semantic Radar tracks desktop camera and mobile contained scroll', () => {
   const html = render('sequence', CASES.sequence);
   assert.match(html, /function logicalViewport\(\)/);
   assert.match(html, /x = viewBox\.x \+ container\.scrollLeft \/ metrics\.scale/);
-  assert.match(html, /var visible = Blueprint Lens\.view\.logicalViewport\(\)/);
+  assert.match(html, /var visible = BlueprintLens\.view\.logicalViewport\(\)/);
   assert.match(html, /viewport\.setAttribute\('width', String\(visible\.width\)\)/);
   assert.match(html, /viewerText\('viewer\.radar\.viewport\.width'/);
   assert.match(html, /function centerAt\(logicalX, logicalY, options\)/);
@@ -191,7 +191,7 @@ test('Semantic Radar tracks desktop camera and mobile contained scroll', () => {
   assert.match(html, /container\.scrollTo\(\{ left: mobileTarget, behavior: options\.instant \? 'auto' : 'smooth' \}\)/);
   assert.match(html, /data-wide-diagram="true"\] \.overview-map/);
   assert.match(html, /function updateDocking\(\)/);
-  assert.match(html, /chip\.style\.top = Math\.round\(top\) \+ 'px';[\s\S]+Blueprint Lens\.radar\.sync\(\)/);
+  assert.match(html, /chip\.style\.top = Math\.round\(top\) \+ 'px';[\s\S]+BlueprintLens\.radar\.sync\(\)/);
   assert.match(html, /var navigation = container\.querySelector\('\.diagram-nav'\)/);
   assert.match(html, /if \(controlRect\) bottom = Math\.min\(bottom, controlRect\.top - placementGap\)/);
   assert.match(html, /hardBlockers: \[lensRect, controlRect, legendRect\]\.filter\(Boolean\)/);
@@ -210,7 +210,7 @@ test('Semantic Radar keeps redundant accessible navigation and clean exports', (
   const html = render('architecture', CASES.architecture);
   assert.match(html, /Semantic radar \(M\)/);
   assert.match(html, /e\.key === 'm' \|\| e\.key === 'M'/);
-  assert.match(html, /e\.key === 'Escape' && Blueprint Lens\.radar\.isOpen\(\)/);
+  assert.match(html, /e\.key === 'Escape' && BlueprintLens\.radar\.isOpen\(\)/);
   assert.match(html, /event\.key === 'ArrowLeft'[\s\S]+event\.key === 'ArrowRight'[\s\S]+event\.key === 'ArrowUp'[\s\S]+event\.key === 'ArrowDown'/);
   assert.match(html, /node && \(event\.key === 'Enter' \|\| event\.key === ' '\)/);
   assert.match(html, /\.overview-map-viewport \{[\s\S]*?pointer-events: none;/);

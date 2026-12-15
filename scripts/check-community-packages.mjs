@@ -136,7 +136,7 @@ export function validatePackage(value) {
 export function validatePackageEntries(packageFiles) {
   const failures = [];
   const entries = [];
-  if (packageFiles.length === 0) failures.push('community/packages/ contains no package metadata files.');
+  // An empty registry is valid: Blueprint Lens has not listed any community packages yet.
   const seen = new Set();
   for (const [file, value] of packageFiles) {
     for (const failure of validatePackage(value)) failures.push(`${file}: ${failure}`);

@@ -65,7 +65,7 @@ export function assertOfflineArtifact(html, subject) {
   let viewers = 0;
   for (const document of documents) {
     assert.deepEqual(document.resources, [], `${document.subject}: external subresource`);
-    const viewer = document.scripts.some((script) => /Blueprint Lens\.readerLayout/.test(script));
+    const viewer = document.scripts.some((script) => /BlueprintLens\.readerLayout/.test(script));
     if (viewer) {
       assertFontCss(document.styles.join('\n'), document.subject);
       viewers += 1;
