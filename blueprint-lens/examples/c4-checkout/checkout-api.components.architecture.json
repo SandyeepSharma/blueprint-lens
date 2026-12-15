@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Checkout API — Components",
+    "output": "checkout-api-components.html",
+    "quality_profile": "showcase"
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "web", "type": "frontend", "label": "Storefront", "sublabel": "Calls the API" },
+    { "id": "routes", "type": "backend", "label": "HTTP routes", "sublabel": "POST /orders" },
+    { "id": "cart", "type": "backend", "label": "Cart validator", "sublabel": "Prices + stock" },
+    { "id": "orders", "type": "backend", "label": "Order service", "sublabel": "Creates orders" },
+    { "id": "payments", "type": "security", "label": "Payment client", "sublabel": "Idempotent charges" },
+    { "id": "repo", "type": "database", "label": "Order repository", "sublabel": "SQL access" },
+    { "id": "outbox", "type": "messagebus", "label": "Event outbox", "sublabel": "Publishes events" }
+  ],
+  "connections": [
+    { "id": "call", "from": "web", "to": "routes", "label": "HTTPS", "variant": "emphasis" },
+    { "id": "validate", "from": "routes", "to": "cart", "label": "validate" },
+    { "id": "create", "from": "cart", "to": "orders", "label": "valid cart", "variant": "emphasis" },
+    { "id": "charge", "from": "orders", "to": "payments", "label": "charge", "variant": "security" },
+    { "id": "save", "from": "orders", "to": "repo", "label": "save" },
+    { "id": "emit", "from": "orders", "to": "outbox", "label": "order placed", "variant": "dashed" }
+  ]
+}

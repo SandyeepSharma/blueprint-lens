@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Checkout Platform — Containers",
+    "output": "containers.html",
+    "quality_profile": "showcase"
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "buyer", "type": "external", "label": "Buyer", "sublabel": "Web + mobile", "icon": "person" },
+    { "id": "web", "type": "frontend", "label": "Storefront", "sublabel": "React single-page app" },
+    {
+      "id": "checkout", "type": "backend", "label": "Checkout API", "sublabel": "Orders + payments",
+      "details": { "what": "The service that validates carts, creates orders and takes payment.", "why": "Keeps the money path in one deployable unit with its own trust zone.", "criticality": "critical", "exposure": "internal", "dataClassification": "confidential" }
+    },
+    { "id": "orders", "type": "database", "label": "Orders DB", "sublabel": "PostgreSQL", "brand": "postgresql" },
+    { "id": "events", "type": "messagebus", "label": "Order events", "sublabel": "Kafka topic", "brand": "apache-kafka" },
+    { "id": "fulfil", "type": "backend", "label": "Fulfilment worker", "sublabel": "Async shipping jobs" },
+    { "id": "psp", "type": "external", "label": "Payment provider", "sublabel": "External" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Checkout Platform", "wraps": ["web", "checkout", "orders", "events", "fulfil"] }
+  ],
+  "connections": [
+    { "id": "browse", "from": "buyer", "to": "web", "label": "HTTPS", "variant": "emphasis" },
+    { "id": "place", "from": "web", "to": "checkout", "label": "JSON/HTTPS", "variant": "emphasis", "connection": { "protocol": "HTTPS", "mode": "sync", "encryption": "tls", "dataClassification": "confidential" } },
+    { "id": "persist", "from": "checkout", "to": "orders", "label": "SQL", "connection": { "protocol": "PostgreSQL", "port": 5432, "mode": "sync", "encryption": "tls" } },
+    { "id": "publish", "from": "checkout", "to": "events", "label": "order placed", "variant": "dashed" },
+    { "id": "consume", "from": "events", "to": "fulfil", "label": "consume", "variant": "dashed" },
+    { "id": "charge", "from": "checkout", "to": "psp", "label": "authorise", "variant": "security" }
+  ]
+}

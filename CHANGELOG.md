@@ -11,6 +11,7 @@ Blueprint Lens is built on an open source codebase. Versions up to and including
 - Added one-prompt agent installation ([INSTALL.md](INSTALL.md)).
 - Renamed the project, Skills, CLI, package and runtime identifiers to Blueprint Lens.
 - Added 113 everyday IT logos (280 in total), including Git, Linux distributions, Java (OpenJDK), Maven, Gradle, npm, Tomcat, Confluence and network vendors; owners that restrict logo use are left out.
+- Added the C4 workspace (`finalize c4`): one page with tabs for each C4 zoom level and supporting view, zoom links between levels, and copyable prompts for tabs not generated yet.
 
 ## [Unreleased]
 
