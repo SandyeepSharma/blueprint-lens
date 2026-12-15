@@ -44,52 +44,68 @@ merge improvements from upstream cleanly.
 ## Install into your AI agent
 
 Blueprint Lens is an agent Skill: you describe a system to your AI coding agent
-(Claude Code, Codex, Cursor, and others) and it produces the diagram. Install it
-straight from this repository with the [Skills CLI](https://www.npmjs.com/package/skills)
-(Node.js 18 or later).
+(Claude Code, Codex, Cursor, and others) and it produces the diagram.
 
-**Claude Code** (all projects):
+### Option 1: ask your agent (recommended)
+
+Paste this into Claude Code, Codex, Cursor, or any agent that can run commands:
+
+```text
+Install Blueprint Lens for me by following https://raw.githubusercontent.com/SandyeepSharma/blueprint-lens/main/INSTALL.md
+```
+
+The agent checks for Node.js, asks before replacing an existing install, installs
+the Skill, turns off upstream update reminders, and reports what it did. The steps it
+follows are in [INSTALL.md](INSTALL.md).
+
+### Option 2: run the command yourself
+
+Requires Node.js 18 or later. For Claude Code, in all projects:
 
 ```bash
 npx -y skills@latest add SandyeepSharma/blueprint-lens --skill archify --skill archify-pr --agent claude-code --global --copy --yes
 ```
 
-**Other agents:** replace `claude-code` with `cursor`, `codex`, `opencode`,
-`github-copilot`, or `devin`. Repeat `--agent` to install into several agents at once:
-
-```bash
-npx -y skills@latest add SandyeepSharma/blueprint-lens --skill archify --skill archify-pr --agent claude-code --agent cursor --agent codex --global --copy --yes
-```
+For other agents, replace `claude-code` with `cursor`, `codex`, `opencode`,
+`github-copilot`, or `devin`, or repeat `--agent` to install into several at once.
 
 - Leave out `--global` to install for the current project only.
-- `archify-pr` is the optional pull request companion. Leave out `--skill archify-pr`
-  if you only want diagrams.
+- Leave out `--skill archify-pr` if you don't want the pull request companion.
 - To update, run the same command again. To remove:
 
   ```bash
   npx -y skills@latest remove archify archify-pr --agent claude-code --global --yes
   ```
 
-**Claude.ai:** download [`archify.zip`](https://github.com/SandyeepSharma/blueprint-lens/raw/main/archify.zip)
-and upload it under **Settings → Capabilities → Skills**.
+Then turn off the upstream update reminders (see the note below):
 
-**Manual copy:** clone the repository and copy the `archify` folder into your agent's
-skills folder, for example `~/.claude/skills/archify` for Claude Code.
+```bash
+export ARCHIFY_UPDATE_CHECK_DISABLED=1
+export ARCHIFY_UPDATE_NOTICE_DISABLED=1
+```
 
-> [!IMPORTANT]
-> - **The skill keeps the name `archify`.** Installing Blueprint Lens replaces an
->   upstream Archify install for the same agent, and the other way round.
-> - **Turn off upstream update reminders.** The built-in update reminder points to
->   upstream Archify. Following it would replace Blueprint Lens with the original.
->   Set these environment variables in your shell profile:
+<details>
+<summary>Agents that can't run commands (Claude.ai, Project Knowledge)</summary>
+
+Download the Blueprint Lens Skill package,
+[`archify.zip`](https://github.com/SandyeepSharma/blueprint-lens/raw/main/archify.zip),
+and upload it in Claude.ai under **Settings → Capabilities → Skills**, or add it to a
+project's knowledge.
+
+</details>
+
+> [!NOTE]
+> **Why you still see `archify` in commands.** Blueprint Lens keeps the Skill's internal
+> name, `archify`, so we can keep merging improvements from the upstream project.
+> You see it in install commands, the package file name, and prompts ("Use archify
+> to draw..."). It is the Blueprint Lens version when installed from this repository.
+> Two consequences:
+> - Installing Blueprint Lens replaces an upstream Archify install for the same agent.
+> - The Skill's built-in update reminder points to upstream. Following it would
+>   replace Blueprint Lens with the original, which is why we turn it off.
 >
->   ```bash
->   export ARCHIFY_UPDATE_CHECK_DISABLED=1
->   export ARCHIFY_UPDATE_NOTICE_DISABLED=1
->   ```
->
-> - **Private repository:** if this repository is private, the install command needs
->   Git access to it (for example, signed in with `gh auth login`).
+> If this repository is private, installing needs GitHub access to it
+> (for example `gh auth login`).
 
 ### Use it
 
