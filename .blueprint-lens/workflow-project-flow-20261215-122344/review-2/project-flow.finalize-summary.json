@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/user/blueprint-lens/.blueprint-lens/workflow-project-flow-20261215-122344/candidate.json",
+    "sha256": "a6e5c18df977856fda09ce910e1f0d10356296e134ce8a7978a48868abdb7a14",
+    "bytes": 11219
+  },
+  "artifact": {
+    "path": "/home/user/blueprint-lens/.blueprint-lens/workflow-project-flow-20261215-122344/project-flow.html",
+    "sha256": "c9ee4e8be4e128be4e4b116656d06b472247bafc617bfc0fafff885ab75732ca",
+    "bytes": 1005919
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/user/blueprint-lens/.blueprint-lens/workflow-project-flow-20261215-122344/review-2/project-flow.finalize.json",
+    "summaryReceipt": "/home/user/blueprint-lens/.blueprint-lens/workflow-project-flow-20261215-122344/review-2/project-flow.finalize-summary.json",
+    "browserCheckReceipt": "/home/user/blueprint-lens/.blueprint-lens/workflow-project-flow-20261215-122344/review-2/project-flow.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "48db90376e6def5502dc2a9697330849f073e68d",
+    "count": 22
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2935,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}
