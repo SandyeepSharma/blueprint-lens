@@ -174,6 +174,7 @@
 
     <!-- ARCHIFY:EXPLANATIONS_DATA -->
     <!-- ARCHIFY:PAYLOADS_DATA -->
+    <!-- ARCHIFY:CONNECTIONS_DATA -->
     <!-- ARCHIFY:SOURCE_EVIDENCE_DATA -->
     <!-- ARCHIFY:I18N_DATA -->
     <!-- Main Diagram -->
@@ -433,6 +434,12 @@
               <small class="semantic-passport-payload-status" id="focus-payload-status" hidden></small>
               <div class="semantic-passport-payload-body" id="focus-payload-body" tabindex="0" aria-labelledby="focus-payload-title"></div>
             </div>
+            <!-- Modified by Blueprint Lens: relationship connection details. -->
+            <div class="semantic-passport-connection" id="focus-connection" hidden role="group" aria-labelledby="focus-connection-title">
+              <span class="semantic-passport-connection-label" id="focus-connection-title">{{i18n:viewer.passport.connection}}</span>
+              <dl class="semantic-passport-connection-fields" id="focus-connection-fields"></dl>
+              <p class="semantic-passport-connection-description" id="focus-connection-description" hidden></p>
+            </div>
           </div>
           <div class="relationship-lens-actions">
             <button id="btn-focus-clear" type="button" aria-label="{{i18n:viewer.passport.close}}" title="{{i18n:viewer.common.close}}">&#215;</button>
@@ -475,6 +482,20 @@
         </div>
         <small class="route-probe-status" id="route-probe-status" aria-live="polite">{{i18n:viewer.route.instructions}}</small>
       </div>
+      <!-- Modified by Blueprint Lens: Security overlay panel. -->
+      <div class="security-overlay no-print" id="security-overlay" hidden role="dialog" aria-modal="false" aria-labelledby="security-overlay-title">
+        <div class="security-overlay-head">
+          <div>
+            <span class="security-overlay-eyebrow">{{i18n:viewer.security.eyebrow}}</span>
+            <strong class="security-overlay-title" id="security-overlay-title">{{i18n:viewer.security.title}}</strong>
+          </div>
+          <button class="security-overlay-close" id="security-overlay-close" type="button" aria-label="{{i18n:viewer.security.close}}">&#215;</button>
+        </div>
+        <p class="security-overlay-legend">{{i18n:viewer.security.legend}}</p>
+        <p class="security-overlay-coverage" id="security-overlay-coverage" aria-live="polite"></p>
+        <strong class="security-overlay-heading">{{i18n:viewer.security.findings}}</strong>
+        <ul class="security-overlay-findings" id="security-overlay-findings"></ul>
+      </div>
       <div class="semantic-lens no-print" id="semantic-lens" hidden role="dialog" aria-modal="false" aria-labelledby="semantic-lens-title">
         <div class="semantic-lens-head">
           <span>
@@ -509,6 +530,7 @@
       <div class="diagram-nav no-print" role="toolbar" aria-label="{{i18n:viewer.nav.controls}}">
         <button id="btn-route-probe" type="button" aria-label="{{i18n:viewer.nav.route}}" aria-pressed="false" aria-controls="route-probe" title="{{i18n:viewer.nav.route.title}}">{{i18n:viewer.nav.route.short}}</button>
         <button id="btn-overview-map" type="button" aria-label="{{i18n:viewer.nav.radar}}" aria-expanded="false" aria-controls="overview-map" title="{{i18n:viewer.nav.radar.title}}">{{i18n:viewer.nav.radar.short}}</button>
+        <button id="btn-security-overlay" type="button" hidden aria-label="{{i18n:viewer.nav.security}}" aria-expanded="false" aria-pressed="false" aria-controls="security-overlay" title="{{i18n:viewer.nav.security.title}}">{{i18n:viewer.nav.security.short}}</button>
         <button id="btn-semantic-lens" type="button" aria-label="{{i18n:viewer.nav.lens}}" aria-haspopup="dialog" aria-expanded="false" aria-pressed="false" aria-controls="semantic-lens" title="{{i18n:viewer.nav.lens.title}}">{{i18n:viewer.nav.lens.short}}</button>
         <button id="btn-node-finder" type="button" aria-label="{{i18n:viewer.nav.find}}" aria-haspopup="dialog" aria-expanded="false" aria-controls="node-finder" title="{{i18n:viewer.nav.find.title}}" data-node-finder-trigger><span class="diagram-nav-icon find" aria-hidden="true"></span></button>
         <button id="btn-diagram-guide" type="button" aria-label="{{i18n:viewer.nav.guide}}" aria-haspopup="dialog" aria-expanded="false" aria-controls="diagram-guide" title="{{i18n:viewer.nav.guide.title}}"><span class="diagram-nav-icon guide" aria-hidden="true"></span></button>
@@ -1092,6 +1114,26 @@
         count: function () { return payloads ? Object.keys(payloads).length : 0; }
       };
     })();
+    /* Modified by Blueprint Lens: relationship connection details (protocol,
+       port, mode, auth, encryption, data classification) keyed by
+       data-edge-id, in one JSON block outside the SVG. */
+    Archify.connections = (function () {
+      var element = document.getElementById('archify-connections-data');
+      var connections = null;
+      if (element) {
+        try {
+          var parsed = JSON.parse(element.textContent || 'null');
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) connections = parsed;
+        } catch (_) {}
+      }
+      return {
+        edge: function (id) {
+          var value = connections && id && Object.prototype.hasOwnProperty.call(connections, id) ? connections[id] : null;
+          return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+        },
+        count: function () { return connections ? Object.keys(connections).length : 0; }
+      };
+    })();
     /* Verified repository evidence is emitted only after the renderer checks
        the authored GitHub revision, source blobs, and optional line ranges
        against the explicit --repo-root. It remains outside the SVG so every
@@ -1321,6 +1363,8 @@
 /* ARCHIFY:ROUTE_PROBE */
 
 /* ARCHIFY:SEMANTIC_LENS */
+
+/* ARCHIFY:SECURITY_OVERLAY */
 
     /* ============================================================
        Diagram Guide — a factual command deck over existing interactions.

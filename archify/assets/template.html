@@ -6130,6 +6130,198 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       .focus-chip[data-explaining="true"] { overflow: hidden; }
     }
+    /* Blueprint Lens: connection details in the Semantic Passport and the
+       Security overlay. Both are reader-only and never reach visual exports. */
+    .semantic-passport-connection {
+      margin-top: 0.55rem;
+      padding: 0.55rem 0.62rem;
+      border: 1px solid var(--toolbar-border);
+      border-radius: 0.55rem;
+      background: color-mix(in srgb, var(--security-stroke) 6%, transparent);
+    }
+    .semantic-passport-connection-label {
+      display: block;
+      margin-bottom: 0.35rem;
+      color: var(--security-stroke);
+      font-size: 0.5rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .semantic-passport-connection-fields {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: 0.2rem 0.6rem;
+      margin: 0;
+      font-size: 0.62rem;
+      line-height: 1.4;
+    }
+    .semantic-passport-connection-fields dt { color: var(--text-muted); }
+    .semantic-passport-connection-fields dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+    .semantic-passport-connection-fields dd[data-encryption="none"],
+    .semantic-passport-connection-fields dd[data-classification="restricted"] { color: var(--security-stroke); font-weight: 700; }
+    .semantic-passport-connection-description {
+      margin: 0.4rem 0 0;
+      color: var(--text-muted);
+      font-size: 0.62rem;
+      line-height: 1.45;
+    }
+
+    .security-overlay {
+      position: absolute;
+      left: 1rem;
+      bottom: calc(4.15rem + var(--archify-nav-reserve));
+      z-index: 24;
+      width: min(22rem, calc(100% - 2rem));
+      max-height: min(26rem, 60vh);
+      overflow: hidden auto;
+      border: 1px solid color-mix(in srgb, var(--security-stroke) 58%, var(--toolbar-border));
+      border-radius: 0.82rem;
+      background:
+        linear-gradient(135deg, color-mix(in srgb, var(--security-stroke) 12%, transparent), transparent 48%),
+        var(--toolbar-menu-bg);
+      color: var(--toolbar-text);
+      box-shadow: 0 18px 52px rgba(0, 0, 0, 0.36);
+      backdrop-filter: blur(18px);
+    }
+    .security-overlay[hidden] { display: none; }
+    .security-overlay-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 0.75rem;
+      padding: 0.72rem 0.78rem 0.62rem;
+      border-bottom: 1px solid var(--toolbar-border);
+    }
+    .security-overlay-eyebrow {
+      display: block;
+      color: var(--security-stroke);
+      font-size: 0.5rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .security-overlay-title {
+      display: block;
+      margin-top: 0.16rem;
+      color: var(--text);
+      font-size: 0.82rem;
+    }
+    .security-overlay-close {
+      width: 1.75rem;
+      height: 1.75rem;
+      padding: 0;
+      border: 0;
+      border-radius: 0.35rem;
+      background: transparent;
+      color: var(--toolbar-text);
+      font: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .security-overlay-close:hover,
+    .security-overlay-close:focus-visible { background: var(--toolbar-hover); }
+    .security-overlay-legend,
+    .security-overlay-coverage {
+      margin: 0;
+      padding: 0.5rem 0.78rem 0;
+      color: var(--text-muted);
+      font-size: 0.58rem;
+      line-height: 1.45;
+    }
+    .security-overlay-heading {
+      display: block;
+      padding: 0.6rem 0.78rem 0.3rem;
+      color: var(--text);
+      font-size: 0.62rem;
+      font-weight: 800;
+    }
+    .security-overlay-findings {
+      display: grid;
+      gap: 0.28rem;
+      margin: 0;
+      padding: 0 0.6rem 0.7rem;
+      list-style: none;
+    }
+    .security-overlay-finding {
+      width: 100%;
+      padding: 0.42rem 0.55rem;
+      border: 1px solid var(--toolbar-border);
+      border-left: 3px solid var(--messagebus-stroke);
+      border-radius: 0.4rem;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.6rem;
+      line-height: 1.4;
+      text-align: start;
+      cursor: pointer;
+    }
+    .security-overlay-finding[data-severity="3"],
+    .security-overlay-finding[data-severity="4"] { border-left-color: var(--security-stroke); }
+    .security-overlay-finding:hover,
+    .security-overlay-finding:focus-visible { background: var(--toolbar-hover); outline: none; }
+    .security-overlay-empty { padding: 0.2rem 0.2rem; color: var(--text-muted); font-size: 0.6rem; }
+
+    svg[data-security-active="true"] [data-node-id]:not([data-security-flag]) { opacity: 0.5; transition: opacity 0.2s ease; }
+    svg[data-security-active="true"] [data-edge-from][data-edge-to]:not([data-security-edge]) { opacity: 0.32; }
+    svg[data-security-active="true"] [data-edge-from][data-edge-to][data-security-edge="plaintext"] { opacity: 0.25; }
+    svg[data-security-active="true"] [data-security-flag="internet"] > rect:first-of-type,
+    svg[data-security-active="true"] [data-security-flag="sensitive"] > rect:first-of-type {
+      filter: drop-shadow(0 0 6px color-mix(in srgb, var(--security-stroke) 70%, transparent));
+    }
+    .security-overlay-layer { pointer-events: none; }
+    .security-plaintext-edge {
+      fill: none;
+      stroke: var(--security-stroke);
+      stroke-width: 2.4;
+      stroke-dasharray: 6 5;
+      stroke-linecap: round;
+    }
+    .security-badge rect {
+      fill: var(--security-stroke);
+      stroke: none;
+    }
+    .security-badge[data-security-level="medium"] rect { fill: var(--messagebus-stroke); }
+    .security-badge text {
+      fill: #fff;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-family: inherit;
+    }
+    @media print {
+      .security-overlay, .security-overlay-layer { display: none !important; }
+    }
+    .semantic-passport-details-exposure[data-exposure="internet"],
+    .semantic-passport-details-classification[data-classification="restricted"],
+    .semantic-passport-details-classification[data-classification="confidential"] { color: var(--security-stroke); font-weight: 700; }
+
+    /* The Security toggle joins the dock's glyph language (shield). */
+    .diagram-nav #btn-security-overlay {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      min-width: auto;
+      padding-inline: 0.55rem 0.65rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .diagram-nav #btn-security-overlay[hidden] { display: none; }
+    .diagram-nav #btn-security-overlay::before {
+      flex: none;
+      width: 0.95rem;
+      height: 0.95rem;
+      background: currentColor;
+      content: "";
+      opacity: 0.85;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 2.6 4.2 4.8v4.6c0 3.7 2.5 6.6 5.8 8 3.3-1.4 5.8-4.3 5.8-8V4.8z' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 2.6 4.2 4.8v4.6c0 3.7 2.5 6.6 5.8 8 3.3-1.4 5.8-4.3 5.8-8V4.8z' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    .diagram-nav #btn-security-overlay[aria-pressed="true"] {
+      color: var(--security-stroke);
+      background: color-mix(in srgb, var(--security-stroke) 11%, transparent);
+    }
   </style>
   <!-- ARCHIFY:DIAGNOSIS_START -->
   <style id="code-analysis-entry-style">
@@ -6309,6 +6501,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     <!-- ARCHIFY:EXPLANATIONS_DATA -->
     <!-- ARCHIFY:PAYLOADS_DATA -->
+    <!-- ARCHIFY:CONNECTIONS_DATA -->
     <!-- ARCHIFY:SOURCE_EVIDENCE_DATA -->
     <!-- ARCHIFY:I18N_DATA -->
     <!-- Main Diagram -->
@@ -6568,6 +6761,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               <small class="semantic-passport-payload-status" id="focus-payload-status" hidden></small>
               <div class="semantic-passport-payload-body" id="focus-payload-body" tabindex="0" aria-labelledby="focus-payload-title"></div>
             </div>
+            <!-- Modified by Blueprint Lens: relationship connection details. -->
+            <div class="semantic-passport-connection" id="focus-connection" hidden role="group" aria-labelledby="focus-connection-title">
+              <span class="semantic-passport-connection-label" id="focus-connection-title">{{i18n:viewer.passport.connection}}</span>
+              <dl class="semantic-passport-connection-fields" id="focus-connection-fields"></dl>
+              <p class="semantic-passport-connection-description" id="focus-connection-description" hidden></p>
+            </div>
           </div>
           <div class="relationship-lens-actions">
             <button id="btn-focus-clear" type="button" aria-label="{{i18n:viewer.passport.close}}" title="{{i18n:viewer.common.close}}">&#215;</button>
@@ -6610,6 +6809,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </div>
         <small class="route-probe-status" id="route-probe-status" aria-live="polite">{{i18n:viewer.route.instructions}}</small>
       </div>
+      <!-- Modified by Blueprint Lens: Security overlay panel. -->
+      <div class="security-overlay no-print" id="security-overlay" hidden role="dialog" aria-modal="false" aria-labelledby="security-overlay-title">
+        <div class="security-overlay-head">
+          <div>
+            <span class="security-overlay-eyebrow">{{i18n:viewer.security.eyebrow}}</span>
+            <strong class="security-overlay-title" id="security-overlay-title">{{i18n:viewer.security.title}}</strong>
+          </div>
+          <button class="security-overlay-close" id="security-overlay-close" type="button" aria-label="{{i18n:viewer.security.close}}">&#215;</button>
+        </div>
+        <p class="security-overlay-legend">{{i18n:viewer.security.legend}}</p>
+        <p class="security-overlay-coverage" id="security-overlay-coverage" aria-live="polite"></p>
+        <strong class="security-overlay-heading">{{i18n:viewer.security.findings}}</strong>
+        <ul class="security-overlay-findings" id="security-overlay-findings"></ul>
+      </div>
       <div class="semantic-lens no-print" id="semantic-lens" hidden role="dialog" aria-modal="false" aria-labelledby="semantic-lens-title">
         <div class="semantic-lens-head">
           <span>
@@ -6644,6 +6857,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="diagram-nav no-print" role="toolbar" aria-label="{{i18n:viewer.nav.controls}}">
         <button id="btn-route-probe" type="button" aria-label="{{i18n:viewer.nav.route}}" aria-pressed="false" aria-controls="route-probe" title="{{i18n:viewer.nav.route.title}}">{{i18n:viewer.nav.route.short}}</button>
         <button id="btn-overview-map" type="button" aria-label="{{i18n:viewer.nav.radar}}" aria-expanded="false" aria-controls="overview-map" title="{{i18n:viewer.nav.radar.title}}">{{i18n:viewer.nav.radar.short}}</button>
+        <button id="btn-security-overlay" type="button" hidden aria-label="{{i18n:viewer.nav.security}}" aria-expanded="false" aria-pressed="false" aria-controls="security-overlay" title="{{i18n:viewer.nav.security.title}}">{{i18n:viewer.nav.security.short}}</button>
         <button id="btn-semantic-lens" type="button" aria-label="{{i18n:viewer.nav.lens}}" aria-haspopup="dialog" aria-expanded="false" aria-pressed="false" aria-controls="semantic-lens" title="{{i18n:viewer.nav.lens.title}}">{{i18n:viewer.nav.lens.short}}</button>
         <button id="btn-node-finder" type="button" aria-label="{{i18n:viewer.nav.find}}" aria-haspopup="dialog" aria-expanded="false" aria-controls="node-finder" title="{{i18n:viewer.nav.find.title}}" data-node-finder-trigger><span class="diagram-nav-icon find" aria-hidden="true"></span></button>
         <button id="btn-diagram-guide" type="button" aria-label="{{i18n:viewer.nav.guide}}" aria-haspopup="dialog" aria-expanded="false" aria-controls="diagram-guide" title="{{i18n:viewer.nav.guide.title}}"><span class="diagram-nav-icon guide" aria-hidden="true"></span></button>
@@ -7277,6 +7491,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         Array.prototype.forEach.call(clone.querySelectorAll('[data-semantic-lens-overlay]'), function (el) {
           el.remove();
         });
+        // Modified by Blueprint Lens: the Security overlay is reader state only.
+        Array.prototype.forEach.call(clone.querySelectorAll('[data-security-overlay]'), function (el) {
+          el.remove();
+        });
+        Array.prototype.forEach.call(clone.querySelectorAll('[data-security-flag], [data-security-edge]'), function (el) {
+          el.removeAttribute('data-security-flag');
+          el.removeAttribute('data-security-edge');
+        });
+        clone.removeAttribute('data-security-active');
         Array.prototype.forEach.call(clone.querySelectorAll('[data-legend-bridge-runtime]'), function (el) {
           el.remove();
         });
@@ -7394,6 +7617,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           !clone.hasAttribute('data-relationship-preview-active') &&
           !clone.hasAttribute('data-relationship-direct-active') &&
           !clone.hasAttribute('data-intent-trace-active') &&
+          !clone.hasAttribute('data-security-active') &&
           !clone.hasAttribute('data-route-picking') &&
           !clone.hasAttribute('data-route-active') &&
           !clone.hasAttribute('data-route-journey') &&
@@ -7402,7 +7626,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           !clone.hasAttribute('data-tree-any-collapsed') &&
           !clone.style.getPropertyValue('transform') &&
           !clone.style.getPropertyValue('clip-path') &&
-          clone.querySelectorAll('[data-ambient-flow-overlay], [data-reader-legend-corner], [data-focus-match], [data-focus-selected], [data-reach-match], [data-reach-origin], [data-reach-depth], [data-semantic-lens-overlay], [data-lens-match], [data-lens-selected], [data-lens-peer], [data-legend-bridge], [data-legend-kind], [data-legend-bridge-runtime], [data-legend-count], [data-legend-zero], [data-legend-selected], [data-legend-preview-match], [data-legend-preview-selected], [data-legend-preview-peer], [data-relationship-hit-overlay], [data-relationship-pulse-overlay], [data-relationship-preview], [data-relationship-preview-node], [data-relationship-preview-source], [data-relationship-preview-target], [data-intent-trace-overlay], [data-intent-trace-match], [data-intent-trace-selected], [data-route-probe-overlay], [data-route-journey-overlay], [data-route-match], [data-route-start], [data-route-end], [data-route-step], [data-route-candidate], [data-route-journey-state], [data-route-journey-current], [data-share-route-match], [data-share-route-step], [data-share-route-start], [data-share-route-end], [data-share-route-middle], [data-share-reach-match], [data-share-reach-origin], [data-share-reach-depth], [data-source-evidence-beacon], [data-source-evidence-count], [data-source-evidence-original-label], [data-detail], [data-detail-anchor], [data-tree-hidden], [data-tree-collapsed]').length === 0;
+          clone.querySelectorAll('[data-ambient-flow-overlay], [data-reader-legend-corner], [data-focus-match], [data-focus-selected], [data-reach-match], [data-reach-origin], [data-reach-depth], [data-semantic-lens-overlay], [data-security-overlay], [data-security-flag], [data-security-edge], [data-lens-match], [data-lens-selected], [data-lens-peer], [data-legend-bridge], [data-legend-kind], [data-legend-bridge-runtime], [data-legend-count], [data-legend-zero], [data-legend-selected], [data-legend-preview-match], [data-legend-preview-selected], [data-legend-preview-peer], [data-relationship-hit-overlay], [data-relationship-pulse-overlay], [data-relationship-preview], [data-relationship-preview-node], [data-relationship-preview-source], [data-relationship-preview-target], [data-intent-trace-overlay], [data-intent-trace-match], [data-intent-trace-selected], [data-route-probe-overlay], [data-route-journey-overlay], [data-route-match], [data-route-start], [data-route-end], [data-route-step], [data-route-candidate], [data-route-journey-state], [data-route-journey-current], [data-share-route-match], [data-share-route-step], [data-share-route-start], [data-share-route-end], [data-share-route-middle], [data-share-reach-match], [data-share-reach-origin], [data-share-reach-depth], [data-source-evidence-beacon], [data-source-evidence-count], [data-source-evidence-original-label], [data-detail], [data-detail-anchor], [data-tree-hidden], [data-tree-collapsed]').length === 0;
       }
 
 
@@ -9589,6 +9813,26 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         count: function () { return payloads ? Object.keys(payloads).length : 0; }
       };
     })();
+    /* Modified by Blueprint Lens: relationship connection details (protocol,
+       port, mode, auth, encryption, data classification) keyed by
+       data-edge-id, in one JSON block outside the SVG. */
+    Archify.connections = (function () {
+      var element = document.getElementById('archify-connections-data');
+      var connections = null;
+      if (element) {
+        try {
+          var parsed = JSON.parse(element.textContent || 'null');
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) connections = parsed;
+        } catch (_) {}
+      }
+      return {
+        edge: function (id) {
+          var value = connections && id && Object.prototype.hasOwnProperty.call(connections, id) ? connections[id] : null;
+          return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+        },
+        count: function () { return connections ? Object.keys(connections).length : 0; }
+      };
+    })();
     /* Verified repository evidence is emitted only after the renderer checks
        the authored GitHub revision, source blobs, and optional line ranges
        against the explicit --repo-root. It remains outside the SVG so every
@@ -9810,6 +10054,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       var payloadSummary = document.getElementById('focus-payload-summary');
       var payloadStatus = document.getElementById('focus-payload-status');
       var payloadBody = document.getElementById('focus-payload-body');
+      /* Modified by Blueprint Lens: relationship connection details. */
+      var connectionSection = document.getElementById('focus-connection');
+      var connectionFields = document.getElementById('focus-connection-fields');
+      var connectionDescription = document.getElementById('focus-connection-description');
       var moveBtn = document.getElementById('btn-focus-move');
       var activeIds = [];
       var hoveredRelationship = null;
@@ -10198,6 +10446,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             + viewerText('viewer.passport.details.criticality.' + details.criticality);
           explanationBody.appendChild(badge);
         }
+        /* Modified by Blueprint Lens: exposure and data classification feed the Security overlay. */
+        if (/^(internet|internal|private)$/.test(details.exposure || '')) {
+          var exposure = document.createElement('p');
+          exposure.className = 'semantic-passport-details-exposure';
+          exposure.setAttribute('data-exposure', details.exposure);
+          exposure.textContent = viewerText('viewer.security.exposure.' + details.exposure);
+          appendDetailsSection('viewer.passport.details.exposure', exposure);
+        }
+        if (/^(public|internal|confidential|restricted)$/.test(details.dataClassification || '')) {
+          var classification = document.createElement('p');
+          classification.className = 'semantic-passport-details-classification';
+          classification.setAttribute('data-classification', details.dataClassification);
+          classification.textContent = viewerText('viewer.security.class.' + details.dataClassification);
+          appendDetailsSection('viewer.passport.details.data', classification);
+        }
         if (typeof details.what === 'string') appendDetailsSection('viewer.passport.details.what', detailsParagraphs(details.what));
         if (typeof details.why === 'string') appendDetailsSection('viewer.passport.details.why', detailsParagraphs(details.why));
         if (typeof details.owner === 'string') {
@@ -10314,7 +10577,55 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         row.appendChild(value);
         return row;
       }
+      function connectionFor(edgeId) {
+        return Archify.connections && typeof Archify.connections.edge === 'function' ? Archify.connections.edge(edgeId) : null;
+      }
+      function clearConnection() {
+        if (!connectionSection) return;
+        connectionSection.hidden = true;
+        connectionFields.textContent = '';
+        connectionDescription.hidden = true;
+        connectionDescription.textContent = '';
+      }
+      function renderConnection(record) {
+        clearConnection();
+        if (!connectionSection || !record || !record.id) return false;
+        var connection = connectionFor(record.id);
+        if (!connection) return false;
+        function field(labelKey, value, attribute) {
+          if (value === undefined || value === null || value === '') return;
+          var term = document.createElement('dt');
+          term.textContent = viewerText(labelKey);
+          var definition = document.createElement('dd');
+          definition.textContent = String(value);
+          if (attribute) definition.setAttribute(attribute.name, attribute.value);
+          connectionFields.appendChild(term);
+          connectionFields.appendChild(definition);
+        }
+        field('viewer.passport.connection.protocol', typeof connection.protocol === 'string' ? connection.protocol : null);
+        field('viewer.passport.connection.port', typeof connection.port === 'number' ? connection.port : null);
+        if (connection.mode === 'sync' || connection.mode === 'async') {
+          field('viewer.passport.connection.mode', viewerText('viewer.passport.connection.mode.' + connection.mode));
+        }
+        field('viewer.passport.connection.auth', typeof connection.auth === 'string' ? connection.auth : null);
+        if (/^(none|tls|mtls)$/.test(connection.encryption || '')) {
+          field('viewer.passport.connection.encryption', viewerText('viewer.security.encryption.' + connection.encryption),
+            { name: 'data-encryption', value: connection.encryption });
+        }
+        if (/^(public|internal|confidential|restricted)$/.test(connection.dataClassification || '')) {
+          field('viewer.passport.connection.data', viewerText('viewer.security.class.' + connection.dataClassification),
+            { name: 'data-classification', value: connection.dataClassification });
+        }
+        if (typeof connection.description === 'string' && connection.description.trim()) {
+          connectionDescription.textContent = connection.description.trim();
+          connectionDescription.hidden = false;
+        }
+        if (!connectionFields.firstChild && connectionDescription.hidden) return false;
+        connectionSection.hidden = false;
+        return true;
+      }
       function clearPayload() {
+        clearConnection();
         if (!payloadSection) return;
         payloadSection.hidden = true;
         payloadSection.removeAttribute('data-payload-mode');
@@ -11056,6 +11367,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         });
         revealPinnedRelationship(record);
         renderPayload(record);
+        renderConnection(record);
         if (options.updateUrl !== false && record.id) {
           try { history.replaceState(null, '', location.pathname + location.search + '#relation=' + encodeURIComponent(record.id)); } catch (_) {}
         }
@@ -16551,6 +16863,300 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         isOpen: function () { return !panel.hidden; },
         active: function () { return selectedKinds.length ? selectedKinds.slice() : null; },
         kinds: function () { return collectKinds().map(function (kind) { return { id: kind.id, count: kind.nodes.length }; }); }
+      };
+    })();
+
+
+    /* ============================================================
+       Blueprint Lens: Security overlay — a viewer-only reading of authored
+       security metadata. Node exposure and data classification come from
+       component details; encryption and data on relationships come from
+       connection details. The overlay badges sensitive or internet-facing
+       nodes, draws unencrypted relationships as red dashed copies, and lists
+       findings. Nothing here enters canonical exports.
+       ============================================================ */
+    Archify.securityOverlay = (function () {
+      var html = document.documentElement;
+      var container = document.querySelector('.diagram-container');
+      var svg = container ? container.querySelector(':scope > svg') : null;
+      var trigger = document.getElementById('btn-security-overlay');
+      var panel = document.getElementById('security-overlay');
+      var closeBtn = document.getElementById('security-overlay-close');
+      var coverage = document.getElementById('security-overlay-coverage');
+      var findingsRoot = document.getElementById('security-overlay-findings');
+      var namespace = 'http://www.w3.org/2000/svg';
+      var SENSITIVE = { confidential: 2, restricted: 3 };
+      var RANK = { public: 0, internal: 1, confidential: 2, restricted: 3 };
+      var opener = trigger;
+
+      function nodeDetails(id) {
+        return Archify.explanations && typeof Archify.explanations.details === 'function' ? Archify.explanations.details(id) : null;
+      }
+      function connectionFor(id) {
+        return Archify.connections && typeof Archify.connections.edge === 'function' ? Archify.connections.edge(id) : null;
+      }
+      function classLabel(value) { return viewerText('viewer.security.class.' + value); }
+      function nodesById() {
+        var byId = Object.create(null);
+        if (!svg) return byId;
+        Array.prototype.forEach.call(svg.querySelectorAll('[data-node-id]'), function (node) {
+          var id = node.getAttribute('data-node-id');
+          if (id && !byId[id] && !node.closest('[data-security-overlay]')) byId[id] = node;
+        });
+        return byId;
+      }
+      function nodeLabel(id, byId) {
+        var node = byId[id];
+        return (node && (node.getAttribute('data-node-label') || node.getAttribute('aria-label'))) || id;
+      }
+      function securityOf(id) {
+        var details = nodeDetails(id);
+        if (!details) return null;
+        var exposure = typeof details.exposure === 'string' ? details.exposure : null;
+        var data = typeof details.dataClassification === 'string' && RANK[details.dataClassification] !== undefined ? details.dataClassification : null;
+        return exposure || data ? { exposure: exposure, data: data } : null;
+      }
+      function relationships() {
+        var groups = Object.create(null);
+        if (!svg) return [];
+        Array.prototype.forEach.call(svg.querySelectorAll('[data-edge-from][data-edge-to]'), function (edge) {
+          if (edge.closest('[data-security-overlay], [data-relationship-hit-overlay], [data-semantic-lens-overlay]')) return;
+          var from = edge.getAttribute('data-edge-from');
+          var to = edge.getAttribute('data-edge-to');
+          var id = edge.getAttribute('data-edge-id') || '';
+          var key = id || edge.getAttribute('data-edge-key') || [from, to, edge.getAttribute('data-edge-label') || ''].join('\u0000');
+          if (!groups[key]) groups[key] = { key: key, id: id || null, from: from, to: to, members: [] };
+          groups[key].members.push(edge);
+        });
+        return Object.keys(groups).map(function (key) { return groups[key]; });
+      }
+      function strongest(values) {
+        var best = null;
+        values.forEach(function (value) {
+          if (value && RANK[value] !== undefined && (best === null || RANK[value] > RANK[best])) best = value;
+        });
+        return best;
+      }
+      /* Pure analysis over the rendered relationships and authored metadata.
+         A relationship without its own classification inherits the strongest
+         classification of its two endpoints. */
+      function analyze() {
+        var byId = nodesById();
+        var nodes = Object.keys(byId).map(function (id) { return { id: id, security: securityOf(id) }; });
+        var security = Object.create(null);
+        nodes.forEach(function (node) { if (node.security) security[node.id] = node.security; });
+        var findings = [];
+        var edges = relationships();
+        var declared = 0;
+        var plaintext = [];
+        nodes.forEach(function (node) {
+          var s = node.security;
+          if (s && s.exposure === 'internet' && SENSITIVE[s.data]) {
+            findings.push({ kind: 'internetSensitive', severity: s.data === 'restricted' ? 3 : 2, node: node.id,
+              text: viewerText('viewer.security.finding.internetSensitive', { node: nodeLabel(node.id, byId), data: classLabel(s.data) }) });
+          }
+        });
+        edges.forEach(function (edge) {
+          var connection = edge.id ? connectionFor(edge.id) : null;
+          var from = security[edge.from] || {};
+          var to = security[edge.to] || {};
+          var data = (connection && connection.dataClassification) || strongest([from.data, to.data]);
+          edge.encryption = connection && connection.encryption ? connection.encryption : null;
+          if (edge.encryption) declared += 1;
+          if (edge.encryption === 'none') {
+            plaintext.push(edge);
+            if (SENSITIVE[data]) {
+              findings.push({ kind: 'plaintext', severity: SENSITIVE[data] + 1, edge: edge.id, node: edge.from,
+                text: viewerText('viewer.security.finding.plaintext', { from: nodeLabel(edge.from, byId), to: nodeLabel(edge.to, byId), data: classLabel(data) }) });
+            }
+          }
+          if (from.exposure === 'internet' && to.exposure !== 'internet' && to.data === 'restricted') {
+            findings.push({ kind: 'internetDirect', severity: 2, edge: edge.id, node: edge.to,
+              text: viewerText('viewer.security.finding.internetDirect', { from: nodeLabel(edge.from, byId), to: nodeLabel(edge.to, byId), data: classLabel(to.data) }) });
+          }
+        });
+        findings.sort(function (a, b) { return b.severity - a.severity; });
+        return { byId: byId, security: security, edges: edges, plaintext: plaintext, declared: declared, findings: findings };
+      }
+      function hasMetadata() {
+        if (Archify.connections && typeof Archify.connections.count === 'function' && Archify.connections.count() > 0) return true;
+        var byId = nodesById();
+        return Object.keys(byId).some(function (id) { return !!securityOf(id); });
+      }
+      function edgeShapes(edge) {
+        if (/^(path|line|polyline)$/i.test(edge.tagName || '')) return [edge];
+        return Array.prototype.slice.call(edge.querySelectorAll('path:not([data-ambient-flow-overlay]), line, polyline'));
+      }
+      function plaintextCopy(shape) {
+        var clone = document.createElementNS(namespace, shape.tagName.toLowerCase());
+        ['d', 'x1', 'y1', 'x2', 'y2', 'points'].forEach(function (name) {
+          if (shape.hasAttribute(name)) clone.setAttribute(name, shape.getAttribute(name));
+        });
+        if (shape.getAttribute('data-motion-path')) clone.setAttribute('d', shape.getAttribute('data-motion-path'));
+        clone.setAttribute('class', 'security-plaintext-edge');
+        return clone;
+      }
+      function relativeMatrix(node) {
+        try {
+          var nodeMatrix = node.getScreenCTM();
+          var rootMatrix = svg.getScreenCTM();
+          if (!nodeMatrix || !rootMatrix) return null;
+          return rootMatrix.inverse().multiply(nodeMatrix);
+        } catch (_) { return null; }
+      }
+      function badge(node, security) {
+        var box;
+        try { box = node.getBBox(); } catch (_) { return null; }
+        if (!box || !Number.isFinite(box.x) || !box.width) return null;
+        var matrix = relativeMatrix(node);
+        var parts = [];
+        if (security.exposure === 'internet') parts.push(viewerText('viewer.security.exposure.internet'));
+        if (security.data && SENSITIVE[security.data]) parts.push(classLabel(security.data));
+        if (!parts.length) return null;
+        var group = document.createElementNS(namespace, 'g');
+        group.setAttribute('class', 'security-badge');
+        group.setAttribute('data-security-level', security.data === 'restricted' || security.exposure === 'internet' ? 'high' : 'medium');
+        if (matrix) group.setAttribute('transform', 'matrix(' + [matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f].join(' ') + ')');
+        var label = parts.join(' · ');
+        var width = Math.max(40, label.length * 5.4 + 12);
+        var rect = document.createElementNS(namespace, 'rect');
+        rect.setAttribute('x', String(box.x + box.width - width + 6));
+        rect.setAttribute('y', String(box.y - 9));
+        rect.setAttribute('width', String(width));
+        rect.setAttribute('height', '15');
+        rect.setAttribute('rx', '7.5');
+        var text = document.createElementNS(namespace, 'text');
+        text.setAttribute('x', String(box.x + box.width - width / 2 + 6));
+        text.setAttribute('y', String(box.y + 1.6));
+        text.setAttribute('text-anchor', 'middle');
+        text.textContent = label;
+        group.appendChild(rect);
+        group.appendChild(text);
+        return group;
+      }
+      function removeOverlay() {
+        if (!svg) return;
+        Array.prototype.forEach.call(svg.querySelectorAll('[data-security-overlay]'), function (element) { element.remove(); });
+        Array.prototype.forEach.call(svg.querySelectorAll('[data-security-flag], [data-security-edge]'), function (element) {
+          element.removeAttribute('data-security-flag');
+          element.removeAttribute('data-security-edge');
+        });
+        svg.removeAttribute('data-security-active');
+      }
+      function renderOverlay(result) {
+        removeOverlay();
+        svg.setAttribute('data-security-active', 'true');
+        var overlay = document.createElementNS(namespace, 'g');
+        overlay.setAttribute('class', 'security-overlay-layer');
+        overlay.setAttribute('data-security-overlay', '');
+        overlay.setAttribute('aria-hidden', 'true');
+        result.edges.forEach(function (edge) {
+          if (!edge.encryption) return;
+          edge.members.forEach(function (member) {
+            member.setAttribute('data-security-edge', edge.encryption === 'none' ? 'plaintext' : 'encrypted');
+          });
+        });
+        result.plaintext.forEach(function (edge) {
+          var member = edge.members[0];
+          var wrapper = document.createElementNS(namespace, 'g');
+          var matrix = relativeMatrix(member);
+          if (matrix) wrapper.setAttribute('transform', 'matrix(' + [matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f].join(' ') + ')');
+          edgeShapes(member).forEach(function (shape) { wrapper.appendChild(plaintextCopy(shape)); });
+          if (wrapper.childNodes.length) overlay.appendChild(wrapper);
+        });
+        Object.keys(result.security).forEach(function (id) {
+          var node = result.byId[id];
+          var security = result.security[id];
+          if (!node) return;
+          if (security.exposure === 'internet' || SENSITIVE[security.data]) node.setAttribute('data-security-flag', security.exposure === 'internet' ? 'internet' : 'sensitive');
+          var mark = badge(node, security);
+          if (mark) overlay.appendChild(mark);
+        });
+        svg.appendChild(overlay);
+      }
+      function renderFindings(result) {
+        findingsRoot.textContent = '';
+        coverage.textContent = viewerText('viewer.security.coverage', { declared: result.declared, total: result.edges.length });
+        if (!result.findings.length) {
+          var empty = document.createElement('li');
+          empty.className = 'security-overlay-empty';
+          empty.textContent = viewerText('viewer.security.none');
+          findingsRoot.appendChild(empty);
+          return;
+        }
+        result.findings.forEach(function (finding) {
+          var item = document.createElement('li');
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'security-overlay-finding';
+          button.setAttribute('data-finding-kind', finding.kind);
+          button.setAttribute('data-severity', String(finding.severity));
+          button.textContent = finding.text;
+          button.addEventListener('click', function () {
+            if (!Archify.focus) return;
+            if (finding.edge && typeof Archify.focus.inspectRelationshipById === 'function'
+              && Archify.focus.inspectRelationshipById(finding.edge, { toggle: false })) return;
+            if (finding.node && typeof Archify.focus.set === 'function') Archify.focus.set(finding.node, { toggle: false });
+          });
+          item.appendChild(button);
+          findingsRoot.appendChild(item);
+        });
+      }
+      function isOpen() { return !!panel && !panel.hidden; }
+      function open(options) {
+        options = options || {};
+        if (!svg || !panel || html.getAttribute('data-embed') === 'true') return false;
+        opener = options.opener || trigger;
+        if (Archify.semanticLens && Archify.semanticLens.isOpen && Archify.semanticLens.isOpen()) Archify.semanticLens.close({ restoreFocus: false });
+        if (Archify.finder && Archify.finder.isOpen && Archify.finder.isOpen()) Archify.finder.close({ restoreFocus: false });
+        if (Archify.guide && Archify.guide.isOpen && Archify.guide.isOpen()) Archify.guide.close({ restoreFocus: false });
+        var result = analyze();
+        renderOverlay(result);
+        renderFindings(result);
+        panel.hidden = false;
+        trigger.setAttribute('aria-expanded', 'true');
+        trigger.setAttribute('aria-pressed', 'true');
+        requestAnimationFrame(function () { if (closeBtn) closeBtn.focus(); });
+        return true;
+      }
+      function close(options) {
+        options = options || {};
+        if (!panel) return false;
+        panel.hidden = true;
+        removeOverlay();
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.setAttribute('aria-pressed', 'false');
+        if (options.restoreFocus !== false && opener && typeof opener.focus === 'function') opener.focus();
+        return false;
+      }
+      function toggle() { return isOpen() ? close() : open({ opener: trigger }); }
+
+      if (trigger && panel && svg) {
+        trigger.hidden = !hasMetadata();
+        trigger.addEventListener('click', toggle);
+        if (closeBtn) closeBtn.addEventListener('click', function () { close(); });
+        panel.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') { event.preventDefault(); close(); }
+        });
+      }
+
+      return {
+        open: open,
+        close: close,
+        toggle: toggle,
+        isOpen: isOpen,
+        available: hasMetadata,
+        analyze: function () {
+          var result = analyze();
+          return {
+            declared: result.declared,
+            total: result.edges.length,
+            plaintext: result.plaintext.map(function (edge) { return edge.id || edge.key; }),
+            findings: result.findings.map(function (finding) {
+              return { kind: finding.kind, severity: finding.severity, node: finding.node || null, edge: finding.edge || null, text: finding.text };
+            })
+          };
+        }
       };
     })();
 

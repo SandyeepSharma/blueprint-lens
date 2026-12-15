@@ -185,6 +185,7 @@
           "change": { "$ref": "common.schema.json#/$defs/changeStatus" },
           "emphasis": { "$ref": "common.schema.json#/$defs/emphasis" },
           "payload": { "$ref": "common.schema.json#/$defs/payload" },
+          "connection": { "$ref": "common.schema.json#/$defs/connectionDetails" },
           "id": {
             "$ref": "common.schema.json#/$defs/id"
           },

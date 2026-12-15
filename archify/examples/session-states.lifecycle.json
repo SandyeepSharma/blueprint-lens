@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "User Session Lifecycle",
+    "subtitle": "States of one server-side session from first visit to logout",
+    "output": "examples/session-states.html",
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "mainPath": ["anonymous", "authenticating", "active", "refreshing", "logged_out"],
+  "states": [
+    { "id": "anonymous", "type": "start", "label": "Anonymous", "sublabel": "no session cookie", "tag": "entry", "step": "01" },
+    { "id": "authenticating", "type": "external", "label": "Authenticating", "sublabel": "at the IdP", "tag": "redirect", "step": "02",
+      "explanation": "The user is on the identity provider's login page. The BFF holds only state, nonce and the PKCE verifier." },
+    { "id": "active", "type": "active", "label": "Active", "sublabel": "valid access token", "tag": "session", "step": "03",
+      "details": { "what": "Session record exists and the access token is within its lifetime.", "why": "Requests are served without calling the IdP, which keeps latency low.", "criticality": "high" } },
+    { "id": "refreshing", "type": "waiting", "label": "Refreshing", "sublabel": "token expired", "tag": "refresh", "step": "04",
+      "explanation": "The access token expired. The BFF uses the refresh token once and rotates it." },
+    { "id": "logged_out", "type": "success", "label": "Logged Out", "sublabel": "user ended it", "tag": "terminal", "step": "05" },
+    { "id": "idle", "type": "waiting", "label": "Idle", "sublabel": "no recent requests", "tag": "timer" },
+    { "id": "expired", "type": "neutral", "label": "Expired", "sublabel": "idle or absolute timeout", "tag": "terminal" },
+    { "id": "revoked", "type": "failure", "label": "Revoked", "sublabel": "admin or reuse detected", "tag": "terminal" },
+    { "id": "login_failed", "type": "failure", "label": "Login Failed", "sublabel": "denied or MFA error", "tag": "retryable" }
+  ],
+  "transitions": [
+    { "id": "anonymous-authenticating", "from": "anonymous", "to": "authenticating", "label": "GET /login" },
+    { "id": "authenticating-active", "from": "authenticating", "to": "active", "label": "code exchanged", "variant": "emphasis" },
+    { "id": "authenticating-login-failed", "from": "authenticating", "to": "login_failed", "label": "denied", "variant": "security" },
+    { "id": "login-failed-anonymous", "from": "login_failed", "to": "anonymous", "label": "retry", "variant": "dashed" },
+    { "id": "active-refreshing", "from": "active", "to": "refreshing", "label": "access token expired" },
+    { "id": "refreshing-active", "from": "refreshing", "to": "active", "label": "rotated", "variant": "emphasis" },
+    { "id": "refreshing-revoked", "from": "refreshing", "to": "revoked", "label": "refresh reuse", "variant": "security" },
+    { "id": "active-idle", "from": "active", "to": "idle", "label": "no activity", "variant": "dashed" },
+    { "id": "idle-active", "from": "idle", "to": "active", "label": "request" },
+    { "id": "idle-expired", "from": "idle", "to": "expired", "label": "idle timeout" },
+    { "id": "active-revoked", "from": "active", "to": "revoked", "label": "admin revoke", "variant": "security" },
+    { "id": "refreshing-logged-out", "from": "refreshing", "to": "logged_out", "label": "POST /logout" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Happy Path", "items": [
+      "Login, use, refresh and log out are explicit states",
+      "Refresh returns to Active with a rotated token",
+      "Logout revokes tokens and deletes the session" ] },
+    { "dot": "amber", "title": "Timers", "items": [
+      "Idle timeout ends sessions nobody is using",
+      "Absolute timeout forces a fresh login",
+      "Both end as Expired, not as an error" ] },
+    { "dot": "rose", "title": "Forced Endings", "items": [
+      "Refresh token reuse signals theft and revokes the session",
+      "Admins can revoke any active session",
+      "Failed logins return to Anonymous after retry" ] }
+  ]
+}

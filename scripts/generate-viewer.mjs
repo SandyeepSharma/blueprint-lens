@@ -23,6 +23,8 @@ export const viewerCssSources = [
   'css/14-canvas.css',
   'css/15-motion.css',
   'css/16-explanation.css',
+  // Modified by Blueprint Lens: connection details and Security overlay.
+  'css/17-security.css',
 ];
 // A CSS marker occupies its own line. Its indent (zero for verbatim fonts)
 // applies to non-empty lines. Script markers preserve the surrounding shell.
@@ -42,6 +44,7 @@ const fragments = [
   ['/* ARCHIFY:FOCUS */', 'focus.js'],
   ['/* ARCHIFY:INTENT_TRACE */', 'intent-trace.js'],
   ['/* ARCHIFY:SEMANTIC_LENS */', 'semantic-lens.js'],
+  ['/* ARCHIFY:SECURITY_OVERLAY */', 'security-overlay.js'],
   ['/* ARCHIFY:ROUTE_PROBE */', 'route-probe.js'],
   ['/* ARCHIFY:EXPORT_CLEANUP */', 'export-cleanup.js'],
 ];

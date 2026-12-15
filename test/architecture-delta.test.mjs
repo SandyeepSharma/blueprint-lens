@@ -181,7 +181,7 @@ test('the Architecture comparison accounts for every schema field', () => {
       keys: { id: 'renamed-request' },
       groups: {
         topology: { from: 'checkout', to: 'orders' },
-        semantic: { label: 'Web request', variant: 'muted', change: 'modified', emphasis: true },
+        semantic: { label: 'Web request', variant: 'muted', connection: { encryption: 'tls' }, change: 'modified', emphasis: true },
         geometry: { fromSide: 'right', toSide: 'left', route: 'straight', via: [[180, 260]], labelAt: [190, 260],
           labelDx: 10, labelDy: 10, labelSegment: 0, width: 3 },
       },

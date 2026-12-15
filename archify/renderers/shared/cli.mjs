@@ -18,7 +18,7 @@ import {
 } from './atomic-output.mjs';
 import { registerLocale, localeDiagnostics } from './i18n.mjs';
 import { prepareDiagramBrandMarks } from './brand-marks.mjs';
-import { collectExplanations, collectPayloads, validateCrossCollectionContracts } from './diagram-semantics.mjs';
+import { collectConnections, collectExplanations, collectPayloads, validateCrossCollectionContracts } from './diagram-semantics.mjs';
 
 // Preserve the original module entry point for programmatic renderer callers.
 export * from './svg-semantics.mjs';
@@ -247,6 +247,8 @@ export function renderDiagramHtml({ template, diagramType, meta, svg, cards, sou
     sourceEvidence,
     explanations: diagram ? collectExplanations(diagramType, diagram) : null,
     payloads: diagram ? collectPayloads(diagramType, diagram) : null,
+    // Modified by Blueprint Lens: relationship connection details.
+    connections: diagram ? collectConnections(diagramType, diagram) : null,
   });
 }
 

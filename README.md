@@ -28,16 +28,18 @@ merge improvements from upstream cleanly.
 - **Repository analysis:** trace a real codebase and map its architecture with source evidence
 - **Guided stories and PR walkthroughs:** step-by-step narration of a system or a change
 - **Built-in technology logos** for common cloud, data, AI, and CI/CD tools
+- **Reader context:** component details, connection details, and a security overlay
+  (Blueprint Lens additions)
 
 ## Roadmap
 
-| # | Feature | Description |
-|---|---------|-------------|
-| 1 | **Component details on click** | A side panel showing *What it is*, *Why it exists*, owner, tech stack, criticality, and links (runbook, repository, dashboard) |
-| 2 | **More infrastructure and CI/CD logos** | AWS, Azure, Nginx, Vault, Istio, Envoy, Kong, Tekton, FluxCD, SonarQube, Artifactory, Trivy, Keycloak, OpenTelemetry, and more |
-| 3 | **Session flow diagrams** | Login, token issue, refresh, expiry, and logout, with user, identity provider, gateway, and backend swimlanes |
-| 4 | **Connection details on click** | Protocol, authentication method, data classification, and sync/async for each arrow |
-| 5 | **Security overlay** | Highlight trust boundaries, internet-facing components, and components that handle sensitive data |
+| # | Feature | Status | Description |
+|---|---------|--------|-------------|
+| 1 | **Component details on click** | Done | A side panel showing *What it is*, *Why it exists*, owner, tech stack, criticality, and links (runbook, repository, dashboard) |
+| 2 | **More infrastructure and CI/CD logos** | Done (AWS and Azure pending) | Nginx, Vault, Istio, Envoy, Kong, Tekton, FluxCD, SonarQube, Artifactory, Trivy, Keycloak, OpenTelemetry, and more |
+| 3 | **Session flow diagrams** | Done | Login, token refresh, and logout as a sequence ([OIDC example](archify/examples/oidc-session.sequence.json)) and session states as a lifecycle ([example](archify/examples/session-states.lifecycle.json)) |
+| 4 | **Connection details on click** | Done | Protocol, port, sync/async, authentication, encryption, and data classification for each arrow |
+| 5 | **Security overlay** | Done | Badges for internet-facing and sensitive components, red dashed unencrypted connections, and a findings list ([example](archify/examples/secure-web-app.architecture.json)) |
 
 ## Getting started
 

@@ -71,4 +71,5 @@ export const browserTestFiles = [
   'visual-check.test.mjs',
   'tree-timeline-showcase-layout.test.mjs',
   'component-details-browser.test.mjs', // Blueprint Lens
+  'security-overlay-browser.test.mjs', // Blueprint Lens
 ];

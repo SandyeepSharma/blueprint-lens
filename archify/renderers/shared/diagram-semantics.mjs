@@ -23,6 +23,9 @@ export function collectExplanations(diagramType, diagram) {
 }
 
 export const CRITICALITY_LEVELS = Object.freeze(['low', 'medium', 'high', 'critical']);
+export const EXPOSURE_LEVELS = Object.freeze(['internet', 'internal', 'private']);
+export const DATA_CLASSIFICATIONS = Object.freeze(['public', 'internal', 'confidential', 'restricted']);
+export const ENCRYPTION_LEVELS = Object.freeze(['none', 'tls', 'mtls']);
 
 // Defensive copy of authored details: schema validation runs first, but the
 // reader payload only ever carries known fields, trimmed text, and http(s) links.
@@ -39,6 +42,8 @@ export function normalizeComponentDetails(details) {
     if (stack.length) out.stack = stack;
   }
   if (CRITICALITY_LEVELS.includes(details.criticality)) out.criticality = details.criticality;
+  if (EXPOSURE_LEVELS.includes(details.exposure)) out.exposure = details.exposure;
+  if (DATA_CLASSIFICATIONS.includes(details.dataClassification)) out.dataClassification = details.dataClassification;
   if (Array.isArray(details.links)) {
     const links = details.links
       .map((link) => ({ label: text(link?.label), href: text(link?.href) }))
@@ -97,6 +102,7 @@ export function validateRelationshipIds(diagramType, diagram) {
 export function validateCrossCollectionContracts(diagramType, diagram) {
   validateRelationshipIds(diagramType, diagram);
   validatePayloadIdentity(diagramType, diagram);
+  validateConnectionIdentity(diagramType, diagram);
 }
 
 const PAYLOAD_COLLECTIONS = { sequence: 'messages', dataflow: 'flows' };
@@ -146,4 +152,66 @@ export function collectPayloads(diagramType, diagram) {
     payloads[relationship.id] = { role, ...relationship.payload };
   });
   return Object.keys(payloads).length ? payloads : null;
+}
+
+// Blueprint Lens: relationship `connection` details (protocol, port, mode,
+// auth, encryption, data classification, description). Like payloads, the
+// Viewer resolves them through the relationship's data-edge-id, so an authored
+// connection requires an authored relationship id.
+export function validateConnectionIdentity(diagramType, diagram) {
+  const collection = RELATIONSHIP_COLLECTIONS[diagramType];
+  const relationships = collection && Array.isArray(diagram?.[collection]) ? diagram[collection] : [];
+  const details = [];
+  relationships.forEach((relationship, index) => {
+    if (relationship?.connection === undefined) return;
+    if (relationship.id === undefined || relationship.id === null || String(relationship.id).trim() === '') {
+      const message = `/${collection}/${index}/connection requires /${collection}/${index}/id so the Viewer can resolve it`;
+      details.push({
+        code: 'connection/missing-id',
+        severity: 'error',
+        message,
+        subject: { diagramType, collection, index, path: `/${collection}/${index}/connection` },
+        evidence: { from: relationship.from, to: relationship.to },
+        supportedFixes: [`set /${collection}/${index}/id to a stable, unique relationship id`],
+      });
+    }
+  });
+  if (details.length) {
+    throwDiagnosticProblems('Connection identity validation failed', details.map(({ message }) => message), {
+      code: 'connection/missing-id',
+      subject: { diagramType, collection },
+      diagnostics: details,
+    });
+  }
+}
+
+// Defensive copy: only known fields, trimmed text and in-range values reach
+// the reader-only JSON block.
+export function normalizeConnectionDetails(connection) {
+  if (!connection || typeof connection !== 'object' || Array.isArray(connection)) return null;
+  const text = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
+  const out = {};
+  for (const key of ['protocol', 'auth', 'description']) {
+    const value = text(connection[key]);
+    if (value) out[key] = value;
+  }
+  if (Number.isInteger(connection.port) && connection.port >= 1 && connection.port <= 65535) out.port = connection.port;
+  if (connection.mode === 'sync' || connection.mode === 'async') out.mode = connection.mode;
+  if (ENCRYPTION_LEVELS.includes(connection.encryption)) out.encryption = connection.encryption;
+  if (DATA_CLASSIFICATIONS.includes(connection.dataClassification)) out.dataClassification = connection.dataClassification;
+  return Object.keys(out).length ? out : null;
+}
+
+// Connection details never enter the SVG; the template receives them keyed by
+// relationship id, and documents without any emit no block at all.
+export function collectConnections(diagramType, diagram) {
+  const collection = RELATIONSHIP_COLLECTIONS[diagramType];
+  const relationships = collection && Array.isArray(diagram?.[collection]) ? diagram[collection] : [];
+  const connections = {};
+  relationships.forEach((relationship) => {
+    if (!relationship?.id) return;
+    const connection = normalizeConnectionDetails(relationship.connection);
+    if (connection) connections[relationship.id] = connection;
+  });
+  return Object.keys(connections).length ? connections : null;
 }
