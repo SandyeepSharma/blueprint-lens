@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/user/blueprint-lens/blueprint-lens/examples/c4-checkout/checkout-api.components.architecture.json",
+    "sha256": "316d80b0ffaddf5850fddd4a452441f3154a63d84ff3ee083283ef1e47dc7ee5",
+    "bytes": 1520
+  },
+  "artifact": {
+    "path": "/home/user/blueprint-lens/examples/c4-checkout-workspace.views/checkout-api.html",
+    "sha256": "62684e899f352291d9283f4ee08112ea1d714ea06a76b2a3462332d898c6288a",
+    "bytes": 985353
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/user/blueprint-lens/examples/c4-checkout-workspace.views/checkout-api.finalize.json",
+    "summaryReceipt": "/home/user/blueprint-lens/examples/c4-checkout-workspace.views/checkout-api.finalize-summary.json",
+    "browserCheckReceipt": "/home/user/blueprint-lens/examples/c4-checkout-workspace.views/checkout-api.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3091,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "9d86e9d5-d9b8-4f78-96e0-5dd8a2f0360f",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/home/user/blueprint-lens/blueprint-lens/examples/c4-checkout/place-order.sequence.json",
+  "output": "/home/user/blueprint-lens/examples/c4-checkout-workspace.views/place-order.html",
+  "specification": {
+    "sha256": "30c692d4da1792149a5d0f37e44f810aa3401fe815f4e89f559e02a092040e3f",
+    "bytes": 1604
+  },
+  "artifact": {
+    "sha256": "6ffab4e22e2dd1851a43978bcc18ca6e661422dd47b46a007f68db71a9794fae",
+    "bytes": 975831
+  }
+}
