@@ -3,14 +3,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs';
-import { startAnalysisView } from '../archify/modules/code-analysis/bin/serve.mjs';
+import { ChromeVisualBrowser, findChrome } from '../blueprint-lens/bin/visual-check.mjs';
+import { startAnalysisView } from '../blueprint-lens/modules/code-analysis/bin/serve.mjs';
 
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
 test('Code Analysis shows configured architecture boundaries in the overview, problem page and component panel', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run Code Analysis browser coverage.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run Code Analysis browser coverage.',
 }, async t => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-boundary-browser-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-boundary-browser-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const root = path.join(scratch, 'repo');
   for (const dir of ['src/domain', 'src/ui', 'src/shared']) fs.mkdirSync(path.join(root, dir), { recursive: true });

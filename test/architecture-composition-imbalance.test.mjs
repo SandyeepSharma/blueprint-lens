@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { compositionImbalance } from '../archify/renderers/architecture/automatic-placement-candidates.mjs';
+import { compositionImbalance } from '../blueprint-lens/renderers/architecture/automatic-placement-candidates.mjs';
 
 function scene([rootX, rootY], [branchX, branchY]) {
   const cards = [[rootX, rootY], [branchX, branchY], [400, 0], [540, 180], [400, 300], [0, 420]];

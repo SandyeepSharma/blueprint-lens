@@ -8,47 +8,47 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { generateViewer, viewerCssSources } from '../scripts/generate-viewer.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const marker = '/* ARCHIFY:READER_LAYOUT */';
-const viewerCssMarker = '/* ARCHIFY:VIEWER_CSS */';
-const fontsMarker = '/* ARCHIFY:FONTS */';
-const analysisEntryMarker = '/* ARCHIFY:ANALYSIS_ENTRY_CSS */';
-const exportMarker = '/* ARCHIFY:EXPORT */';
-const cleanupMarker = '/* ARCHIFY:EXPORT_CLEANUP */';
-const chromeMarker = '/* ARCHIFY:CHROME_LAYOUT */';
-const cameraMarker = '/* ARCHIFY:CAMERA */';
-const radarMarker = '/* ARCHIFY:RADAR */';
-const motionMarker = '/* ARCHIFY:MOTION_GOVERNOR */';
-const finderMarker = '/* ARCHIFY:NODE_FINDER */';
-const outlineMarker = '/* ARCHIFY:NODE_OUTLINE */';
-const treeMarker = '/* ARCHIFY:TREE_BRANCHES */';
-const intentMarker = '/* ARCHIFY:INTENT_TRACE */';
-const lensMarker = '/* ARCHIFY:SEMANTIC_LENS */';
-const routeMarker = '/* ARCHIFY:ROUTE_PROBE */';
-const focusMarker = '/* ARCHIFY:FOCUS */';
+const marker = '/* BLUEPRINT_LENS:READER_LAYOUT */';
+const viewerCssMarker = '/* BLUEPRINT_LENS:VIEWER_CSS */';
+const fontsMarker = '/* BLUEPRINT_LENS:FONTS */';
+const analysisEntryMarker = '/* BLUEPRINT_LENS:ANALYSIS_ENTRY_CSS */';
+const exportMarker = '/* BLUEPRINT_LENS:EXPORT */';
+const cleanupMarker = '/* BLUEPRINT_LENS:EXPORT_CLEANUP */';
+const chromeMarker = '/* BLUEPRINT_LENS:CHROME_LAYOUT */';
+const cameraMarker = '/* BLUEPRINT_LENS:CAMERA */';
+const radarMarker = '/* BLUEPRINT_LENS:RADAR */';
+const motionMarker = '/* BLUEPRINT_LENS:MOTION_GOVERNOR */';
+const finderMarker = '/* BLUEPRINT_LENS:NODE_FINDER */';
+const outlineMarker = '/* BLUEPRINT_LENS:NODE_OUTLINE */';
+const treeMarker = '/* BLUEPRINT_LENS:TREE_BRANCHES */';
+const intentMarker = '/* BLUEPRINT_LENS:INTENT_TRACE */';
+const lensMarker = '/* BLUEPRINT_LENS:SEMANTIC_LENS */';
+const routeMarker = '/* BLUEPRINT_LENS:ROUTE_PROBE */';
+const focusMarker = '/* BLUEPRINT_LENS:FOCUS */';
 // Modified by Blueprint Lens: the Security overlay is its own Viewer module.
-const securityMarker = '/* ARCHIFY:SECURITY_OVERLAY */';
+const securityMarker = '/* BLUEPRINT_LENS:SECURITY_OVERLAY */';
 const fragments = { fonts: fontsMarker, viewerCss: viewerCssMarker, analysisEntry: analysisEntryMarker, export: exportMarker, reader: marker, cleanup: cleanupMarker, chrome: chromeMarker, camera: cameraMarker, radar: radarMarker, motion: motionMarker, finder: finderMarker, outline: outlineMarker, tree: treeMarker, intent: intentMarker, lens: lensMarker, route: routeMarker, focus: focusMarker, security: securityMarker };
 const fragmentFiles = (f, name) => Array.isArray(f[name]) ? f[name] : [f[name]];
 
 function fixture(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-viewer-build-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-viewer-build-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'scripts'));
-  fs.mkdirSync(path.join(root, 'archify/assets'), { recursive: true });
-  fs.mkdirSync(path.join(root, 'archify/renderers/shared'), { recursive: true });
-  const analysisClient = 'archify/modules/code-analysis/overlay/client';
+  fs.mkdirSync(path.join(root, 'blueprint-lens/assets'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'blueprint-lens/renderers/shared'), { recursive: true });
+  const analysisClient = 'blueprint-lens/modules/code-analysis/overlay/client';
   fs.mkdirSync(path.join(root, analysisClient), { recursive: true });
   fs.copyFileSync(path.join(repoRoot, analysisClient, 'entry.css'), path.join(root, analysisClient, 'entry.css'));
-  fs.copyFileSync(path.join(repoRoot, 'archify/renderers/shared/path-semantics.mjs'), path.join(root, 'archify/renderers/shared/path-semantics.mjs'));
+  fs.copyFileSync(path.join(repoRoot, 'blueprint-lens/renderers/shared/path-semantics.mjs'), path.join(root, 'blueprint-lens/renderers/shared/path-semantics.mjs'));
   fs.cpSync(path.join(repoRoot, 'viewer'), path.join(root, 'viewer'), { recursive: true });
-  const output = path.join(root, 'archify/assets/template.html');
+  const output = path.join(root, 'blueprint-lens/assets/template.html');
   fs.copyFileSync(path.join(repoRoot, 'scripts/generate-viewer.mjs'), path.join(root, 'scripts/generate-viewer.mjs'));
   const cssDirectory = path.join(root, 'viewer/css');
   const discoveredCss = fs.readdirSync(cssDirectory).filter(file => file.endsWith('.css'))
     .sort().map(file => `css/${file}`);
   assert.deepEqual(discoveredCss, viewerCssSources,
     `viewer/css must match viewerCssSources; missing=${viewerCssSources.filter(file => !discoveredCss.includes(file)).join(', ') || 'none'}; extra=${discoveredCss.filter(file => !viewerCssSources.includes(file)).join(', ') || 'none'}`);
-  fs.copyFileSync(path.join(repoRoot, 'archify/assets/template.html'), output);
+  fs.copyFileSync(path.join(repoRoot, 'blueprint-lens/assets/template.html'), output);
   return {
     root, output,
     shell: path.join(root, 'viewer/template.source.html'),
@@ -128,7 +128,7 @@ test('Viewer generation runs through a preserved symlink entry', (t) => {
     cwd: os.tmpdir(), encoding: 'utf8',
   });
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout.trim(), 'generated archify/assets/template.html');
+  assert.equal(result.stdout.trim(), 'generated blueprint-lens/assets/template.html');
   assert.deepEqual(fs.readFileSync(f.output), previous);
 });
 
@@ -172,7 +172,7 @@ test('a missing generated template is stale and can be regenerated', (t) => {
 });
 
 test('the story motion runtime is generated from the same authoritative Viewer source',t=>{
-  const f=fixture(t),motion=path.join(f.root,'archify/story/native-motion.js');
+  const f=fixture(t),motion=path.join(f.root,'blueprint-lens/story/native-motion.js');
   generateViewer({root:f.root});
   assert.deepEqual(fs.readFileSync(motion),fs.readFileSync(f.motion));
   fs.appendFileSync(motion,'\n/* stale */');
@@ -214,13 +214,13 @@ test('assembly failure matrix preserves a valid artifact', { concurrency: false 
   for (const [fragment, slot] of Object.entries(fragments)) {
     const owner = fragment === 'cleanup' ? f.export : f.shell;
     const expectedMarkerError = fragment === 'cleanup'
-      ? /export\.js must contain exactly one \/\* ARCHIFY:EXPORT_CLEANUP \*\/ marker\./
+      ? /export\.js must contain exactly one \/\* BLUEPRINT_LENS:EXPORT_CLEANUP \*\/ marker\./
       : markerError(slot, 0);
     await rejectsWithoutOverwrite(`${fragment}: missing marker`, owner,
       () => fs.writeFileSync(owner, fs.readFileSync(owner, 'utf8').replace(slot, '')), expectedMarkerError);
     await rejectsWithoutOverwrite(`${fragment}: duplicate marker`, owner,
       () => fs.appendFileSync(owner, slot), fragment === 'cleanup'
-        ? /export\.js must contain exactly one \/\* ARCHIFY:EXPORT_CLEANUP \*\/ marker\./
+        ? /export\.js must contain exactly one \/\* BLUEPRINT_LENS:EXPORT_CLEANUP \*\/ marker\./
         : markerError(slot, 2));
     for (const file of fragmentFiles(f, fragment)) {
       const label = path.relative(f.root, file);
@@ -229,7 +229,7 @@ test('assembly failure matrix preserves a valid artifact', { concurrency: false 
       for (const [embedded, embeddedSlot] of Object.entries(fragments)) {
         const viewerRelative = path.relative(path.join(f.root, 'viewer'), file).split(path.sep).join('/');
         const expected = fragment === 'export' && embedded === 'cleanup'
-          ? /export\.js must contain exactly one \/\* ARCHIFY:EXPORT_CLEANUP \*\/ marker\./
+          ? /export\.js must contain exactly one \/\* BLUEPRINT_LENS:EXPORT_CLEANUP \*\/ marker\./
           : new RegExp(`Unexpected ${embeddedSlot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} marker in ${viewerRelative.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.`);
         await rejectsWithoutOverwrite(`${label}: ${embedded} marker`, file,
           () => fs.appendFileSync(file, embeddedSlot), expected);
@@ -245,7 +245,7 @@ test('assembly preserves literal replacement tokens, Unicode and source line end
   const tokens = "/* $& $' $` $$ 中文 */\r\n";
   const fonts = tokens + '/* === FONT TOKENS === */\r\n@font-face { src: url(data:font/woff2;base64,AA==); }\r\n';
   const cssSources = f.viewerCss.map((_, index) => `${tokens}\r\n:root { --index: ${index}; }\r\n`);
-  fs.writeFileSync(f.shell, `<style id="archify-fonts">\r\n${fontsMarker}\r\n</style><style>${viewerCssMarker}\r\n</style><style>${analysisEntryMarker}\n</style><script>\r\n${focusMarker}${routeMarker}${lensMarker}${intentMarker}${finderMarker}${outlineMarker}${treeMarker}${motionMarker}${radarMarker}${cameraMarker}${chromeMarker}${exportMarker}${marker}${securityMarker}</script>\n`);
+  fs.writeFileSync(f.shell, `<style id="blueprint-lens-fonts">\r\n${fontsMarker}\r\n</style><style>${viewerCssMarker}\r\n</style><style>${analysisEntryMarker}\n</style><script>\r\n${focusMarker}${routeMarker}${lensMarker}${intentMarker}${finderMarker}${outlineMarker}${treeMarker}${motionMarker}${radarMarker}${cameraMarker}${chromeMarker}${exportMarker}${marker}${securityMarker}</script>\n`);
   f.viewerCss.forEach((file, index) => fs.writeFileSync(file, cssSources[index]));
   fs.writeFileSync(f.fonts, fonts);
   fs.writeFileSync(f.analysisEntry, css);
@@ -272,7 +272,7 @@ test('assembly preserves literal replacement tokens, Unicode and source line end
   const indentedEntry = '    /* === TOKENS === */\r\n    :root { --x: 1; }';
   assert.equal(
     fs.readFileSync(f.output, 'utf8'),
-    `<style id="archify-fonts">\r\n${fonts}</style><style>${indentedCss}</style><style>${indentedEntry}\n</style><script>\r\n${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}</script>\n`,
+    `<style id="blueprint-lens-fonts">\r\n${fonts}</style><style>${indentedCss}</style><style>${indentedEntry}\n</style><script>\r\n${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}</script>\n`,
   );
   assert.equal(f.run('--check').status, 0);
 });

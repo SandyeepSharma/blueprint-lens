@@ -1,8 +1,8 @@
 # Sponsor featured tier polish — visual evidence
 
-All shots are 2× device scale from the local Astro dev server (`base: /archify/`), captured with headless Chrome after forcing the site theme through `localStorage['archify-site-theme']`.
+All shots are 2× device scale from the local Astro dev server (`base: /blueprint-lens/`), captured with headless Chrome after forcing the site theme through `localStorage['blueprint-lens-site-theme']`.
 
-Base shots are reused from `docs/evidence/sponsor-listings-main/` at `500ada0c1` (tt-a1i/archify#1649). The sponsor components and data on `origin/dev` are identical to that revision, so those shots show the current base.
+Base shots are reused from `docs/evidence/sponsor-listings-main/` at `500ada0c1` (SandyeepSharma/blueprint-lens#1649). The sponsor components and data on `origin/dev` are identical to that revision, so those shots show the current base.
 
 ## Community `#sponsors` featured tier
 

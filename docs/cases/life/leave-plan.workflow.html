@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="generator" content="archify 3.0.1">
-  <meta name="archify-reader-contract" content="declared-wide-v1">
+  <meta name="generator" content="blueprint-lens 3.0.1">
+  <meta name="blueprint-lens-reader-contract" content="declared-wide-v1">
   <title>一年的年假怎么排</title>
   <script>
     // Resolve the theme before first paint so light-preference users don't
@@ -23,7 +23,7 @@
           }
         } catch (_) {}
         if (!theme) {
-          try { theme = localStorage.getItem('archify-theme'); } catch (_) {}
+          try { theme = localStorage.getItem('blueprint-lens-theme'); } catch (_) {}
         }
         if (theme !== 'light' && theme !== 'dark') {
           theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -32,7 +32,7 @@
       } catch (_) {}
     })();
   </script>
-  <style id="archify-fonts">
+  <style id="blueprint-lens-fonts">
 /*
 JetBrains Mono variable WOFF2 subsets from Google Fonts service revision v24.
 These fixed bytes are shared by the viewer and its SVG/raster exports.
@@ -480,12 +480,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      --archify-page-top: 2rem;
+      --blueprint-lens-page-top: 2rem;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans', Roboto, 'Helvetica Neue', Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
       background: var(--bg);
       min-height: 100vh;
-      padding: var(--archify-page-top) 2rem 2rem;
+      padding: var(--blueprint-lens-page-top) 2rem 2rem;
       color: var(--text);
       /* Theme surfaces change together; animating the page background leaves it
          visibly out of sync with the SVG and panel for the first 200ms. */
@@ -550,7 +550,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        the viewport while keeping guided views, theme, focus, and exports real.
        Embed mode wins when both query parameters are present. */
     html[data-present="true"]:not([data-embed="true"]) body {
-      --archify-page-top: 1rem;
+      --blueprint-lens-page-top: 1rem;
       height: 100dvh;
       min-height: 0;
       padding: 1rem;
@@ -584,7 +584,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       justify-content: center;
       min-height: 0;
       padding: 0.75rem;
-      padding-bottom: calc(0.75rem + var(--archify-nav-reserve));
+      padding-bottom: calc(0.75rem + var(--blueprint-lens-nav-reserve));
     }
     html[data-present="true"]:not([data-embed="true"]) .diagram-container > svg {
       flex: 1 1 auto;
@@ -605,12 +605,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        jumps between a laptop and a tall monitor. */
     .container {
       width: 100%;
-      max-width: var(--archify-reader-width, 1440px);
+      max-width: var(--blueprint-lens-reader-width, 1440px);
       margin: 0 auto;
     }
     html[data-reader-narrow="true"]:not([data-present="true"]) .diagram-container > svg {
       min-width: 0;
-      max-width: var(--archify-diagram-max-width);
+      max-width: var(--blueprint-lens-diagram-max-width);
       margin-inline: auto;
     }
     @media (min-width: 768px) and (max-height: 920px) {
@@ -736,13 +736,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     .diagram-container {
-      --archify-nav-reserve: 0px;
+      --blueprint-lens-nav-reserve: 0px;
       background: var(--panel);
       border-radius: 1rem;
       border: 1px solid var(--panel-border);
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 16px 40px -20px rgba(15, 23, 42, 0.18);
       padding: 1.5rem;
-      padding-bottom: calc(1.5rem + var(--archify-nav-reserve));
+      padding-bottom: calc(1.5rem + var(--blueprint-lens-nav-reserve));
       overflow: hidden;
       position: relative;
     }
@@ -818,7 +818,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pointer-events: none;
       background: linear-gradient(115deg, transparent 28%, rgba(103, 232, 249, 0.035) 48%, transparent 68%);
       transform: translateX(-70%);
-      animation: archify-signal-scan 4.8s ease-in-out 1 both;
+      animation: blueprint-lens-signal-scan 4.8s ease-in-out 1 both;
     }
 
     /* Motion Governor gives the reader a real static state and gives the
@@ -913,7 +913,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       right: 1rem;
       bottom: 1rem;
       z-index: 12;
-      translate: 0 calc(-1 * var(--archify-dock-lift, 0px));
+      translate: 0 calc(-1 * var(--blueprint-lens-dock-lift, 0px));
       display: inline-flex;
       align-items: center;
       max-width: calc(100% - 2rem);
@@ -1103,7 +1103,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .overview-map {
       position: absolute;
       right: 1rem;
-      bottom: calc(4.15rem + var(--archify-nav-reserve));
+      bottom: calc(4.15rem + var(--blueprint-lens-nav-reserve));
       z-index: 12;
       width: 11.25rem;
       overflow: hidden;
@@ -1118,13 +1118,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .overview-map[hidden] { display: none; }
     .overview-map[data-docked="true"] {
       position: fixed;
-      right: var(--archify-radar-right, 1rem);
-      top: var(--archify-radar-top, 1rem);
+      right: var(--blueprint-lens-radar-right, 1rem);
+      top: var(--blueprint-lens-radar-top, 1rem);
       bottom: auto;
     }
     .overview-map[data-docked="true"][data-dock-side="left"] {
       right: auto;
-      left: var(--archify-radar-left, 1rem);
+      left: var(--blueprint-lens-radar-left, 1rem);
     }
     html[data-preset="blueprint"] .overview-map { border-radius: 0.28rem; }
     .overview-map-head {
@@ -1173,7 +1173,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       border-radius: 50%;
       background: var(--backend-stroke);
       box-shadow: 0 0 0 0 color-mix(in srgb, var(--backend-stroke) 52%, transparent);
-      animation: archify-radar-live 2.4s ease-out infinite;
+      animation: blueprint-lens-radar-live 2.4s ease-out infinite;
     }
     .overview-map-copy { min-width: 0; line-height: 1.1; }
     .overview-map-copy strong {
@@ -1348,7 +1348,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .semantic-lens {
       position: absolute;
       right: 1rem;
-      bottom: calc(4.15rem + var(--archify-nav-reserve));
+      bottom: calc(4.15rem + var(--blueprint-lens-nav-reserve));
       z-index: 24;
       width: min(20rem, calc(100% - 2rem));
       overflow: hidden;
@@ -1360,7 +1360,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       color: var(--toolbar-text);
       box-shadow: 0 18px 52px rgba(0, 0, 0, 0.36);
       backdrop-filter: blur(18px);
-      animation: archify-lens-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      animation: blueprint-lens-lens-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .semantic-lens[hidden] { display: none; }
     .semantic-lens[data-dock-side="left"] { left: 1rem; right: auto; }
@@ -1512,7 +1512,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     .semantic-lens-actions button:hover { background: var(--toolbar-hover); }
     .semantic-lens-actions #semantic-lens-copy { color: var(--database-stroke); }
-    @keyframes archify-lens-in {
+    @keyframes blueprint-lens-lens-in {
       from { opacity: 0; transform: translateY(5px) scale(0.985); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
@@ -1523,7 +1523,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .route-probe {
       position: absolute;
       left: 1rem;
-      bottom: calc(1rem + var(--archify-nav-reserve));
+      bottom: calc(1rem + var(--blueprint-lens-nav-reserve));
       z-index: 12;
       width: min(46rem, calc(100% - 25rem));
       min-width: 18rem;
@@ -2091,7 +2091,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       color: var(--toolbar-text);
       box-shadow: 0 22px 64px rgba(0, 0, 0, 0.4);
       backdrop-filter: blur(18px);
-      animation: archify-guide-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      animation: blueprint-lens-guide-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .diagram-guide[hidden] { display: none; }
     html[data-preset="blueprint"] .diagram-guide { border-radius: 0.28rem; }
@@ -2261,7 +2261,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       font-size: 0.5rem;
     }
     .diagram-guide-feedback:empty { display: none; }
-    @keyframes archify-guide-in {
+    @keyframes blueprint-lens-guide-in {
       from { opacity: 0; transform: translateY(-5px) scale(0.985); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
@@ -2481,14 +2481,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       .header { margin-bottom: 1rem; }
       .diagram-container {
         padding: 0.875rem;
-        padding-bottom: calc(0.875rem + var(--archify-nav-reserve));
+        padding-bottom: calc(0.875rem + var(--blueprint-lens-nav-reserve));
       }
       .cards { margin-top: 1rem; }
       .card { padding: 1rem; }
     }
     @media (min-width: 768px) and (max-height: 920px) {
       body { padding-block: 1.25rem; }
-      body { --archify-page-top: 1.25rem; }
+      body { --blueprint-lens-page-top: 1.25rem; }
       .header { margin-bottom: 0.875rem; }
       .cards { margin-top: 0.75rem; }
       html[data-nav-stage-rail="true"] body { padding-block: 0.375rem; }
@@ -2537,15 +2537,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .reader-rail { display: contents; }
     html[data-reader-rail="true"] .container {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) var(--archify-rail-width);
+      grid-template-columns: minmax(0, 1fr) var(--blueprint-lens-rail-width);
       grid-auto-flow: row dense;
-      column-gap: var(--archify-rail-gap);
+      column-gap: var(--blueprint-lens-rail-gap);
       align-items: start;
     }
     html[data-reader-rail="true"] .container > .header { grid-column: 1 / -1; }
     html[data-reader-rail="true"] .container > .diagram-container { grid-column: 1; }
     /* The rail is at least the diagram's height and may run on to the viewport
-       floor (--archify-rail-max, set by the reader); past that, notes scroll and
+       floor (--blueprint-lens-rail-max, set by the reader); past that, notes scroll and
        the index keeps a usable share instead of collapsing to its header. */
     html[data-reader-rail="true"] .reader-rail {
       display: flex;
@@ -2553,7 +2553,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       grid-column: 2;
       align-self: stretch;
       min-height: 0;
-      max-height: var(--archify-rail-max, none);
+      max-height: var(--blueprint-lens-rail-max, none);
     }
     html:is([data-reader-rail="true"], [data-reader-rail="overlay"]) .cards:empty { display: none; }
     html:is([data-reader-rail="true"], [data-reader-rail="overlay"]) .cards {
@@ -2609,7 +2609,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       bottom: 1rem;
       display: flex;
       flex-direction: column;
-      width: var(--archify-rail-width);
+      width: var(--blueprint-lens-rail-width);
       padding: 0.75rem 1rem 0.5rem;
       border: 1px solid color-mix(in srgb, var(--panel-border) 90%, transparent);
       border-radius: 1rem;
@@ -2798,8 +2798,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     /* The rail frees the vertical budget, so compact viewports keep the normal
        title spacing instead of the stacked layout's tight stage rail. */
-    html[data-reader-rail]:not([data-reader-rail="bottom"]) body { --archify-page-top: 1.5rem; padding-block: 1.5rem; }
-    html[data-reader-rail]:not([data-reader-rail="bottom"]) .toolbar { top: calc(var(--archify-page-top) - 0.1875rem); }
+    html[data-reader-rail]:not([data-reader-rail="bottom"]) body { --blueprint-lens-page-top: 1.5rem; padding-block: 1.5rem; }
+    html[data-reader-rail]:not([data-reader-rail="bottom"]) .toolbar { top: calc(var(--blueprint-lens-page-top) - 0.1875rem); }
     html[data-reader-rail]:not([data-reader-rail="bottom"]) .header { min-height: 0; margin-bottom: 1.125rem; }
     .node-outline-item {
       position: relative;
@@ -2979,10 +2979,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       body { background: #ffffff !important; padding: 0; }
       .container { max-width: none; }
-      .toolbar, .diagram-nav, .focus-chip, .archify-toast, .no-print { display: none !important; }
+      .toolbar, .diagram-nav, .focus-chip, .blueprint-lens-toast, .no-print { display: none !important; }
       
       .diagram-container, .card { box-shadow: none; border-color: #e2e8f0; }
-      .diagram-container { --archify-nav-reserve: 0px !important; }
+      .diagram-container { --blueprint-lens-nav-reserve: 0px !important; }
       html[data-preset="signal-flow"] .diagram-container,
       html[data-preset="signal-flow"] .card { background: #ffffff; }
       .cards { grid-template-columns: 1fr 1fr; }
@@ -3030,8 +3030,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        viewport edge. */
     .toolbar {
       position: absolute;
-      top: var(--archify-page-top);
-      right: max(1rem, calc((100vw - min(100vw - 4rem, var(--archify-reader-width, 1440px))) / 2));
+      top: var(--blueprint-lens-page-top);
+      right: max(1rem, calc((100vw - min(100vw - 4rem, var(--blueprint-lens-reader-width, 1440px))) / 2));
       display: flex;
       align-items: center;
       gap: 0.125rem;
@@ -3678,7 +3678,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     /* Toast — brief feedback for actions like "copied" */
-    .archify-toast {
+    .blueprint-lens-toast {
       position: fixed;
       top: 1rem;
       left: 50%;
@@ -3696,7 +3696,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pointer-events: none;
       box-shadow: 0 4px 20px rgba(0,0,0,0.25);
     }
-    .archify-toast.show {
+    .blueprint-lens-toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
@@ -3778,7 +3778,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       html:not([data-embed="true"]) .diagram-container[data-wide-diagram="true"] .semantic-lens,
       html:not([data-embed="true"]) .diagram-container[data-wide-diagram="true"] .diagram-guide,
       html:not([data-embed="true"]) .diagram-container[data-wide-diagram="true"] .node-finder {
-        transform: translateX(var(--archify-scroll-x, 0px));
+        transform: translateX(var(--blueprint-lens-scroll-x, 0px));
       }
       .diagram-nav { right: 0.5rem; bottom: 0.5rem; }
       .diagram-nav button {
@@ -3793,14 +3793,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         width: min(10.25rem, calc(100% - 1rem));
       }
       .overview-map[data-docked="true"] {
-        right: var(--archify-radar-right, 0.5rem);
-        top: var(--archify-radar-top, 0.5rem);
+        right: var(--blueprint-lens-radar-right, 0.5rem);
+        top: var(--blueprint-lens-radar-top, 0.5rem);
         bottom: auto;
         transform: none !important;
       }
       .overview-map[data-docked="true"][data-dock-side="left"] {
         right: auto;
-        left: var(--archify-radar-left, 0.5rem);
+        left: var(--blueprint-lens-radar-left, 0.5rem);
       }
       .overview-map-surface { height: 4rem; }
       .overview-map-feedback { right: 0.5rem; bottom: 3.7rem; }
@@ -4077,7 +4077,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     svg .s-external   { color: var(--external-stroke); }
 
     /* Brand Marks are authored identity badges. Their color is contained
-       inside one neutral plate so vendor color never replaces Archify's
+       inside one neutral plate so vendor color never replaces Blueprint Lens's
        semantic node and relationship vocabulary. */
     svg .brand-mark { pointer-events: none; }
     svg .brand-mark-badge { fill: #fff; stroke: none; }
@@ -4275,7 +4275,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       stroke-dashoffset: 0;
       vector-effect: non-scaling-stroke;
       opacity: 0.9;
-      animation: archify-semantic-lens-flow 1.35s linear 1 both;
+      animation: blueprint-lens-semantic-lens-flow 1.35s linear 1 both;
       animation-delay: var(--lens-flow-delay, 0s);
     }
     .semantic-lens-flow[data-direction="out"],
@@ -4446,7 +4446,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       vector-effect: non-scaling-stroke;
       opacity: 0;
       filter: drop-shadow(0 0 4px var(--arrow-emphasis));
-      animation: archify-relationship-pulse 1.2s linear 1 both;
+      animation: blueprint-lens-relationship-pulse 1.2s linear 1 both;
     }
     svg[data-preset="signal-flow"] .relationship-flow-pulse {
       stroke: var(--frontend-stroke);
@@ -4469,7 +4469,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pointer-events: none;
     }
     .relationship-flow-token {
-      animation: archify-relationship-token-life 1.2s linear 1 both;
+      animation: blueprint-lens-relationship-token-life 1.2s linear 1 both;
     }
 
     .semantic-flow-token-halo {
@@ -4532,7 +4532,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       stroke-dashoffset: 0;
       vector-effect: non-scaling-stroke;
       opacity: 0.94;
-      animation: archify-intent-trace-flow 1.15s linear 1 both;
+      animation: blueprint-lens-intent-trace-flow 1.15s linear 1 both;
     }
     /* Direction names describe each edge relative to the focused node only.
        The cloned geometry already runs from the authored source to target, so
@@ -4619,7 +4619,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       vector-effect: non-scaling-stroke;
       opacity: 0.96;
       filter: drop-shadow(0 0 5px var(--backend-stroke));
-      animation: archify-route-probe-flow 1.1s cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+      animation: blueprint-lens-route-probe-flow 1.1s cubic-bezier(0.22, 1, 0.36, 1) 1 both;
       animation-delay: calc(var(--route-step, 0) * 0.16s);
     }
     .route-journey-flow {
@@ -4632,7 +4632,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       vector-effect: non-scaling-stroke;
       opacity: 0;
       filter: drop-shadow(0 0 6px var(--backend-stroke));
-      animation: archify-route-journey-flow 780ms cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+      animation: blueprint-lens-route-journey-flow 780ms cubic-bezier(0.22, 1, 0.36, 1) 1 both;
     }
     svg[data-preset="blueprint"] [data-route-start],
     svg[data-preset="blueprint"] [data-route-end],
@@ -4701,17 +4701,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        authored solid/security/async line language. WebM samples the same
        authored geometry into an explicit canvas timeline. */
     html[data-ambient-motion="running"] svg[data-animation="trace"] [data-animate="edge"] {
-      animation: archify-edge-flow 2.4s linear 1;
+      animation: blueprint-lens-edge-flow 2.4s linear 1;
       animation-delay: calc(var(--step, 0) * 160ms);
     }
     html[data-ambient-motion="running"] svg[data-animation="trace"] [data-graph-role="automatic-crossover"]:has(> [data-animate="edge"]) > [data-graph-role="automatic-crossover-underlay"] {
-      animation: archify-edge-flow 2.4s linear 1;
+      animation: blueprint-lens-edge-flow 2.4s linear 1;
       animation-delay: calc(var(--step, 0) * 160ms);
     }
     html[data-ambient-motion="running"] svg[data-animation="trace"] [data-animate="node"] {
       transform-box: fill-box;
       transform-origin: center;
-      animation: archify-node-pulse 3.6s ease-in-out 1;
+      animation: blueprint-lens-node-pulse 3.6s ease-in-out 1;
       animation-delay: calc(var(--step, 0) * 160ms);
     }
     svg[data-preset="signal-flow"][data-animation="trace"] [data-animate="edge"] {
@@ -4730,7 +4730,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     svg[data-preset="blueprint"][data-animation="trace"] [data-graph-role="automatic-crossover"]:has(> [data-animate="edge"]) > [data-graph-role="automatic-crossover-underlay"] { animation-duration: 2.15s; }
     svg[data-preset="blueprint"][data-animation="trace"] [data-animate="node"] {
-      animation-name: archify-blueprint-node-pulse;
+      animation-name: blueprint-lens-blueprint-node-pulse;
       animation-duration: 3.8s;
     }
     svg[data-preset="editorial"][data-animation="trace"] [data-animate="edge"] {
@@ -4739,7 +4739,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     svg[data-preset="editorial"][data-animation="trace"] [data-graph-role="automatic-crossover"]:has(> [data-animate="edge"]) > [data-graph-role="automatic-crossover-underlay"] { animation-duration: 2.2s; }
     svg[data-preset="editorial"][data-animation="trace"] [data-animate="node"] {
-      animation-name: archify-editorial-node-pulse;
+      animation-name: blueprint-lens-editorial-node-pulse;
       animation-duration: 3.5s;
     }
     /* Embedded proofs stay static so proof grids are calm instead of leaving
@@ -4754,73 +4754,73 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       animation: none !important;
       stroke-dashoffset: 0;
     }
-    @keyframes archify-edge-flow {
+    @keyframes blueprint-lens-edge-flow {
       0% { stroke-dasharray: 10 8; stroke-dashoffset: 54; opacity: 0.42; }
       88% { stroke-dasharray: 10 8; stroke-dashoffset: 0; opacity: 1; }
       99.9% { stroke-dasharray: 10 8; stroke-dashoffset: 0; opacity: 1; }
       100% { stroke-dashoffset: 0; opacity: 1; }
     }
-    @keyframes archify-node-pulse {
+    @keyframes blueprint-lens-node-pulse {
       0%, 72%, 100% { filter: none; stroke-width: 1.5; }
       18%, 36% {
         filter: drop-shadow(0 0 8px var(--arrow-emphasis));
         stroke-width: 2.4;
       }
     }
-    @keyframes archify-blueprint-node-pulse {
+    @keyframes blueprint-lens-blueprint-node-pulse {
       0%, 72%, 100% { opacity: 1; filter: none; }
       18%, 36% { opacity: 0.72; filter: drop-shadow(0 0 2px var(--frontend-stroke)); }
     }
-    @keyframes archify-editorial-node-pulse {
+    @keyframes blueprint-lens-editorial-node-pulse {
       0%, 72%, 100% { opacity: 1; filter: none; }
       18%, 36% { opacity: 0.78; filter: drop-shadow(0 2px 2px color-mix(in srgb, var(--text) 18%, transparent)); }
     }
-    @keyframes archify-signal-scan {
+    @keyframes blueprint-lens-signal-scan {
       0%, 18% { opacity: 1; transform: translateX(-70%); }
       70% { opacity: 1; transform: translateX(70%); }
       100% { opacity: 0; transform: translateX(70%); }
     }
-    @keyframes archify-radar-live {
+    @keyframes blueprint-lens-radar-live {
       0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--backend-stroke) 52%, transparent); }
       55%, 100% { box-shadow: 0 0 0 0.32rem transparent; }
     }
 
-    @keyframes archify-intent-trace-flow {
+    @keyframes blueprint-lens-intent-trace-flow {
       0% { opacity: 0.28; stroke-dashoffset: 0; }
       12%, 78% { opacity: 0.94; }
       100% { opacity: 0; stroke-dashoffset: -1; }
     }
-    @keyframes archify-route-probe-flow {
+    @keyframes blueprint-lens-route-probe-flow {
       0% { stroke-dashoffset: 0; opacity: 0.96; }
       78% { stroke-dashoffset: -1; opacity: 0.96; }
       100% { stroke-dasharray: none; stroke-dashoffset: 0; opacity: 0.58; }
     }
-    @keyframes archify-route-journey-flow {
+    @keyframes blueprint-lens-route-journey-flow {
       0% { opacity: 0.16; stroke-dashoffset: 0; }
       14%, 76% { opacity: 1; }
       100% { opacity: 0; stroke-dashoffset: -1; }
     }
-    @keyframes archify-semantic-lens-flow {
+    @keyframes blueprint-lens-semantic-lens-flow {
       0% { opacity: 0.2; stroke-dashoffset: 0; }
       12%, 78% { opacity: 0.9; }
       100% { opacity: 0; stroke-dashoffset: -1; }
     }
-    @keyframes archify-relationship-pulse {
+    @keyframes blueprint-lens-relationship-pulse {
       0% { opacity: 0.18; stroke-dashoffset: 0; }
       10%, 76% { opacity: 0.98; }
       100% { opacity: 0; stroke-dashoffset: -1; }
     }
-    @keyframes archify-relationship-token-life {
+    @keyframes blueprint-lens-relationship-token-life {
       0%, 7% { opacity: 0; }
       13%, 82% { opacity: 1; }
       100% { opacity: 0; }
     }
 
-    @keyframes archify-share-cue-enter {
+    @keyframes blueprint-lens-share-cue-enter {
       from { opacity: 0; transform: translate(-50%, -0.45rem); }
       to { opacity: 1; transform: translate(-50%, 0); }
     }
-    @keyframes archify-share-cue-pulse {
+    @keyframes blueprint-lens-share-cue-pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.48; transform: scale(0.78); }
     }
@@ -4983,13 +4983,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
 
 
-    <script id="archify-i18n-data" type="application/json">{"locale":"zh-CN","messages":{"viewer.kind.frontend":"前端","viewer.kind.backend":"后端","viewer.kind.database":"数据库","viewer.kind.cloud":"云服务","viewer.kind.security":"安全","viewer.kind.messagebus":"消息总线","viewer.kind.external":"外部系统","viewer.kind.neutral":"中性","viewer.kind.node":"节点","viewer.kind.start":"开始","viewer.kind.active":"活动","viewer.kind.waiting":"等待","viewer.kind.decision":"决策","viewer.kind.success":"成功","viewer.kind.failure":"失败","viewer.toolbar.actions":"图表操作","viewer.theme.toggle.title":"切换主题（T）","viewer.theme.toggle":"切换颜色主题","viewer.theme.dark":"深色","viewer.theme.light":"浅色","viewer.preset.choose.title":"选择视觉风格（S 循环切换）","viewer.preset.choose":"选择视觉风格","viewer.preset.style":"风格","viewer.preset.menu":"视觉风格","viewer.preset.identity":"视觉表达","viewer.preset.cycles":"循环切换","viewer.preset.classic":"经典","viewer.preset.classic.short":"经典","viewer.preset.classic.hint":"稳定的技术默认风格","viewer.preset.flow":"信号流","viewer.preset.flow.short":"流动","viewer.preset.flow.hint":"突出动态流向","viewer.preset.blueprint":"蓝图","viewer.preset.blueprint.hint":"工程评审","viewer.preset.editorial":"编辑风格","viewer.preset.editorial.hint":"适合发布与上线说明","viewer.preset.badge.signalFlow":"信号流","viewer.preset.badge.blueprint":"蓝图 / 修订 01","viewer.preset.badge.editorial":"编辑风格 / 现场笔记","viewer.preset.badge.editorialPlate":"ARCHIFY / 图版 04","viewer.preset.current":"当前视觉风格：{style}。选择视觉风格","viewer.motion.live":"动态","viewer.motion.still":"静态","viewer.motion.pause":"暂停动效","viewer.motion.resume":"恢复动效","viewer.motion.reduced":"已根据减少动态效果偏好暂停动效","viewer.motion.hidden":"页面不可见时已暂停动效","viewer.motion.yielding":"暂停动效；当前让位于{owner}","viewer.motion.yielding.title":"动态预览已启用 · 正在让位于{owner}","viewer.owner.route":"路径探测","viewer.owner.lens":"语义透镜","viewer.owner.relationship":"关系预览","viewer.owner.intent":"意图追踪","viewer.owner.focus":"语义聚焦","viewer.owner.legend":"图例预览","viewer.owner.reader":"读者交互","viewer.present.enter":"进入演示模式","viewer.present.enter.title":"演示模式（F）","viewer.present.exit":"退出演示模式","viewer.present.exit.title":"退出演示模式（F 或 Escape）","viewer.present.present":"演示","viewer.present.exit.label":"退出","viewer.export.button":"导出","viewer.export.button.title":"导出图表（E）","viewer.export.diagram":"导出图表","viewer.export.menu":"导出","viewer.export.subtitle":"便携、整洁的输出","viewer.export.share":"分享","viewer.export.shareCard":"分享卡片","viewer.export.routeShareCard":"路径分享卡片","viewer.export.reachShareCard":"可达范围分享卡片","viewer.export.copyDiagram":"复制图表","viewer.export.clipboardPng":"复制 PNG 到剪贴板","viewer.export.raster":"位图","viewer.export.image":"图像","viewer.export.lossless":"无损图像","viewer.export.compact":"紧凑图像","viewer.export.modern":"现代图像格式","viewer.export.vectorMotion":"矢量与动效","viewer.export.vectorMotion.heading":"矢量与动效","viewer.export.editable":"可编辑矢量图","viewer.export.svg.auto":"SVG · 自动","viewer.export.svg.auto.hint":"匹配宿主主题","viewer.export.svg.light":"SVG · 浅色","viewer.export.svg.light.hint":"始终浅色","viewer.export.svg.dark":"SVG · 深色","viewer.export.svg.dark.hint":"始终深色","viewer.export.motion6s":"6 秒动效","viewer.export.unsupported":"当前浏览器不支持","viewer.export.clipboardUnsupported":"当前浏览器不支持写入图片剪贴板","viewer.export.clipboardUnsupported.short":"此浏览器不支持写入图片剪贴板。","viewer.export.motionUnavailable":"当前浏览器无法录制动效","viewer.export.webmUnavailable":"当前浏览器不支持 WebM","viewer.export.failed":"导出失败：{message}","viewer.export.unknownVariant":"未知的分享卡片类型：{variant}","viewer.export.routeRequired":"请先追踪路径，再导出路径分享卡片","viewer.export.reachRequired":"请先追踪编写可达范围，再导出可达范围分享卡片","viewer.export.unknown":"未知错误","viewer.export.routeFailed":"路径分享卡片导出失败：{message}","viewer.export.reachFailed":"可达范围分享卡片导出失败：{message}","viewer.export.copyFailed":"复制失败：{message}","viewer.export.copiedPng":"已将 PNG 复制到剪贴板","viewer.export.downloadedRoute":"已下载路径分享卡片","viewer.export.downloadedReach":"已下载可达范围分享卡片","viewer.export.downloadedWebm":"已下载 WebM","viewer.export.recording":"正在录制 6 秒动效…","viewer.export.card.routeSummary.one":"路径：{source} → {target} · {count} 步","viewer.export.card.routeSummary.other":"路径：{source} → {target} · {count} 步","viewer.export.card.reachSummary":"从{origin}开始的编写{direction} · {nodes} · {links} · 最深 {hops}","viewer.export.card.node.one":"{count} 个节点","viewer.export.card.node.other":"{count} 个节点","viewer.export.card.link.one":"{count} 条连接","viewer.export.card.link.other":"{count} 条连接","viewer.export.card.hop.one":"{count} 跳","viewer.export.card.hop.other":"{count} 跳","viewer.export.card.routeBadge":"ARCHIFY · 路径 · {hops}","viewer.export.card.reachBadge":"ARCHIFY · {direction}可达范围","viewer.export.direction.upstream":"上游","viewer.export.direction.downstream":"下游","viewer.export.error.canvasUnavailable":"无法为{label}使用画布","viewer.export.error.contextUnavailable":"无法为{label}创建二维画布上下文","viewer.export.error.toBlobUnavailable":"{label}无法使用 canvas.toBlob","viewer.export.error.toBlobNull":"{label}的 canvas.toBlob 未返回数据","viewer.export.error.variantsCombined":"无法同时组合多种分享卡片类型","viewer.export.error.viewerState":"分享卡片导出无法移除临时 Viewer 状态","viewer.export.error.routeState":"路径卡片导出无法安全保留已解析路径","viewer.export.error.reachState":"可达范围卡片导出无法安全保留编写的可达范围","viewer.export.error.webmRequirements":"WebM 动效导出需要追踪动画及浏览器 MediaRecorder 支持","viewer.export.error.mediaRecorder":"MediaRecorder 录制失败","viewer.export.error.emptyWebm":"MediaRecorder 生成了空的 WebM","viewer.export.error.webmBackground":"无法为 WebM 导出加载 SVG 背景","viewer.guide.title":"探索此系统","viewer.focus.selectedNodes":"已选择 {count} 个节点","viewer.guide.eyebrow":"图表指南","viewer.guide.close":"关闭图表指南","viewer.guide.inspecting":"正在检查已编译语义","viewer.guide.actions":"图表探索操作","viewer.guide.find":"查找任意节点","viewer.guide.find.hint":"搜索标签、职责、类型和稳定 ID。","viewer.guide.route":"追踪路径","viewer.guide.route.aria":"追踪有向路径","viewer.guide.route.hint":"查看两个语义节点如何按编写方向连接。","viewer.guide.map":"查看完整系统","viewer.guide.map.hint":"打开带实时视口和稳定节点的语义雷达。","viewer.guide.lens":"比较语义类型","viewer.guide.lens.hint":"统计角色、显示流量并比较直接编写的连接。","viewer.guide.present":"进入演示模式","viewer.guide.present.hint":"让实时图表占满视口，同时不改变导出。","viewer.guide.shortcuts":"其他键盘快捷键","viewer.guide.shortcut.export":"导出","viewer.guide.shortcut.theme":"主题","viewer.guide.shortcut.style":"风格","viewer.guide.shortcut.reset":"重置","viewer.guide.shortcut.zoomIn":"放大","viewer.guide.shortcut.zoomOut":"缩小","viewer.guide.shortcut.close":"关闭","viewer.guide.facts":"{nodes} · {relationships}","viewer.guide.fact.node.one":"{count} 个语义节点","viewer.guide.fact.node.other":"{count} 个语义节点","viewer.guide.fact.relationship.one":"{count} 条关系","viewer.guide.fact.relationship.other":"{count} 条关系","viewer.guide.open":"打开图表指南","viewer.finder.title":"查找节点","viewer.finder.close":"关闭节点查找器","viewer.finder.placeholder":"搜索标签或 ID","viewer.finder.search":"搜索图表节点","viewer.finder.results":"图表节点","viewer.finder.empty":"没有匹配的节点","viewer.finder.result.focus":"聚焦{label}","viewer.finder.result.routeStart":"选择{label}作为路径起点","viewer.finder.result.routeTarget":"选择{label}作为路径终点，{links}","viewer.finder.status.empty":"没有匹配的节点","viewer.finder.status.count.one":"{count} 个匹配节点","viewer.finder.status.count.other":"{count} 个匹配节点","viewer.finder.noun.nodes":"个节点","viewer.finder.link.one":"{count} 条连接","viewer.finder.link.other":"{count} 条连接","viewer.finder.result.focus.one":"聚焦{label}，{count} 条相关连接","viewer.finder.result.focus.other":"聚焦{label}，{count} 条相关连接","viewer.finder.status.filtered":"{visible}/{available} {noun}","viewer.finder.status.all":"{available} {noun}","viewer.passport.eyebrow":"语义护照","viewer.passport.metadata":"节点元数据","viewer.passport.evidence":"已验证的源代码证据","viewer.passport.verified":"已验证来源","viewer.passport.verificationScope":"已按固定修订版本验证本地 Git 证据，未检查远程访问权限。","viewer.passport.reach":"编写可达范围","viewer.passport.reach.trace":"追踪编写的可达性","viewer.passport.upstream":"上游","viewer.passport.downstream":"下游","viewer.passport.upstream.trace":"追踪上游编写可达性","viewer.passport.downstream.trace":"追踪下游编写可达性","viewer.passport.close":"关闭语义护照","viewer.passport.move":"移动语义护照。可拖动、使用方向键移动，或按 Home 恢复自动位置。","viewer.passport.copy":"复制链接","viewer.passport.copy.focus":"复制聚焦节点的链接","viewer.passport.relations":"关系","viewer.passport.relations.show":"显示关联关系","viewer.passport.relations.hide":"隐藏关联关系","viewer.passport.relations.list":"关联关系","viewer.passport.copyRelation":"复制关系","viewer.passport.copyNode":"复制节点","viewer.passport.copyPinned":"复制固定关系的链接","viewer.passport.copySource":"复制来源节点的链接","viewer.passport.copy.focused.success":"已复制聚焦节点链接","viewer.passport.copy.pinned.success":"已复制固定关系链接","viewer.passport.copy.focused.failed":"无法复制聚焦节点链接","viewer.passport.copy.pinned.failed":"无法复制固定关系链接","viewer.passport.relationship.none":"没有关联关系","viewer.passport.relationship.count.one":"{count} 条关系","viewer.passport.relationship.count.other":"{count} 条关系","viewer.passport.relationship.show.one":"显示 {count} 条关联关系","viewer.passport.relationship.show.other":"显示 {count} 条关联关系","viewer.passport.relationship.summary":"{out} 条出向 · {in} 条入向{loops}","viewer.passport.relationship.loops":" · {count} 条自环","viewer.passport.relationship.explorer":"直接关系浏览器","viewer.passport.relationship.help":"使用方向键浏览关系。按 Enter 或空格键固定详情；按 Escape 清除。","viewer.passport.relationship.loopsBack":"回环","viewer.passport.relationship.connectsTo":"连接到","viewer.passport.relationship.connectsFrom":"连接自","viewer.passport.relationship.pinned":"已固定关系 · {from} → {to} · {label}","viewer.passport.relationship.inspect":"检查第 {index}/{total} 条关系：{from} 到 {to}，{label}。按 Enter 查看详情。","viewer.passport.relationship.group.out":"出向","viewer.passport.relationship.group.in":"入向","viewer.passport.relationship.group.loop":"自环","viewer.passport.relationship.row":"{group}：{relationship}，{neighbor}","viewer.passport.relationship.direction.out":"出 →","viewer.passport.relationship.direction.in":"← 入","viewer.passport.relationship.direction.loop":"自环","viewer.passport.sourceCount.one":"{count} 个已验证来源引用","viewer.passport.sourceCount.other":"{count} 个已验证来源引用","viewer.passport.sourceMarker":"来源","viewer.passport.beacon.one":"{count} 个已验证来源；聚焦此节点以检查","viewer.passport.beacon.other":"{count} 个已验证来源；聚焦此节点以检查","viewer.passport.repository.open":"打开已验证的仓库修订版本 {revision}","viewer.passport.source.open":"打开修订版本 {revision} 中已验证的来源 {path}","viewer.passport.source.openLink":"打开 ↗","viewer.passport.reach.upstream.one":"追踪 {count} 个上游编写节点","viewer.passport.reach.upstream.other":"追踪 {count} 个上游编写节点","viewer.passport.reach.downstream.one":"追踪 {count} 个下游编写节点","viewer.passport.reach.downstream.other":"追踪 {count} 个下游编写节点","viewer.passport.reach.noUpstream":"没有上游编写节点","viewer.passport.reach.noDownstream":"没有下游编写节点","viewer.passport.reach.status":"{direction} · {nodes} 个节点 · {links} 条连接 · 最深 {hops} 跳","viewer.route.eyebrow":"路径","viewer.route.start":"点击路径的起点","viewer.route.start.find":"查找起点","viewer.route.start.find.aria":"查找路径起点","viewer.route.copy":"复制链接","viewer.route.copy.aria":"复制已追踪路径的链接","viewer.route.clear":"清除","viewer.route.clear.aria":"清除路径探测","viewer.route.traced":"路径","viewer.route.pickTwo":"在图上点两个节点","viewer.route.pickOne":"在图上点一个节点","viewer.route.controls":"路径旅程控制","viewer.route.previous":"上一个路径位置","viewer.route.play":"播放路径旅程","viewer.route.pause":"暂停路径旅程","viewer.route.replay":"重播路径旅程","viewer.route.next":"下一个路径位置","viewer.route.journey":"旅程","viewer.route.pause.label":"暂停","viewer.route.replay.label":"重播","viewer.route.overview":"总览","viewer.route.overview.aria":"显示完整路径总览","viewer.route.instructions":"先点起点，再点终点，沿箭头方向找路。","viewer.route.destination":"从{label}出发，走到哪里？","viewer.route.destination.find":"查找目标","viewer.route.destination.find.aria":"查找可达的路径目标","viewer.route.differentDestination":"选择其他目标","viewer.route.distinct":"请选两个不同的节点。","viewer.route.unreachable":"走不到{label}","viewer.route.unreachable.detail":"沿箭头方向，从{source}走不到{target}。请选一个高亮节点。","viewer.route.start.instructions":"接着选终点，能走到的节点会亮起。","viewer.route.copy.success":"已复制路径链接","viewer.route.copy.failed":"无法复制路径链接","viewer.route.position":"路径位置 {index}/{total}：{label}","viewer.route.step":"第 {index}/{total} 步 · {phase} · {label}","viewer.route.motionRequired":"自动旅程需要动态模式","viewer.route.trigger.clear":"清除已追踪路径","viewer.route.overview.status":"{nodes} · {hops} · 最短路径","viewer.route.overview.node.one":"{count} 个节点","viewer.route.overview.node.other":"{count} 个节点","viewer.route.overview.hop.one":"{count} 步","viewer.route.overview.hop.other":"{count} 步","viewer.route.phase.playing":"播放中","viewer.route.phase.complete":"已完成","viewer.route.phase.inspecting":"检查中","viewer.route.destination.count.one":"有 {count} 个能走到的节点已高亮，点一下。","viewer.route.destination.count.other":"有 {count} 个能走到的节点已高亮，点一个。","viewer.route.noOutgoing":"这个节点没有向外的箭头。清除后换一个起点。","viewer.route.result.title":"{source} 到 {target}","viewer.route.finder.source.title":"选择路径起点","viewer.route.finder.source.placeholder":"搜索路径来源","viewer.route.finder.source.empty":"没有匹配的路径来源","viewer.route.finder.source.results":"可作为路径起点的节点","viewer.route.finder.source.noun":"个路径来源","viewer.route.finder.source.badge":"起点","viewer.route.finder.target.title":"从{label}出发的目标","viewer.route.finder.target.placeholder":"搜索可达目标","viewer.route.finder.target.empty":"没有匹配的可达目标","viewer.route.finder.target.results":"可达路径目标","viewer.route.finder.target.noun":"个可达目标","viewer.route.hop.one":"{count} 跳","viewer.route.hop.other":"{count} 跳","viewer.lens.eyebrow":"语义透镜","viewer.lens.title":"比较系统角色","viewer.lens.close":"关闭语义透镜","viewer.lens.instruction":"最多选择两种语义类型。选择一种可显示其真实流量；选择两种只比较直接编写的关系。","viewer.lens.kinds":"语义类型","viewer.lens.choose":"选择一种类型以检查其节点和相连关系。","viewer.lens.copy":"复制语义透镜链接","viewer.lens.clear":"清除语义透镜","viewer.lens.open":"打开语义透镜","viewer.lens.openActive":"打开当前语义透镜","viewer.lens.legend":"语义图例","viewer.lens.legend.inspect.one":"检查{label}，{count} 个节点","viewer.lens.legend.inspect.other":"检查{label}，{count} 个节点","viewer.lens.kind.count.one":"{label}，{count} 个节点","viewer.lens.kind.count.other":"{label}，{count} 个节点","viewer.lens.compare.one":"{first} → {second}：{forward} · {second} → {first}：{reverse} · 共 {count} 条直接关系","viewer.lens.compare.other":"{first} → {second}：{forward} · {second} → {first}：{reverse} · 共 {count} 条直接关系","viewer.lens.single":"{nodes} · {relationships} · 已连接节点保持可见","viewer.lens.node.one":"{count} 个{label}节点","viewer.lens.node.other":"{count} 个{label}节点","viewer.lens.relationship.one":"{count} 条相连关系","viewer.lens.relationship.other":"{count} 条相连关系","viewer.radar.title":"语义雷达","viewer.radar.building":"正在构建总览","viewer.radar.openFull":"打开完整语义雷达","viewer.radar.open":"打开雷达","viewer.radar.close":"关闭语义雷达","viewer.radar.surface":"图表总览。点击节点进行聚焦，或使用方向键平移。","viewer.radar.click":"点击节点","viewer.radar.drag":"拖动平移","viewer.radar.space":"语义雷达需要更多地图可见空间。","viewer.radar.nodes":"语义图表雷达节点","viewer.radar.focus":"从语义雷达聚焦{label}","viewer.radar.status":"{count} 个节点 · {viewport}","viewer.radar.fullMap":"{count} 个节点 · 完整地图","viewer.radar.compacted":"已收紧雷达，避免遮挡语义护照或地图控件。","viewer.radar.cancelWaiting":"取消等待更多地图空间的语义雷达","viewer.radar.needsSpace":"语义雷达需要更多可见地图空间","viewer.radar.viewport.full":"完整地图","viewer.radar.viewport.width":"宽度 {percent}%","viewer.radar.viewport.scale":"视口 {percent}%","viewer.nav.controls":"图表视图控制","viewer.nav.route":"追踪有向路径","viewer.nav.route.title":"追踪路径（R）","viewer.nav.route.short":"路径","viewer.nav.radar":"打开语义雷达","viewer.nav.radar.title":"语义雷达（M）","viewer.nav.radar.short":"地图","viewer.nav.lens":"打开语义透镜","viewer.nav.lens.title":"语义透镜（L）","viewer.nav.lens.short":"透镜","viewer.nav.find":"查找节点","viewer.nav.find.title":"查找节点（/）","viewer.outline.title":"节点索引","viewer.rail.show":"要点与索引","viewer.rail.controls":"侧栏","viewer.rail.collapse":"收起侧栏","viewer.rail.bottom":"移到图下方","viewer.rail.right":"移到图右侧","viewer.nav.guide":"打开图表指南","viewer.nav.guide.title":"图表指南（?）","viewer.nav.zoomOut":"缩小","viewer.nav.zoomOut.title":"缩小（-）","viewer.nav.reset":"重置图表视图","viewer.nav.reset.title":"重置视图（0）","viewer.nav.read":"阅读","viewer.nav.zoomIn":"放大","viewer.nav.zoomIn.title":"放大（+）","viewer.nav.camera":"{hint}。重置图表视图","viewer.nav.camera.title":"{semantic}{hint} · 重置视图（0）","viewer.nav.camera.semantic":"语义相机已启用 · ","viewer.nav.level.map":"概览","viewer.nav.level.read":"阅读","viewer.nav.level.full":"完整","viewer.nav.level.auto":"自动","viewer.nav.detail.map":"放大以显示关系标签和节点上下文","viewer.nav.detail.read":"再次放大以显示标签和注释","viewer.nav.detail.full":"完整图表详情","viewer.intent.summary":"{label}。{out} 条出向，{in} 条入向{loops}。共 {total} 条连接。按 Enter 查看详情。","viewer.intent.loops":"，{count} 条自环","viewer.common.copied":"已复制","viewer.common.copyFailed":"复制失败","viewer.common.copyLink":"复制链接","viewer.common.clear":"清除","viewer.common.close":"关闭"}}</script>
+    <script id="blueprint-lens-i18n-data" type="application/json">{"locale":"zh-CN","messages":{"viewer.kind.frontend":"前端","viewer.kind.backend":"后端","viewer.kind.database":"数据库","viewer.kind.cloud":"云服务","viewer.kind.security":"安全","viewer.kind.messagebus":"消息总线","viewer.kind.external":"外部系统","viewer.kind.neutral":"中性","viewer.kind.node":"节点","viewer.kind.start":"开始","viewer.kind.active":"活动","viewer.kind.waiting":"等待","viewer.kind.decision":"决策","viewer.kind.success":"成功","viewer.kind.failure":"失败","viewer.toolbar.actions":"图表操作","viewer.theme.toggle.title":"切换主题（T）","viewer.theme.toggle":"切换颜色主题","viewer.theme.dark":"深色","viewer.theme.light":"浅色","viewer.preset.choose.title":"选择视觉风格（S 循环切换）","viewer.preset.choose":"选择视觉风格","viewer.preset.style":"风格","viewer.preset.menu":"视觉风格","viewer.preset.identity":"视觉表达","viewer.preset.cycles":"循环切换","viewer.preset.classic":"经典","viewer.preset.classic.short":"经典","viewer.preset.classic.hint":"稳定的技术默认风格","viewer.preset.flow":"信号流","viewer.preset.flow.short":"流动","viewer.preset.flow.hint":"突出动态流向","viewer.preset.blueprint":"蓝图","viewer.preset.blueprint.hint":"工程评审","viewer.preset.editorial":"编辑风格","viewer.preset.editorial.hint":"适合发布与上线说明","viewer.preset.badge.signalFlow":"信号流","viewer.preset.badge.blueprint":"蓝图 / 修订 01","viewer.preset.badge.editorial":"编辑风格 / 现场笔记","viewer.preset.badge.editorialPlate":"BLUEPRINT_LENS / 图版 04","viewer.preset.current":"当前视觉风格：{style}。选择视觉风格","viewer.motion.live":"动态","viewer.motion.still":"静态","viewer.motion.pause":"暂停动效","viewer.motion.resume":"恢复动效","viewer.motion.reduced":"已根据减少动态效果偏好暂停动效","viewer.motion.hidden":"页面不可见时已暂停动效","viewer.motion.yielding":"暂停动效；当前让位于{owner}","viewer.motion.yielding.title":"动态预览已启用 · 正在让位于{owner}","viewer.owner.route":"路径探测","viewer.owner.lens":"语义透镜","viewer.owner.relationship":"关系预览","viewer.owner.intent":"意图追踪","viewer.owner.focus":"语义聚焦","viewer.owner.legend":"图例预览","viewer.owner.reader":"读者交互","viewer.present.enter":"进入演示模式","viewer.present.enter.title":"演示模式（F）","viewer.present.exit":"退出演示模式","viewer.present.exit.title":"退出演示模式（F 或 Escape）","viewer.present.present":"演示","viewer.present.exit.label":"退出","viewer.export.button":"导出","viewer.export.button.title":"导出图表（E）","viewer.export.diagram":"导出图表","viewer.export.menu":"导出","viewer.export.subtitle":"便携、整洁的输出","viewer.export.share":"分享","viewer.export.shareCard":"分享卡片","viewer.export.routeShareCard":"路径分享卡片","viewer.export.reachShareCard":"可达范围分享卡片","viewer.export.copyDiagram":"复制图表","viewer.export.clipboardPng":"复制 PNG 到剪贴板","viewer.export.raster":"位图","viewer.export.image":"图像","viewer.export.lossless":"无损图像","viewer.export.compact":"紧凑图像","viewer.export.modern":"现代图像格式","viewer.export.vectorMotion":"矢量与动效","viewer.export.vectorMotion.heading":"矢量与动效","viewer.export.editable":"可编辑矢量图","viewer.export.svg.auto":"SVG · 自动","viewer.export.svg.auto.hint":"匹配宿主主题","viewer.export.svg.light":"SVG · 浅色","viewer.export.svg.light.hint":"始终浅色","viewer.export.svg.dark":"SVG · 深色","viewer.export.svg.dark.hint":"始终深色","viewer.export.motion6s":"6 秒动效","viewer.export.unsupported":"当前浏览器不支持","viewer.export.clipboardUnsupported":"当前浏览器不支持写入图片剪贴板","viewer.export.clipboardUnsupported.short":"此浏览器不支持写入图片剪贴板。","viewer.export.motionUnavailable":"当前浏览器无法录制动效","viewer.export.webmUnavailable":"当前浏览器不支持 WebM","viewer.export.failed":"导出失败：{message}","viewer.export.unknownVariant":"未知的分享卡片类型：{variant}","viewer.export.routeRequired":"请先追踪路径，再导出路径分享卡片","viewer.export.reachRequired":"请先追踪编写可达范围，再导出可达范围分享卡片","viewer.export.unknown":"未知错误","viewer.export.routeFailed":"路径分享卡片导出失败：{message}","viewer.export.reachFailed":"可达范围分享卡片导出失败：{message}","viewer.export.copyFailed":"复制失败：{message}","viewer.export.copiedPng":"已将 PNG 复制到剪贴板","viewer.export.downloadedRoute":"已下载路径分享卡片","viewer.export.downloadedReach":"已下载可达范围分享卡片","viewer.export.downloadedWebm":"已下载 WebM","viewer.export.recording":"正在录制 6 秒动效…","viewer.export.card.routeSummary.one":"路径：{source} → {target} · {count} 步","viewer.export.card.routeSummary.other":"路径：{source} → {target} · {count} 步","viewer.export.card.reachSummary":"从{origin}开始的编写{direction} · {nodes} · {links} · 最深 {hops}","viewer.export.card.node.one":"{count} 个节点","viewer.export.card.node.other":"{count} 个节点","viewer.export.card.link.one":"{count} 条连接","viewer.export.card.link.other":"{count} 条连接","viewer.export.card.hop.one":"{count} 跳","viewer.export.card.hop.other":"{count} 跳","viewer.export.card.routeBadge":"BLUEPRINT_LENS · 路径 · {hops}","viewer.export.card.reachBadge":"BLUEPRINT_LENS · {direction}可达范围","viewer.export.direction.upstream":"上游","viewer.export.direction.downstream":"下游","viewer.export.error.canvasUnavailable":"无法为{label}使用画布","viewer.export.error.contextUnavailable":"无法为{label}创建二维画布上下文","viewer.export.error.toBlobUnavailable":"{label}无法使用 canvas.toBlob","viewer.export.error.toBlobNull":"{label}的 canvas.toBlob 未返回数据","viewer.export.error.variantsCombined":"无法同时组合多种分享卡片类型","viewer.export.error.viewerState":"分享卡片导出无法移除临时 Viewer 状态","viewer.export.error.routeState":"路径卡片导出无法安全保留已解析路径","viewer.export.error.reachState":"可达范围卡片导出无法安全保留编写的可达范围","viewer.export.error.webmRequirements":"WebM 动效导出需要追踪动画及浏览器 MediaRecorder 支持","viewer.export.error.mediaRecorder":"MediaRecorder 录制失败","viewer.export.error.emptyWebm":"MediaRecorder 生成了空的 WebM","viewer.export.error.webmBackground":"无法为 WebM 导出加载 SVG 背景","viewer.guide.title":"探索此系统","viewer.focus.selectedNodes":"已选择 {count} 个节点","viewer.guide.eyebrow":"图表指南","viewer.guide.close":"关闭图表指南","viewer.guide.inspecting":"正在检查已编译语义","viewer.guide.actions":"图表探索操作","viewer.guide.find":"查找任意节点","viewer.guide.find.hint":"搜索标签、职责、类型和稳定 ID。","viewer.guide.route":"追踪路径","viewer.guide.route.aria":"追踪有向路径","viewer.guide.route.hint":"查看两个语义节点如何按编写方向连接。","viewer.guide.map":"查看完整系统","viewer.guide.map.hint":"打开带实时视口和稳定节点的语义雷达。","viewer.guide.lens":"比较语义类型","viewer.guide.lens.hint":"统计角色、显示流量并比较直接编写的连接。","viewer.guide.present":"进入演示模式","viewer.guide.present.hint":"让实时图表占满视口，同时不改变导出。","viewer.guide.shortcuts":"其他键盘快捷键","viewer.guide.shortcut.export":"导出","viewer.guide.shortcut.theme":"主题","viewer.guide.shortcut.style":"风格","viewer.guide.shortcut.reset":"重置","viewer.guide.shortcut.zoomIn":"放大","viewer.guide.shortcut.zoomOut":"缩小","viewer.guide.shortcut.close":"关闭","viewer.guide.facts":"{nodes} · {relationships}","viewer.guide.fact.node.one":"{count} 个语义节点","viewer.guide.fact.node.other":"{count} 个语义节点","viewer.guide.fact.relationship.one":"{count} 条关系","viewer.guide.fact.relationship.other":"{count} 条关系","viewer.guide.open":"打开图表指南","viewer.finder.title":"查找节点","viewer.finder.close":"关闭节点查找器","viewer.finder.placeholder":"搜索标签或 ID","viewer.finder.search":"搜索图表节点","viewer.finder.results":"图表节点","viewer.finder.empty":"没有匹配的节点","viewer.finder.result.focus":"聚焦{label}","viewer.finder.result.routeStart":"选择{label}作为路径起点","viewer.finder.result.routeTarget":"选择{label}作为路径终点，{links}","viewer.finder.status.empty":"没有匹配的节点","viewer.finder.status.count.one":"{count} 个匹配节点","viewer.finder.status.count.other":"{count} 个匹配节点","viewer.finder.noun.nodes":"个节点","viewer.finder.link.one":"{count} 条连接","viewer.finder.link.other":"{count} 条连接","viewer.finder.result.focus.one":"聚焦{label}，{count} 条相关连接","viewer.finder.result.focus.other":"聚焦{label}，{count} 条相关连接","viewer.finder.status.filtered":"{visible}/{available} {noun}","viewer.finder.status.all":"{available} {noun}","viewer.passport.eyebrow":"语义护照","viewer.passport.metadata":"节点元数据","viewer.passport.evidence":"已验证的源代码证据","viewer.passport.verified":"已验证来源","viewer.passport.verificationScope":"已按固定修订版本验证本地 Git 证据，未检查远程访问权限。","viewer.passport.reach":"编写可达范围","viewer.passport.reach.trace":"追踪编写的可达性","viewer.passport.upstream":"上游","viewer.passport.downstream":"下游","viewer.passport.upstream.trace":"追踪上游编写可达性","viewer.passport.downstream.trace":"追踪下游编写可达性","viewer.passport.close":"关闭语义护照","viewer.passport.move":"移动语义护照。可拖动、使用方向键移动，或按 Home 恢复自动位置。","viewer.passport.copy":"复制链接","viewer.passport.copy.focus":"复制聚焦节点的链接","viewer.passport.relations":"关系","viewer.passport.relations.show":"显示关联关系","viewer.passport.relations.hide":"隐藏关联关系","viewer.passport.relations.list":"关联关系","viewer.passport.copyRelation":"复制关系","viewer.passport.copyNode":"复制节点","viewer.passport.copyPinned":"复制固定关系的链接","viewer.passport.copySource":"复制来源节点的链接","viewer.passport.copy.focused.success":"已复制聚焦节点链接","viewer.passport.copy.pinned.success":"已复制固定关系链接","viewer.passport.copy.focused.failed":"无法复制聚焦节点链接","viewer.passport.copy.pinned.failed":"无法复制固定关系链接","viewer.passport.relationship.none":"没有关联关系","viewer.passport.relationship.count.one":"{count} 条关系","viewer.passport.relationship.count.other":"{count} 条关系","viewer.passport.relationship.show.one":"显示 {count} 条关联关系","viewer.passport.relationship.show.other":"显示 {count} 条关联关系","viewer.passport.relationship.summary":"{out} 条出向 · {in} 条入向{loops}","viewer.passport.relationship.loops":" · {count} 条自环","viewer.passport.relationship.explorer":"直接关系浏览器","viewer.passport.relationship.help":"使用方向键浏览关系。按 Enter 或空格键固定详情；按 Escape 清除。","viewer.passport.relationship.loopsBack":"回环","viewer.passport.relationship.connectsTo":"连接到","viewer.passport.relationship.connectsFrom":"连接自","viewer.passport.relationship.pinned":"已固定关系 · {from} → {to} · {label}","viewer.passport.relationship.inspect":"检查第 {index}/{total} 条关系：{from} 到 {to}，{label}。按 Enter 查看详情。","viewer.passport.relationship.group.out":"出向","viewer.passport.relationship.group.in":"入向","viewer.passport.relationship.group.loop":"自环","viewer.passport.relationship.row":"{group}：{relationship}，{neighbor}","viewer.passport.relationship.direction.out":"出 →","viewer.passport.relationship.direction.in":"← 入","viewer.passport.relationship.direction.loop":"自环","viewer.passport.sourceCount.one":"{count} 个已验证来源引用","viewer.passport.sourceCount.other":"{count} 个已验证来源引用","viewer.passport.sourceMarker":"来源","viewer.passport.beacon.one":"{count} 个已验证来源；聚焦此节点以检查","viewer.passport.beacon.other":"{count} 个已验证来源；聚焦此节点以检查","viewer.passport.repository.open":"打开已验证的仓库修订版本 {revision}","viewer.passport.source.open":"打开修订版本 {revision} 中已验证的来源 {path}","viewer.passport.source.openLink":"打开 ↗","viewer.passport.reach.upstream.one":"追踪 {count} 个上游编写节点","viewer.passport.reach.upstream.other":"追踪 {count} 个上游编写节点","viewer.passport.reach.downstream.one":"追踪 {count} 个下游编写节点","viewer.passport.reach.downstream.other":"追踪 {count} 个下游编写节点","viewer.passport.reach.noUpstream":"没有上游编写节点","viewer.passport.reach.noDownstream":"没有下游编写节点","viewer.passport.reach.status":"{direction} · {nodes} 个节点 · {links} 条连接 · 最深 {hops} 跳","viewer.route.eyebrow":"路径","viewer.route.start":"点击路径的起点","viewer.route.start.find":"查找起点","viewer.route.start.find.aria":"查找路径起点","viewer.route.copy":"复制链接","viewer.route.copy.aria":"复制已追踪路径的链接","viewer.route.clear":"清除","viewer.route.clear.aria":"清除路径探测","viewer.route.traced":"路径","viewer.route.pickTwo":"在图上点两个节点","viewer.route.pickOne":"在图上点一个节点","viewer.route.controls":"路径旅程控制","viewer.route.previous":"上一个路径位置","viewer.route.play":"播放路径旅程","viewer.route.pause":"暂停路径旅程","viewer.route.replay":"重播路径旅程","viewer.route.next":"下一个路径位置","viewer.route.journey":"旅程","viewer.route.pause.label":"暂停","viewer.route.replay.label":"重播","viewer.route.overview":"总览","viewer.route.overview.aria":"显示完整路径总览","viewer.route.instructions":"先点起点，再点终点，沿箭头方向找路。","viewer.route.destination":"从{label}出发，走到哪里？","viewer.route.destination.find":"查找目标","viewer.route.destination.find.aria":"查找可达的路径目标","viewer.route.differentDestination":"选择其他目标","viewer.route.distinct":"请选两个不同的节点。","viewer.route.unreachable":"走不到{label}","viewer.route.unreachable.detail":"沿箭头方向，从{source}走不到{target}。请选一个高亮节点。","viewer.route.start.instructions":"接着选终点，能走到的节点会亮起。","viewer.route.copy.success":"已复制路径链接","viewer.route.copy.failed":"无法复制路径链接","viewer.route.position":"路径位置 {index}/{total}：{label}","viewer.route.step":"第 {index}/{total} 步 · {phase} · {label}","viewer.route.motionRequired":"自动旅程需要动态模式","viewer.route.trigger.clear":"清除已追踪路径","viewer.route.overview.status":"{nodes} · {hops} · 最短路径","viewer.route.overview.node.one":"{count} 个节点","viewer.route.overview.node.other":"{count} 个节点","viewer.route.overview.hop.one":"{count} 步","viewer.route.overview.hop.other":"{count} 步","viewer.route.phase.playing":"播放中","viewer.route.phase.complete":"已完成","viewer.route.phase.inspecting":"检查中","viewer.route.destination.count.one":"有 {count} 个能走到的节点已高亮，点一下。","viewer.route.destination.count.other":"有 {count} 个能走到的节点已高亮，点一个。","viewer.route.noOutgoing":"这个节点没有向外的箭头。清除后换一个起点。","viewer.route.result.title":"{source} 到 {target}","viewer.route.finder.source.title":"选择路径起点","viewer.route.finder.source.placeholder":"搜索路径来源","viewer.route.finder.source.empty":"没有匹配的路径来源","viewer.route.finder.source.results":"可作为路径起点的节点","viewer.route.finder.source.noun":"个路径来源","viewer.route.finder.source.badge":"起点","viewer.route.finder.target.title":"从{label}出发的目标","viewer.route.finder.target.placeholder":"搜索可达目标","viewer.route.finder.target.empty":"没有匹配的可达目标","viewer.route.finder.target.results":"可达路径目标","viewer.route.finder.target.noun":"个可达目标","viewer.route.hop.one":"{count} 跳","viewer.route.hop.other":"{count} 跳","viewer.lens.eyebrow":"语义透镜","viewer.lens.title":"比较系统角色","viewer.lens.close":"关闭语义透镜","viewer.lens.instruction":"最多选择两种语义类型。选择一种可显示其真实流量；选择两种只比较直接编写的关系。","viewer.lens.kinds":"语义类型","viewer.lens.choose":"选择一种类型以检查其节点和相连关系。","viewer.lens.copy":"复制语义透镜链接","viewer.lens.clear":"清除语义透镜","viewer.lens.open":"打开语义透镜","viewer.lens.openActive":"打开当前语义透镜","viewer.lens.legend":"语义图例","viewer.lens.legend.inspect.one":"检查{label}，{count} 个节点","viewer.lens.legend.inspect.other":"检查{label}，{count} 个节点","viewer.lens.kind.count.one":"{label}，{count} 个节点","viewer.lens.kind.count.other":"{label}，{count} 个节点","viewer.lens.compare.one":"{first} → {second}：{forward} · {second} → {first}：{reverse} · 共 {count} 条直接关系","viewer.lens.compare.other":"{first} → {second}：{forward} · {second} → {first}：{reverse} · 共 {count} 条直接关系","viewer.lens.single":"{nodes} · {relationships} · 已连接节点保持可见","viewer.lens.node.one":"{count} 个{label}节点","viewer.lens.node.other":"{count} 个{label}节点","viewer.lens.relationship.one":"{count} 条相连关系","viewer.lens.relationship.other":"{count} 条相连关系","viewer.radar.title":"语义雷达","viewer.radar.building":"正在构建总览","viewer.radar.openFull":"打开完整语义雷达","viewer.radar.open":"打开雷达","viewer.radar.close":"关闭语义雷达","viewer.radar.surface":"图表总览。点击节点进行聚焦，或使用方向键平移。","viewer.radar.click":"点击节点","viewer.radar.drag":"拖动平移","viewer.radar.space":"语义雷达需要更多地图可见空间。","viewer.radar.nodes":"语义图表雷达节点","viewer.radar.focus":"从语义雷达聚焦{label}","viewer.radar.status":"{count} 个节点 · {viewport}","viewer.radar.fullMap":"{count} 个节点 · 完整地图","viewer.radar.compacted":"已收紧雷达，避免遮挡语义护照或地图控件。","viewer.radar.cancelWaiting":"取消等待更多地图空间的语义雷达","viewer.radar.needsSpace":"语义雷达需要更多可见地图空间","viewer.radar.viewport.full":"完整地图","viewer.radar.viewport.width":"宽度 {percent}%","viewer.radar.viewport.scale":"视口 {percent}%","viewer.nav.controls":"图表视图控制","viewer.nav.route":"追踪有向路径","viewer.nav.route.title":"追踪路径（R）","viewer.nav.route.short":"路径","viewer.nav.radar":"打开语义雷达","viewer.nav.radar.title":"语义雷达（M）","viewer.nav.radar.short":"地图","viewer.nav.lens":"打开语义透镜","viewer.nav.lens.title":"语义透镜（L）","viewer.nav.lens.short":"透镜","viewer.nav.find":"查找节点","viewer.nav.find.title":"查找节点（/）","viewer.outline.title":"节点索引","viewer.rail.show":"要点与索引","viewer.rail.controls":"侧栏","viewer.rail.collapse":"收起侧栏","viewer.rail.bottom":"移到图下方","viewer.rail.right":"移到图右侧","viewer.nav.guide":"打开图表指南","viewer.nav.guide.title":"图表指南（?）","viewer.nav.zoomOut":"缩小","viewer.nav.zoomOut.title":"缩小（-）","viewer.nav.reset":"重置图表视图","viewer.nav.reset.title":"重置视图（0）","viewer.nav.read":"阅读","viewer.nav.zoomIn":"放大","viewer.nav.zoomIn.title":"放大（+）","viewer.nav.camera":"{hint}。重置图表视图","viewer.nav.camera.title":"{semantic}{hint} · 重置视图（0）","viewer.nav.camera.semantic":"语义相机已启用 · ","viewer.nav.level.map":"概览","viewer.nav.level.read":"阅读","viewer.nav.level.full":"完整","viewer.nav.level.auto":"自动","viewer.nav.detail.map":"放大以显示关系标签和节点上下文","viewer.nav.detail.read":"再次放大以显示标签和注释","viewer.nav.detail.full":"完整图表详情","viewer.intent.summary":"{label}。{out} 条出向，{in} 条入向{loops}。共 {total} 条连接。按 Enter 查看详情。","viewer.intent.loops":"，{count} 条自环","viewer.common.copied":"已复制","viewer.common.copyFailed":"复制失败","viewer.common.copyLink":"复制链接","viewer.common.clear":"清除","viewer.common.close":"关闭"}}</script>
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
-         data-preset-badge-editorial-plate="ARCHIFY / 图版 04">
-      <svg viewBox="0 0 897 408" data-layout-contract="readable-v2" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase">
-        <title id="archify-diagram-title">一年的年假怎么排</title>
-        <desc id="archify-diagram-description">由 Archify 生成的工作流图。</desc>
+         data-preset-badge-editorial-plate="BLUEPRINT_LENS / 图版 04">
+      <svg viewBox="0 0 897 408" data-layout-contract="readable-v2" role="img" lang="zh-CN" aria-labelledby="blueprint-lens-diagram-title blueprint-lens-diagram-description" data-preset="classic" data-quality-profile="showcase">
+        <title id="blueprint-lens-diagram-title">一年的年假怎么排</title>
+        <desc id="blueprint-lens-diagram-description">由 Blueprint Lens 生成的工作流图。</desc>
         <!-- Definitions -->
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
@@ -5396,16 +5396,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </div>
 
   <script>
-    var Archify = {};
-    var archifyI18nData = (function () {
-      var node = document.getElementById('archify-i18n-data');
+    var BlueprintLens = {};
+    var blueprintLensI18nData = (function () {
+      var node = document.getElementById('blueprint-lens-i18n-data');
       try { return JSON.parse(node ? node.textContent : '{}'); }
       catch (_) { return { locale: 'en', messages: {} }; }
     })();
-    Archify.locale = archifyI18nData.locale || 'en';
+    BlueprintLens.locale = blueprintLensI18nData.locale || 'en';
 
     function viewerText(key, values) {
-      var messages = archifyI18nData.messages || {};
+      var messages = blueprintLensI18nData.messages || {};
       var template = Object.prototype.hasOwnProperty.call(messages, key) ? messages[key] : key;
       return String(template).replace(/\{([a-zA-Z0-9_]+)\}/g, function (match, name) {
         return values && Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : match;
@@ -5456,7 +5456,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        live page and canonical SVG together, but never rewrites the source,
        URL, or a later diagram's authored default.
        ============================================================ */
-    Archify.preset = (function () {
+    BlueprintLens.preset = (function () {
       var PRESETS = ['classic', 'signal-flow', 'blueprint', 'editorial'];
       var LABELS = {
         classic: viewerText('viewer.preset.classic.short'),
@@ -5503,7 +5503,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function isOpen() { return menu.classList.contains('open'); }
       function open(focusLast) {
         if (html.getAttribute('data-embed') === 'true') return false;
-        if (Archify.exportMenu && Archify.exportMenu.isOpen()) Archify.exportMenu.close(false);
+        if (BlueprintLens.exportMenu && BlueprintLens.exportMenu.isOpen()) BlueprintLens.exportMenu.close(false);
         menu.classList.add('open');
         btn.setAttribute('aria-expanded', 'true');
         var available = options();
@@ -5570,8 +5570,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        Theme toggle — persists to localStorage, respects system pref
        ============================================================ */
 
-    Archify.theme = (function () {
-      var STORAGE_KEY = 'archify-theme';
+    BlueprintLens.theme = (function () {
+      var STORAGE_KEY = 'blueprint-lens-theme';
       var html = document.documentElement;
       var btn = document.getElementById('btn-theme');
       var label = document.getElementById('theme-label');
@@ -5654,12 +5654,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
       function exportError(key, values) {
         var error = new Error(viewerText(key, values));
-        error.archifyViewerMessage = true;
+        error.blueprintLensViewerMessage = true;
         return error;
       }
 
       function exportMessage(error) {
-        return error && error.archifyViewerMessage
+        return error && error.blueprintLensViewerMessage
           ? error.message
           : viewerText('viewer.export.unknown');
       }
@@ -6057,7 +6057,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             try { rules = sheet.cssRules; } catch (_) { return; } // cross-origin
             if (!rules) return;
             Array.prototype.forEach.call(rules, function (rule) {
-              if (rule.type === 7 && /^archify-/.test(rule.name || '')) {
+              if (rule.type === 7 && /^blueprint-lens-/.test(rule.name || '')) {
                 out.push(rule.cssText);
                 return;
               }
@@ -6117,7 +6117,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
         // Keep the same font bytes, character coverage, and attribution in
         // standalone SVGs and the SVG images used by every raster export.
-        var fontCss = document.getElementById('archify-fonts').textContent;
+        var fontCss = document.getElementById('blueprint-lens-fonts').textContent;
 
         var style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
         var bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
@@ -6537,12 +6537,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           return Promise.reject(exportError('viewer.export.unknownVariant', { variant: options.variant }));
         }
         if (options.variant === 'route') {
-          var routeSnapshot = Archify.routeProbe && Archify.routeProbe.exportSnapshot();
+          var routeSnapshot = BlueprintLens.routeProbe && BlueprintLens.routeProbe.exportSnapshot();
           if (!routeSnapshot) return Promise.reject(exportError('viewer.export.routeRequired'));
           return renderShareCard({ routeSnapshot: routeSnapshot });
         }
-        var snapshot = Archify.focus && typeof Archify.focus.reachabilitySnapshot === 'function'
-          ? Archify.focus.reachabilitySnapshot()
+        var snapshot = BlueprintLens.focus && typeof BlueprintLens.focus.reachabilitySnapshot === 'function'
+          ? BlueprintLens.focus.reachabilitySnapshot()
           : null;
         if (!snapshot) return Promise.reject(exportError('viewer.export.reachRequired'));
         return renderShareCard({ reachSnapshot: snapshot });
@@ -6817,8 +6817,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       };
 
       function syncRouteShareItem() {
-        var snapshot = Archify.routeProbe && typeof Archify.routeProbe.exportSnapshot === 'function'
-          ? Archify.routeProbe.exportSnapshot()
+        var snapshot = BlueprintLens.routeProbe && typeof BlueprintLens.routeProbe.exportSnapshot === 'function'
+          ? BlueprintLens.routeProbe.exportSnapshot()
           : null;
         routeShareItem.hidden = !snapshot;
         routeShareItem.disabled = !snapshot;
@@ -6826,8 +6826,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
 
       function syncReachShareItem() {
-        var snapshot = Archify.focus && typeof Archify.focus.reachabilitySnapshot === 'function'
-          ? Archify.focus.reachabilitySnapshot()
+        var snapshot = BlueprintLens.focus && typeof BlueprintLens.focus.reachabilitySnapshot === 'function'
+          ? BlueprintLens.focus.reachabilitySnapshot()
           : null;
         reachShareItem.hidden = !snapshot;
         reachShareItem.disabled = !snapshot;
@@ -6871,7 +6871,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       // A live region only announces CHANGES to an existing node, so the toast
       // element is created once up front and updated in place.
       var toastEl = document.createElement('div');
-      toastEl.className = 'archify-toast';
+      toastEl.className = 'blueprint-lens-toast';
       toastEl.setAttribute('role', 'status');
       document.body.appendChild(toastEl);
       var toastTimer = null;
@@ -6887,9 +6887,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
 
       function open(focusLast) {
-        if (Archify.preset && Archify.preset.isOpen()) Archify.preset.close(false);
-        if (Archify.semanticLens && typeof Archify.semanticLens.clearPreview === 'function') Archify.semanticLens.clearPreview();
-        if (Archify.semanticLens && Archify.semanticLens.isOpen()) Archify.semanticLens.close({ restoreFocus: false });
+        if (BlueprintLens.preset && BlueprintLens.preset.isOpen()) BlueprintLens.preset.close(false);
+        if (BlueprintLens.semanticLens && typeof BlueprintLens.semanticLens.clearPreview === 'function') BlueprintLens.semanticLens.clearPreview();
+        if (BlueprintLens.semanticLens && BlueprintLens.semanticLens.isOpen()) BlueprintLens.semanticLens.close({ restoreFocus: false });
         syncRouteShareItem();
         syncReachShareItem();
         menu.classList.add('open');
@@ -7001,7 +7001,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function runRouteShareCard() {
         close(false);
         clearExportReceipt();
-        var snapshot = Archify.routeProbe && Archify.routeProbe.exportSnapshot();
+        var snapshot = BlueprintLens.routeProbe && BlueprintLens.routeProbe.exportSnapshot();
         var blobPromise = snapshot
           ? renderShareCard({ routeSnapshot: snapshot })
           : Promise.reject(exportError('viewer.export.routeRequired'));
@@ -7023,8 +7023,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function runReachShareCard() {
         close(false);
         clearExportReceipt();
-        var snapshot = Archify.focus && typeof Archify.focus.reachabilitySnapshot === 'function'
-          ? Archify.focus.reachabilitySnapshot()
+        var snapshot = BlueprintLens.focus && typeof BlueprintLens.focus.reachabilitySnapshot === 'function'
+          ? BlueprintLens.focus.reachabilitySnapshot()
           : null;
         var blobPromise = snapshot
           ? renderShareCard({ reachSnapshot: snapshot })
@@ -7133,8 +7133,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (formatBtn && !formatBtn.disabled) { runExport(formatBtn.dataset.format); }
       });
 
-      Archify.motion = { canRecord: canRecordMotion, recordWebm: recordWebm };
-      Archify.exportMenu = {
+      BlueprintLens.motion = { canRecord: canRecordMotion, recordWebm: recordWebm };
+      BlueprintLens.exportMenu = {
         open: open,
         close: close,
         isOpen: isOpen,
@@ -7170,8 +7170,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        trace yields to the strongest semantic owner; Still also parks bounded
        viewer signals without discarding their static meaning.
        ============================================================ */
-    Archify.motionGovernor = (function () {
-      var STORAGE_KEY = 'archify-motion';
+    BlueprintLens.motionGovernor = (function () {
+      var STORAGE_KEY = 'blueprint-lens-motion';
       var html = document.documentElement;
       var svg = document.querySelector('.diagram-container svg');
       var btn = document.getElementById('btn-motion');
@@ -7259,11 +7259,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         btn.setAttribute('aria-pressed', paused ? 'false' : 'true');
         btn.disabled = systemPaused;
         label.textContent = viewerText(paused ? 'viewer.motion.still' : 'viewer.motion.live');
-        if (paused && lastEffectivePaused !== true && Archify.routeProbe && Archify.routeProbe.isJourneyPlaying && Archify.routeProbe.isJourneyPlaying()) {
-          Archify.routeProbe.pauseJourney({ preserveElapsed: true, reason: systemPaused ? 'reduced-motion' : (hasSuspension() ? 'hidden' : 'still') });
+        if (paused && lastEffectivePaused !== true && BlueprintLens.routeProbe && BlueprintLens.routeProbe.isJourneyPlaying && BlueprintLens.routeProbe.isJourneyPlaying()) {
+          BlueprintLens.routeProbe.pauseJourney({ preserveElapsed: true, reason: systemPaused ? 'reduced-motion' : (hasSuspension() ? 'hidden' : 'still') });
         }
         lastEffectivePaused = paused;
-        if (Archify.routeProbe && typeof Archify.routeProbe.syncMotion === 'function') Archify.routeProbe.syncMotion();
+        if (BlueprintLens.routeProbe && typeof BlueprintLens.routeProbe.syncMotion === 'function') BlueprintLens.routeProbe.syncMotion();
         if (systemPaused) {
           btn.setAttribute('aria-label', viewerText('viewer.motion.reduced'));
           btn.title = viewerText('viewer.motion.reduced');
@@ -7422,8 +7422,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        the authored GitHub revision, source blobs, and optional line ranges
        against the explicit --repo-root. It remains outside the SVG so every
        canonical visual export stays free of repository paths. */
-    Archify.sourceEvidence = (function () {
-      var element = document.getElementById('archify-source-evidence-data');
+    BlueprintLens.sourceEvidence = (function () {
+      var element = document.getElementById('blueprint-lens-source-evidence-data');
       var payload = null;
       var svgNamespace = 'http://www.w3.org/2000/svg';
       if (element) {
@@ -7501,14 +7501,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         installBeacons: installBeacons
       };
     })();
-    Archify.sourceEvidence.installBeacons();
+    BlueprintLens.sourceEvidence.installBeacons();
 
     /* ============================================================
        Explore — stable-ID neighborhood focus + dependency-free pan/zoom.
        Renderer IDs become deep-linkable semantic hooks without turning the
        standalone artifact into a canvas editor.
        ============================================================ */
-    Archify.focus = (function () {
+    BlueprintLens.focus = (function () {
       var html = document.documentElement;
       var container = document.querySelector('.diagram-container');
       var svg = container.querySelector('svg');
@@ -7649,8 +7649,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         resetReachabilityButtons();
         reachStatus.textContent = '';
         reachStatus.hidden = true;
-        if (Archify.exportMenu && typeof Archify.exportMenu.syncReachShare === 'function') {
-          Archify.exportMenu.syncReachShare();
+        if (BlueprintLens.exportMenu && typeof BlueprintLens.exportMenu.syncReachShare === 'function') {
+          BlueprintLens.exportMenu.syncReachShare();
         }
         if (options.updateUrl === true && activeIds.length === 1) {
           try {
@@ -7725,8 +7725,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           hops: result.maxDepth
         });
         reachStatus.hidden = false;
-        if (Archify.exportMenu && typeof Archify.exportMenu.syncReachShare === 'function') {
-          Archify.exportMenu.syncReachShare();
+        if (BlueprintLens.exportMenu && typeof BlueprintLens.exportMenu.syncReachShare === 'function') {
+          BlueprintLens.exportMenu.syncReachShare();
         }
         if (options.updateUrl !== false) {
           try {
@@ -7734,8 +7734,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               encodeURIComponent(activeIds[0]) + '&reach=' + direction);
           } catch (_) {}
         }
-        if (options.reveal !== false && Archify.view && typeof Archify.view.reveal === 'function') {
-          Archify.view.reveal(result.nodeIds, { includeNeighbors: false, reason: 'reachability' });
+        if (options.reveal !== false && BlueprintLens.view && typeof BlueprintLens.view.reveal === 'function') {
+          BlueprintLens.view.reveal(result.nodeIds, { includeNeighbors: false, reason: 'reachability' });
         }
         placeRelationshipLens();
         return true;
@@ -7842,8 +7842,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         repositoryLink.removeAttribute('href');
         repositoryLink.removeAttribute('aria-label');
         repositoryLink.textContent = '';
-        var sources = Archify.sourceEvidence.node(id);
-        var repository = Archify.sourceEvidence.repository();
+        var sources = BlueprintLens.sourceEvidence.node(id);
+        var repository = BlueprintLens.sourceEvidence.repository();
         if (!repository || !sources.length) {
           evidence.hidden = true;
           return;
@@ -8140,7 +8140,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         );
         return relationshipTokenGeometry(shape, relationshipTokenKind(edge), key, options);
       }
-      Archify.flowTokens = {
+      BlueprintLens.flowTokens = {
         create: createSemanticFlowToken,
         kind: function (edge) { return relationshipTokenKind(edge); },
         path: relationshipTokenPath
@@ -8148,7 +8148,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function renderRelationshipPulse(key) {
         removeRelationshipPulse();
         if (!key || document.documentElement.getAttribute('data-embed') === 'true') return false;
-        if (document.hidden || (Archify.motionGovernor && Archify.motionGovernor.isPaused())) return false;
+        if (document.hidden || (BlueprintLens.motionGovernor && BlueprintLens.motionGovernor.isPaused())) return false;
         if (reducedMotionQuery && reducedMotionQuery.matches) return false;
         var matchingEdges = edges().filter(function (edge) {
           return edge.getAttribute('data-edge-key') === key;
@@ -8277,8 +8277,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function revealPinnedRelationship(record) {
         function reveal() {
           if (!record || pinnedRelationshipKey !== record.key) return true;
-          if (!Archify.view || typeof Archify.view.reveal !== 'function') return false;
-          Archify.view.reveal([record.from, record.to], { reason: 'relationship-direct' });
+          if (!BlueprintLens.view || typeof BlueprintLens.view.reveal !== 'function') return false;
+          BlueprintLens.view.reveal([record.from, record.to], { reason: 'relationship-direct' });
           return true;
         }
         if (!reveal()) requestAnimationFrame(reveal);
@@ -8334,7 +8334,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         relationshipHitOverlay.setAttribute('role', 'group');
         relationshipHitOverlay.setAttribute('aria-label', viewerText('viewer.passport.relationship.explorer'));
         var relationshipHelp = document.createElementNS(svgNamespace, 'desc');
-        relationshipHelp.id = 'archify-relationship-help';
+        relationshipHelp.id = 'blueprint-lens-relationship-help';
         relationshipHelp.textContent = viewerText('viewer.passport.relationship.help');
         relationshipHitOverlay.appendChild(relationshipHelp);
         records.forEach(function (record, index) {
@@ -8570,7 +8570,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         chip.setAttribute('data-manual-placement', 'true');
         chip.style.left = Math.round(clamped.left) + 'px';
         chip.style.top = Math.round(clamped.top) + 'px';
-        if (Archify.radar && typeof Archify.radar.sync === 'function') Archify.radar.sync();
+        if (BlueprintLens.radar && typeof BlueprintLens.radar.sync === 'function') BlueprintLens.radar.sync();
         return true;
       }
       function resetLensPlacement(options) {
@@ -8742,7 +8742,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           if (valid.length) top = valid[0];
         }
         chip.style.top = Math.round(top) + 'px';
-        if (Archify.radar && typeof Archify.radar.sync === 'function') Archify.radar.sync();
+        if (BlueprintLens.radar && typeof BlueprintLens.radar.sync === 'function') BlueprintLens.radar.sync();
       }
       function requestLensPlacement() {
         if (lensFrame) return;
@@ -8760,8 +8760,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           ? svg.querySelector('[data-node-id="' + activeIds[0] + '"]')
           : null;
         clearReachability({ updateUrl: false });
-        if (Archify.intentTrace && typeof Archify.intentTrace.clear === 'function') {
-          Archify.intentTrace.clear({ announce: false });
+        if (BlueprintLens.intentTrace && typeof BlueprintLens.intentTrace.clear === 'function') {
+          BlueprintLens.intentTrace.clear({ announce: false });
         }
         hoveredRelationship = null;
         focusedRelationship = null;
@@ -8804,8 +8804,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         relationsBtn.setAttribute('aria-expanded', 'false');
         chip.removeAttribute('data-relations-expanded');
         if (options.preserveLensPlacement !== true) resetLensPlacement({ reposition: false });
-        if (options.preserveView !== true && Archify.view && typeof Archify.view.reset === 'function') {
-          Archify.view.reset({ automatic: true });
+        if (options.preserveView !== true && BlueprintLens.view && typeof BlueprintLens.view.reset === 'function') {
+          BlueprintLens.view.reset({ automatic: true });
         }
         if (options.updateUrl !== false) {
           try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
@@ -8818,12 +8818,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
       function setMany(ids, options) {
         options = options || {};
-        if (Archify.semanticLens && typeof Archify.semanticLens.clearPreview === 'function') Archify.semanticLens.clearPreview();
-        if (Archify.semanticLens && Archify.semanticLens.active()) {
-          Archify.semanticLens.clear({ updateUrl: false, preserveView: true, closePanel: true });
+        if (BlueprintLens.semanticLens && typeof BlueprintLens.semanticLens.clearPreview === 'function') BlueprintLens.semanticLens.clearPreview();
+        if (BlueprintLens.semanticLens && BlueprintLens.semanticLens.active()) {
+          BlueprintLens.semanticLens.clear({ updateUrl: false, preserveView: true, closePanel: true });
         }
-        if (options.preserveRoute !== true && Archify.routeProbe && typeof Archify.routeProbe.clear === 'function') {
-          Archify.routeProbe.clear({ updateUrl: false, restoreFocus: false });
+        if (options.preserveRoute !== true && BlueprintLens.routeProbe && typeof BlueprintLens.routeProbe.clear === 'function') {
+          BlueprintLens.routeProbe.clear({ updateUrl: false, restoreFocus: false });
         }
         var nodeList = nodes();
         var byId = Object.create(null);
@@ -8932,8 +8932,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (node) {
           var id = node.getAttribute('data-node-id');
           set(id);
-          if (activeIds.indexOf(id) !== -1 && Archify.view && typeof Archify.view.reveal === 'function') {
-            Archify.view.reveal([id], { includeNeighbors: true, reason: 'focus' });
+          if (activeIds.indexOf(id) !== -1 && BlueprintLens.view && typeof BlueprintLens.view.reveal === 'function') {
+            BlueprintLens.view.reveal([id], { includeNeighbors: true, reason: 'focus' });
           }
         }
         else if (activeIds.length) clear();
@@ -8944,8 +8944,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         event.preventDefault();
         var id = node.getAttribute('data-node-id');
         set(id);
-        if (activeIds.indexOf(id) !== -1 && Archify.view && typeof Archify.view.reveal === 'function') {
-          Archify.view.reveal([id], { includeNeighbors: true, reason: 'focus' });
+        if (activeIds.indexOf(id) !== -1 && BlueprintLens.view && typeof BlueprintLens.view.reveal === 'function') {
+          BlueprintLens.view.reveal([id], { includeNeighbors: true, reason: 'focus' });
         }
       });
       moveBtn.addEventListener('pointerdown', beginLensDrag);
@@ -8978,8 +8978,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (!button) return;
         var id = button.getAttribute('data-relationship-target');
         set(id, { toggle: false });
-        if (Archify.view && typeof Archify.view.reveal === 'function') {
-          Archify.view.reveal([id], { includeNeighbors: true, reason: 'relationship' });
+        if (BlueprintLens.view && typeof BlueprintLens.view.reveal === 'function') {
+          BlueprintLens.view.reveal([id], { includeNeighbors: true, reason: 'relationship' });
         }
         var node = svg.querySelector('[data-node-id="' + id + '"]');
         if (node) {
@@ -9121,7 +9121,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        Fine-pointer hover and keyboard focus share the same stable-ID preview;
        touch continues directly to the existing click-to-focus contract.
        ============================================================ */
-    Archify.intentTrace = (function () {
+    BlueprintLens.intentTrace = (function () {
       var html = document.documentElement;
       var container = document.querySelector('.diagram-container');
       var svg = container.querySelector(':scope > svg');
@@ -9154,8 +9154,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           container.classList.contains('is-panning') ||
           svg.hasAttribute('data-lens-active') ||
           svg.hasAttribute('data-relationship-preview-active') ||
-          !!(Archify.routeProbe && typeof Archify.routeProbe.active === 'function' && Archify.routeProbe.active()) ||
-          !!(Archify.focus && typeof Archify.focus.active === 'function' && Archify.focus.active());
+          !!(BlueprintLens.routeProbe && typeof BlueprintLens.routeProbe.active === 'function' && BlueprintLens.routeProbe.active()) ||
+          !!(BlueprintLens.focus && typeof BlueprintLens.focus.active === 'function' && BlueprintLens.focus.active());
       }
       function edgeShapes(edge) {
         if (/^(path|line|polyline)$/i.test(edge.tagName)) return [edge];
@@ -9338,8 +9338,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        established layout contracts.
        ============================================================ */
     // Fixed script-private participants; the CLI sees only the joint wait below.
-    const archifyLayoutOwners = { reader: null, viewerChrome: null };
-    Archify.waitForStableLayout = function (options) {
+    const blueprintLensLayoutOwners = { reader: null, viewerChrome: null };
+    BlueprintLens.waitForStableLayout = function (options) {
       options = options || {};
       var maximumFrames = Math.max(1, Number(options.maximumFrames) || 240);
       var fontsReady = document.fonts && document.fonts.ready
@@ -9379,7 +9379,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       });
     };
 
-    Archify.readerLayout = (function () {
+    BlueprintLens.readerLayout = (function () {
       var html = document.documentElement;
       var body = document.body;
       var shell = document.querySelector('.container');
@@ -9421,8 +9421,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       var railReveal = document.getElementById('rail-reveal');
       var railCollapse = document.getElementById('rail-collapse');
       var railPlacement = document.getElementById('rail-placement');
-      var RAIL_COLLAPSED_KEY = 'archify-rail-collapsed';
-      var RAIL_PLACEMENT_KEY = 'archify-rail-placement';
+      var RAIL_COLLAPSED_KEY = 'blueprint-lens-rail-collapsed';
+      var RAIL_PLACEMENT_KEY = 'blueprint-lens-rail-placement';
       // Memory is the page's source of truth; storage only carries the choice
       // to later artifacts, so a blocked or full localStorage cannot freeze it.
       var preferences = Object.create(null);
@@ -9511,8 +9511,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         );
       }
       function clear() {
-        html.style.removeProperty('--archify-reader-width');
-        html.style.removeProperty('--archify-diagram-max-width');
+        html.style.removeProperty('--blueprint-lens-reader-width');
+        html.style.removeProperty('--blueprint-lens-diagram-max-width');
         html.removeAttribute('data-reader-narrow');
         html.removeAttribute('data-reader-layout');
         html.removeAttribute('data-reader-overflow');
@@ -9526,12 +9526,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function setRail(mode) {
         if (mode) {
           html.setAttribute('data-reader-rail', mode);
-          html.style.setProperty('--archify-rail-width', RAIL_WIDTH + 'px');
-          html.style.setProperty('--archify-rail-gap', RAIL_GAP + 'px');
+          html.style.setProperty('--blueprint-lens-rail-width', RAIL_WIDTH + 'px');
+          html.style.setProperty('--blueprint-lens-rail-gap', RAIL_GAP + 'px');
         } else {
           html.removeAttribute('data-reader-rail');
-          html.style.removeProperty('--archify-rail-width');
-          html.style.removeProperty('--archify-rail-gap');
+          html.style.removeProperty('--blueprint-lens-rail-width');
+          html.style.removeProperty('--blueprint-lens-rail-gap');
         }
         if (railReveal) railReveal.hidden = mode !== 'collapsed';
         if (railCollapse) {
@@ -9561,7 +9561,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (html.getAttribute('data-reader-rail') !== 'true' || !railPanel) return;
         var top = railPanel.getBoundingClientRect().top + window.scrollY;
         var floor = window.innerHeight - number(window.getComputedStyle(body).paddingBottom) - top;
-        html.style.setProperty('--archify-rail-max', Math.max(diagram.getBoundingClientRect().height, floor) + 'px');
+        html.style.setProperty('--blueprint-lens-rail-max', Math.max(diagram.getBoundingClientRect().height, floor) + 'px');
       }
       function chromeMetrics() {
         var bodyStyle = window.getComputedStyle(body);
@@ -9583,15 +9583,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (Math.abs(rounded - lastWidth) < 1) return false;
         lastWidth = rounded;
         var shellFloor = Math.min(MIN_READER_WIDTH, Math.max(0, window.innerWidth - chromeMetrics().bodyX));
-        html.style.setProperty('--archify-reader-width', Math.max(rounded, shellFloor) + 'px');
+        html.style.setProperty('--blueprint-lens-reader-width', Math.max(rounded, shellFloor) + 'px');
         if (rounded < shellFloor) {
           // `rounded` already includes a docked rail and its gap; the SVG cap
           // is only the diagram's share, not the space beside it.
           var railShare = html.getAttribute('data-reader-rail') === 'true' ? RAIL_WIDTH + RAIL_GAP : 0;
-          html.style.setProperty('--archify-diagram-max-width', Math.max(1, rounded - railShare - chromeMetrics().diagramX) + 'px');
+          html.style.setProperty('--blueprint-lens-diagram-max-width', Math.max(1, rounded - railShare - chromeMetrics().diagramX) + 'px');
           html.setAttribute('data-reader-narrow', 'true');
         } else {
-          html.style.removeProperty('--archify-diagram-max-width');
+          html.style.removeProperty('--blueprint-lens-diagram-max-width');
           html.removeAttribute('data-reader-narrow');
         }
         html.setAttribute('data-reader-layout', 'adaptive');
@@ -9706,14 +9706,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       function layoutPending() { return Boolean(frame || settleFrame); }
       function whenStable() {
-        return Archify.waitForStableLayout({
+        return BlueprintLens.waitForStableLayout({
           schedule: schedule,
           pending: layoutPending,
           snapshot: stableSnapshot,
           timeoutMessage: 'Adaptive reader layout did not reach stable dimensions.'
         });
       }
-      archifyLayoutOwners.reader = { schedule: schedule, pending: layoutPending, snapshot: stableSnapshot };
+      blueprintLensLayoutOwners.reader = { schedule: schedule, pending: layoutPending, snapshot: stableSnapshot };
 
       window.addEventListener('resize', function () {
         settledCap = 0;
@@ -9773,7 +9773,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        appearance while a small bottom stage rail becomes part of the reader
        budget whenever its zero-reserve position would enter the stage.
        ============================================================ */
-    Archify.viewerChromeLayout = (function () {
+    BlueprintLens.viewerChromeLayout = (function () {
       var html = document.documentElement;
       var container = document.querySelector('.diagram-container');
       var svg = container && container.querySelector(':scope > svg');
@@ -9868,16 +9868,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         reserve = next;
         if (reserve) {
           if (options.remember !== false) restorableReserve = reserve;
-          container.style.setProperty('--archify-nav-reserve', reserve + 'px');
+          container.style.setProperty('--blueprint-lens-nav-reserve', reserve + 'px');
           container.setAttribute('data-nav-stage-rail', 'true');
           html.setAttribute('data-nav-stage-rail', 'true');
         } else {
-          container.style.removeProperty('--archify-nav-reserve');
+          container.style.removeProperty('--blueprint-lens-nav-reserve');
           container.removeAttribute('data-nav-stage-rail');
           html.removeAttribute('data-nav-stage-rail');
         }
-        if (Archify.readerLayout && typeof Archify.readerLayout.schedule === 'function') {
-          Archify.readerLayout.schedule();
+        if (BlueprintLens.readerLayout && typeof BlueprintLens.readerLayout.schedule === 'function') {
+          BlueprintLens.readerLayout.schedule();
         }
         if (options.quiet !== true) {
           if (settleFrame) cancelAnimationFrame(settleFrame);
@@ -9931,8 +9931,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
         if (next === lift) return;
         lift = next;
-        if (lift) container.style.setProperty('--archify-dock-lift', lift + 'px');
-        else container.style.removeProperty('--archify-dock-lift');
+        if (lift) container.style.setProperty('--blueprint-lens-dock-lift', lift + 'px');
+        else container.style.removeProperty('--blueprint-lens-dock-lift');
       }
       function scheduleLift() {
         if (!liftFrame) liftFrame = requestAnimationFrame(updateLift);
@@ -10029,8 +10029,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         baselineStageGap = null;
         restorableReserve = 0;
         writeReserve(0, { quiet: true });
-        var readerReady = Archify.readerLayout && typeof Archify.readerLayout.whenStable === 'function'
-          ? Archify.readerLayout.whenStable().catch(function () {})
+        var readerReady = BlueprintLens.readerLayout && typeof BlueprintLens.readerLayout.whenStable === 'function'
+          ? BlueprintLens.readerLayout.whenStable().catch(function () {})
           : Promise.resolve();
         probePromise = readerReady.then(function () {
           probingBaseline = false;
@@ -10066,14 +10066,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       function layoutPending() { return Boolean(frame || settleFrame || probingBaseline); }
       function whenStable() {
-        return Archify.waitForStableLayout({
+        return BlueprintLens.waitForStableLayout({
           schedule: schedule,
           pending: layoutPending,
           snapshot: stableSnapshot,
           timeoutMessage: 'Viewer chrome layout did not reach stable dimensions.'
         });
       }
-      archifyLayoutOwners.viewerChrome = { schedule: schedule, pending: layoutPending, snapshot: stableSnapshot };
+      blueprintLensLayoutOwners.viewerChrome = { schedule: schedule, pending: layoutPending, snapshot: stableSnapshot };
 
       window.addEventListener('resize', reprobe, { passive: true });
       window.addEventListener('scroll', scheduleLift, { passive: true });
@@ -10115,10 +10115,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       };
     })();
 
-    Archify.layoutStability = {
+    BlueprintLens.layoutStability = {
       whenStable: function () {
-        var reader = archifyLayoutOwners.reader;
-        var chrome = archifyLayoutOwners.viewerChrome;
+        var reader = blueprintLensLayoutOwners.reader;
+        var chrome = blueprintLensLayoutOwners.viewerChrome;
         if (!reader || !chrome) {
           return Promise.reject(new Error('Joint layout owners are unavailable.'));
         }
@@ -10141,7 +10141,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           }
           return fontCyclePending || Boolean(fonts && fonts.status === 'loading');
         }
-        return Archify.waitForStableLayout({
+        return BlueprintLens.waitForStableLayout({
           maximumFrames: 960,
           schedule: scheduleOwners,
           pending: function () {
@@ -10158,7 +10158,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         });
       }
     };
-    Archify.view = (function () {
+    BlueprintLens.view = (function () {
       var container = document.querySelector('.diagram-container');
       var svg = container.querySelector('svg');
       var outBtn = container.querySelector('[data-view="out"]');
@@ -10300,9 +10300,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         inBtn.disabled = state.scale >= 3;
         container.classList.toggle('is-pannable', state.scale > 1);
         svg.setAttribute('data-view-scale', String(state.scale));
-        if (Archify.radar && typeof Archify.radar.sync === 'function') Archify.radar.sync();
-        if (Archify.viewerChromeLayout && typeof Archify.viewerChromeLayout.schedule === 'function') {
-          Archify.viewerChromeLayout.schedule();
+        if (BlueprintLens.radar && typeof BlueprintLens.radar.sync === 'function') BlueprintLens.radar.sync();
+        if (BlueprintLens.viewerChromeLayout && typeof BlueprintLens.viewerChromeLayout.schedule === 'function') {
+          BlueprintLens.viewerChromeLayout.schedule();
         }
       }
       function sampleRenderedState() {
@@ -10330,7 +10330,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         container.classList.remove('is-camera-moving');
         container.classList.remove('is-camera-transaction');
         container.removeAttribute('data-camera-transaction');
-        if (Archify.focus && Archify.focus.reposition) Archify.focus.reposition();
+        if (BlueprintLens.focus && BlueprintLens.focus.reposition) BlueprintLens.focus.reposition();
         transaction.resolve({ id: transaction.id, state: transaction.state });
         return true;
       }
@@ -10385,8 +10385,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         state.mode = 'manual';
         apply();
         renderControls();
-        if (Archify.routeProbe && Archify.routeProbe.isJourneyPlaying && Archify.routeProbe.isJourneyPlaying()) {
-          Archify.routeProbe.pauseJourney({ preserveElapsed: true, reason: reason || 'manual' });
+        if (BlueprintLens.routeProbe && BlueprintLens.routeProbe.isJourneyPlaying && BlueprintLens.routeProbe.isJourneyPlaying()) {
+          BlueprintLens.routeProbe.pauseJourney({ preserveElapsed: true, reason: reason || 'manual' });
         }
       }
       function zoom(next, options) {
@@ -10440,7 +10440,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         state.y = metrics.height / 2 - contentY * state.scale;
         state.mode = 'manual';
         apply();
-        if (Archify.focus && Archify.focus.reposition) Archify.focus.reposition();
+        if (BlueprintLens.focus && BlueprintLens.focus.reposition) BlueprintLens.focus.reposition();
         return true;
       }
       function semanticIds(ids, includeNeighbors) {
@@ -10602,17 +10602,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return transaction;
       }
       function syncSemantic() {
-        var active = Archify.focus && typeof Archify.focus.active === 'function' ? Archify.focus.active() : null;
+        var active = BlueprintLens.focus && typeof BlueprintLens.focus.active === 'function' ? BlueprintLens.focus.active() : null;
         if (typeof active === 'string') return reveal([active], { includeNeighbors: true, reason: 'focus-sync' });
         if (Array.isArray(active) && active.length) return reveal(active, { reason: 'selection-sync' });
         return false;
       }
       function pinControls() {
-        container.style.setProperty('--archify-scroll-x', container.scrollLeft + 'px');
+        container.style.setProperty('--blueprint-lens-scroll-x', container.scrollLeft + 'px');
       }
       function onScroll() {
         pinControls();
-        if (Archify.radar && typeof Archify.radar.sync === 'function') Archify.radar.sync();
+        if (BlueprintLens.radar && typeof BlueprintLens.radar.sync === 'function') BlueprintLens.radar.sync();
         if (window.innerWidth <= 720 && container.hasAttribute('data-wide-diagram') && Date.now() > autoScrollUntil) {
           interruptCamera();
         }
@@ -10681,7 +10681,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        The radar is built at runtime so the checked artifact still contains
        one canonical SVG block, and export serialization remains untouched.
        ============================================================ */
-    Archify.radar = (function () {
+    BlueprintLens.radar = (function () {
       var container = document.querySelector('.diagram-container');
       var diagram = container.querySelector(':scope > svg');
       var panel = document.getElementById('overview-map');
@@ -10889,13 +10889,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         panel.setAttribute('data-docked', 'true');
         panel.setAttribute('data-dock-side', useLeft ? 'left' : 'right');
         if (useLeft) {
-          panel.style.setProperty('--archify-radar-left', Math.round(position.left) + 'px');
-          panel.style.removeProperty('--archify-radar-right');
+          panel.style.setProperty('--blueprint-lens-radar-left', Math.round(position.left) + 'px');
+          panel.style.removeProperty('--blueprint-lens-radar-right');
         } else {
-          panel.style.setProperty('--archify-radar-right', Math.round(window.innerWidth - position.left - panel.offsetWidth) + 'px');
-          panel.style.removeProperty('--archify-radar-left');
+          panel.style.setProperty('--blueprint-lens-radar-right', Math.round(window.innerWidth - position.left - panel.offsetWidth) + 'px');
+          panel.style.removeProperty('--blueprint-lens-radar-left');
         }
-        panel.style.setProperty('--archify-radar-top', Math.round(position.top) + 'px');
+        panel.style.setProperty('--blueprint-lens-radar-top', Math.round(position.top) + 'px');
         if (remember !== false) lastPlacement = { left: position.left, top: position.top };
       }
       function resetDockingStyles() {
@@ -10908,9 +10908,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         panel.removeAttribute('data-compact');
         panel.removeAttribute('title');
         panel.style.removeProperty('visibility');
-        panel.style.removeProperty('--archify-radar-right');
-        panel.style.removeProperty('--archify-radar-left');
-        panel.style.removeProperty('--archify-radar-top');
+        panel.style.removeProperty('--blueprint-lens-radar-right');
+        panel.style.removeProperty('--blueprint-lens-radar-left');
+        panel.style.removeProperty('--blueprint-lens-radar-top');
       }
       function updateDocking() {
         var options = arguments[0] || {};
@@ -11030,7 +11030,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       function syncNow() {
         syncFrame = 0;
-        if (panel.hidden || !Archify.view || typeof Archify.view.logicalViewport !== 'function') return;
+        if (panel.hidden || !BlueprintLens.view || typeof BlueprintLens.view.logicalViewport !== 'function') return;
         if (!updateDocking()) {
           reflectUnavailable();
           return;
@@ -11043,7 +11043,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           }
         }
         reflectVisible();
-        var visible = Archify.view.logicalViewport();
+        var visible = BlueprintLens.view.logicalViewport();
         if (!visible) return;
         viewport.setAttribute('x', String(visible.x));
         viewport.setAttribute('y', String(visible.y));
@@ -11074,9 +11074,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function setOpen(next, options) {
         options = options || {};
         next = Boolean(next);
-        if (next && Archify.semanticLens && typeof Archify.semanticLens.clearPreview === 'function') Archify.semanticLens.clearPreview();
-        if (next && Archify.semanticLens && Archify.semanticLens.isOpen()) {
-          Archify.semanticLens.close({ restoreFocus: false });
+        if (next && BlueprintLens.semanticLens && typeof BlueprintLens.semanticLens.clearPreview === 'function') BlueprintLens.semanticLens.clearPreview();
+        if (next && BlueprintLens.semanticLens && BlueprintLens.semanticLens.isOpen()) {
+          BlueprintLens.semanticLens.close({ restoreFocus: false });
         }
         requestedOpen = next;
         if (next) {
@@ -11122,11 +11122,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function focusNode(id) {
         var main = diagram.querySelector('[data-node-id="' + id + '"]');
         if (!main) return false;
-        if (Archify.focus && typeof Archify.focus.set === 'function') {
-          Archify.focus.set(id, { toggle: false });
+        if (BlueprintLens.focus && typeof BlueprintLens.focus.set === 'function') {
+          BlueprintLens.focus.set(id, { toggle: false });
         }
-        if (Archify.view && typeof Archify.view.reveal === 'function') {
-          Archify.view.reveal([id], { includeNeighbors: true, reason: 'radar' });
+        if (BlueprintLens.view && typeof BlueprintLens.view.reveal === 'function') {
+          BlueprintLens.view.reveal([id], { includeNeighbors: true, reason: 'radar' });
         }
         bringNodeIntoWindow(main);
         try { main.focus({ preventScroll: true }); } catch (_) { try { main.focus(); } catch (_) {} }
@@ -11143,8 +11143,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       function navigate(event) {
         var point = diagramPoint(event);
-        if (!point || !Archify.view || typeof Archify.view.centerAt !== 'function') return;
-        Archify.view.centerAt(point.x, point.y, { minimumScale: 1.5, instant: true });
+        if (!point || !BlueprintLens.view || typeof BlueprintLens.view.centerAt !== 'function') return;
+        BlueprintLens.view.centerAt(point.x, point.y, { minimumScale: 1.5, instant: true });
         sync();
       }
       function endViewportDrag(event) {
@@ -11250,7 +11250,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           return;
         }
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-        var visible = Archify.view && Archify.view.logicalViewport ? Archify.view.logicalViewport() : null;
+        var visible = BlueprintLens.view && BlueprintLens.view.logicalViewport ? BlueprintLens.view.logicalViewport() : null;
         if (!visible) return;
         event.preventDefault();
         var x = visible.x + visible.width / 2;
@@ -11261,7 +11261,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         else if (event.key === 'ArrowRight') x += stepX;
         else if (event.key === 'ArrowUp') y -= stepY;
         else y += stepY;
-        Archify.view.centerAt(x, y, { minimumScale: 1.5, instant: true });
+        BlueprintLens.view.centerAt(x, y, { minimumScale: 1.5, instant: true });
         sync();
       });
       document.addEventListener('keydown', function (event) {
@@ -11309,7 +11309,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        serialization remain untouched. Escape first clears an active
        focus, then exits the stage.
        ============================================================ */
-    Archify.presentation = (function () {
+    BlueprintLens.presentation = (function () {
       var html = document.documentElement;
       var btn = document.getElementById('btn-present');
       var label = document.getElementById('present-label');
@@ -11341,7 +11341,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           return next;
         }
         if (next) {
-          if (Archify.semanticLens && typeof Archify.semanticLens.clearPreview === 'function') Archify.semanticLens.clearPreview();
+          if (BlueprintLens.semanticLens && typeof BlueprintLens.semanticLens.clearPreview === 'function') BlueprintLens.semanticLens.clearPreview();
           previousScrollY = window.scrollY || 0;
           html.setAttribute('data-present', 'true');
           try { window.scrollTo(0, 0); } catch (_) {}
@@ -11351,10 +11351,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         render(next);
         if (options.updateUrl !== false) updateUrl(next);
         requestAnimationFrame(function () {
-          if (Archify.view && typeof Archify.view.reset === 'function') {
-            Archify.view.reset({ automatic: true });
+          if (BlueprintLens.view && typeof BlueprintLens.view.reset === 'function') {
+            BlueprintLens.view.reset({ automatic: true });
             requestAnimationFrame(function () {
-              if (Archify.view && typeof Archify.view.sync === 'function') Archify.view.sync();
+              if (BlueprintLens.view && typeof BlueprintLens.view.sync === 'function') BlueprintLens.view.sync();
             });
           }
           if (!next && previousScrollY) {
@@ -11382,7 +11382,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        Search never changes the IR or SVG geometry: selecting a result resets
        the viewport and delegates to semantic focus.
        ============================================================ */
-    Archify.finder = (function () {
+    BlueprintLens.finder = (function () {
       var html = document.documentElement;
       var container = document.querySelector('.diagram-container');
       var svg = container.querySelector('svg');
@@ -11442,7 +11442,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         var tag = node.getAttribute('data-node-tag') || '';
         var brand = node.getAttribute('data-node-brand') || '';
         var type = semanticType(node);
-        var sources = Archify.sourceEvidence.node(id);
+        var sources = BlueprintLens.sourceEvidence.node(id);
         var sourceSearch = sources.map(function (source) {
           return [source.path, source.label, source.line, source.endLine].filter(Boolean).join(' ');
         }).join(' ');
@@ -11467,8 +11467,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
       function resolveContext(options) {
         var requested = options && options.context ? options.context : null;
-        if (!requested && Archify.routeProbe && typeof Archify.routeProbe.finderContext === 'function') {
-          requested = Archify.routeProbe.finderContext();
+        if (!requested && BlueprintLens.routeProbe && typeof BlueprintLens.routeProbe.finderContext === 'function') {
+          requested = BlueprintLens.routeProbe.finderContext();
         }
         if (!requested) return defaultContext();
         var resolved = defaultContext();
@@ -11494,18 +11494,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (!item) return false;
         var routeSelection = context.kind === 'route-source' || context.kind === 'route-target';
         if (routeSelection) {
-          if (!Archify.routeProbe || typeof Archify.routeProbe.choose !== 'function' || !Archify.routeProbe.choose(id)) return false;
-          if (Archify.routeProbe.active() === 'target' && Archify.view && typeof Archify.view.reveal === 'function') {
-            Archify.view.reveal([id], { includeNeighbors: true, reason: 'route-pick' });
+          if (!BlueprintLens.routeProbe || typeof BlueprintLens.routeProbe.choose !== 'function' || !BlueprintLens.routeProbe.choose(id)) return false;
+          if (BlueprintLens.routeProbe.active() === 'target' && BlueprintLens.view && typeof BlueprintLens.view.reveal === 'function') {
+            BlueprintLens.view.reveal([id], { includeNeighbors: true, reason: 'route-pick' });
           }
           close({ restoreFocus: false });
           try { item.node.focus({ preventScroll: true }); } catch (_) { try { item.node.focus(); } catch (_) {} }
           return true;
         }
-        if (Archify.view && typeof Archify.view.reset === 'function') Archify.view.reset({ automatic: true });
-        Archify.focus.set(id, { toggle: false });
-        if (Archify.view && typeof Archify.view.reveal === 'function') {
-          Archify.view.reveal([id], { includeNeighbors: true, reason: 'finder' });
+        if (BlueprintLens.view && typeof BlueprintLens.view.reset === 'function') BlueprintLens.view.reset({ automatic: true });
+        BlueprintLens.focus.set(id, { toggle: false });
+        if (BlueprintLens.view && typeof BlueprintLens.view.reveal === 'function') {
+          BlueprintLens.view.reveal([id], { includeNeighbors: true, reason: 'finder' });
         }
         close({ restoreFocus: false });
         try { item.node.focus({ preventScroll: true }); } catch (_) { try { item.node.focus(); } catch (_) {} }
@@ -11560,15 +11560,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
       function open(options) {
         if (html.getAttribute('data-embed') === 'true') return false;
-        if (Archify.semanticLens && typeof Archify.semanticLens.clearPreview === 'function') Archify.semanticLens.clearPreview();
-        if (Archify.exportMenu && Archify.exportMenu.isOpen()) Archify.exportMenu.close(false);
-        if (Archify.semanticLens && Archify.semanticLens.isOpen()) Archify.semanticLens.close({ restoreFocus: false });
+        if (BlueprintLens.semanticLens && typeof BlueprintLens.semanticLens.clearPreview === 'function') BlueprintLens.semanticLens.clearPreview();
+        if (BlueprintLens.exportMenu && BlueprintLens.exportMenu.isOpen()) BlueprintLens.exportMenu.close(false);
+        if (BlueprintLens.semanticLens && BlueprintLens.semanticLens.isOpen()) BlueprintLens.semanticLens.close({ restoreFocus: false });
         context = resolveContext(options || {});
         applyContext();
         panel.hidden = false;
         trigger.setAttribute('aria-expanded', 'true');
-        if (context.kind.indexOf('route-') === 0 && Archify.routeProbe && typeof Archify.routeProbe.finderOpening === 'function') {
-          Archify.routeProbe.finderOpening();
+        if (context.kind.indexOf('route-') === 0 && BlueprintLens.routeProbe && typeof BlueprintLens.routeProbe.finderOpening === 'function') {
+          BlueprintLens.routeProbe.finderOpening();
         }
         input.value = '';
         render('');
@@ -11582,8 +11582,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         panel.hidden = true;
         trigger.setAttribute('aria-expanded', 'false');
         input.value = '';
-        if (routeContext && Archify.routeProbe && typeof Archify.routeProbe.finderClosed === 'function') {
-          Archify.routeProbe.finderClosed({ restoreFocus: options.restoreFocus !== false });
+        if (routeContext && BlueprintLens.routeProbe && typeof BlueprintLens.routeProbe.finderClosed === 'function') {
+          BlueprintLens.routeProbe.finderClosed({ restoreFocus: options.restoreFocus !== false });
         } else if (options.restoreFocus !== false) {
           trigger.focus();
         }
@@ -11646,7 +11646,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        selection delegates to the Finder's focus-and-reveal path. It reads
        the canonical SVG and never changes geometry or export state.
        ============================================================ */
-    Archify.outline = (function () {
+    BlueprintLens.outline = (function () {
       var panel = document.getElementById('node-outline');
       var list = document.getElementById('node-outline-list');
       var count = document.getElementById('node-outline-count');
@@ -11664,21 +11664,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return match && TONES.indexOf(match[1]) !== -1 ? match[1] : 'external';
       }
       function preview(id) {
-        if (Archify.intentTrace && typeof Archify.intentTrace.show === 'function') Archify.intentTrace.show(id);
+        if (BlueprintLens.intentTrace && typeof BlueprintLens.intentTrace.show === 'function') BlueprintLens.intentTrace.show(id);
       }
       function clearPreview() {
-        if (Archify.intentTrace && typeof Archify.intentTrace.clear === 'function') Archify.intentTrace.clear({ announce: false });
+        if (BlueprintLens.intentTrace && typeof BlueprintLens.intentTrace.clear === 'function') BlueprintLens.intentTrace.clear({ announce: false });
       }
       function select(id) {
         clearPreview();
-        var finder = Archify.finder;
+        var finder = BlueprintLens.finder;
         if (finder && typeof finder.select === 'function') {
           if (finder.select(id)) return;
-          var routeMode = Archify.routeProbe && typeof Archify.routeProbe.active === 'function' ? Archify.routeProbe.active() : 'idle';
+          var routeMode = BlueprintLens.routeProbe && typeof BlueprintLens.routeProbe.active === 'function' ? BlueprintLens.routeProbe.active() : 'idle';
           // Only an active endpoint picker owns a refused selection.
           if (routeMode === 'source' || routeMode === 'target') return;
         }
-        if (Archify.focus && typeof Archify.focus.set === 'function') Archify.focus.set(id, { toggle: false });
+        if (BlueprintLens.focus && typeof BlueprintLens.focus.set === 'function') BlueprintLens.focus.set(id, { toggle: false });
       }
 
       var groups = [];
@@ -11773,7 +11773,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (count) count.textContent = String(nodes.length);
       panel.hidden = nodes.length < 2;
       syncCurrent();
-      if (Archify.readerLayout && typeof Archify.readerLayout.schedule === 'function') Archify.readerLayout.schedule();
+      if (BlueprintLens.readerLayout && typeof BlueprintLens.readerLayout.schedule === 'function') BlueprintLens.readerLayout.schedule();
 
       return { count: nodes.length, select: select };
     })();
@@ -11785,7 +11785,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        endpoints. BFS order follows authored DOM edge order, so equal-length
        choices are deterministic without adding weights or a graph runtime.
        ============================================================ */
-    Archify.routeProbe = (function () {
+    BlueprintLens.routeProbe = (function () {
       var html = document.documentElement;
       var container = document.querySelector('.diagram-container');
       var svg = container.querySelector(':scope > svg');
@@ -11897,10 +11897,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         Array.prototype.forEach.call(svg.querySelectorAll('[data-route-journey-overlay]'), function (overlay) {
           overlay.remove();
         });
-        if (journeyOwnerToken && options.release !== false && Archify.motionGovernor) {
+        if (journeyOwnerToken && options.release !== false && BlueprintLens.motionGovernor) {
           var token = journeyOwnerToken;
           journeyOwnerToken = 0;
-          Archify.motionGovernor.release(token);
+          BlueprintLens.motionGovernor.release(token);
         }
       }
       function stopJourneyTimer(options) {
@@ -12015,8 +12015,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function clear(options) {
         options = options || {};
         var wasActive = mode !== 'idle';
-        if (Archify.finder && Archify.finder.isOpen() && typeof Archify.finder.context === 'function' && Archify.finder.context().indexOf('route-') === 0) {
-          Archify.finder.close({ restoreFocus: false });
+        if (BlueprintLens.finder && BlueprintLens.finder.isOpen() && typeof BlueprintLens.finder.context === 'function' && BlueprintLens.finder.context().indexOf('route-') === 0) {
+          BlueprintLens.finder.close({ restoreFocus: false });
         }
         mode = 'idle';
         startId = null;
@@ -12035,10 +12035,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         findBtn.setAttribute('aria-label', viewerText('viewer.route.start.find.aria'));
         copyBtn.hidden = true;
         copyBtn.textContent = viewerText('viewer.route.copy');
-        if (Archify.exportMenu && typeof Archify.exportMenu.syncRouteShare === 'function') Archify.exportMenu.syncRouteShare();
+        if (BlueprintLens.exportMenu && typeof BlueprintLens.exportMenu.syncRouteShare === 'function') BlueprintLens.exportMenu.syncRouteShare();
         setTrigger(false);
-        if (wasActive && options.preserveView !== true && Archify.view && typeof Archify.view.reset === 'function') {
-          Archify.view.reset({ automatic: true });
+        if (wasActive && options.preserveView !== true && BlueprintLens.view && typeof BlueprintLens.view.reset === 'function') {
+          BlueprintLens.view.reset({ automatic: true });
         }
         if (options.updateUrl !== false) replaceRouteHash('');
         if (options.restoreFocus === true) trigger.focus();
@@ -12160,9 +12160,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function journeyMotionAllowed() {
         return html.getAttribute('data-embed') !== 'true' &&
           !document.hidden &&
-          Archify.motionGovernor &&
-          Archify.motionGovernor.capable === true &&
-          !Archify.motionGovernor.isPaused();
+          BlueprintLens.motionGovernor &&
+          BlueprintLens.motionGovernor.capable === true &&
+          !BlueprintLens.motionGovernor.isPaused();
       }
       function routeOverviewStatus() {
         return viewerText('viewer.route.overview.status', {
@@ -12253,9 +12253,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         var firstNode = svg.querySelector('[data-node-id]');
         if (firstNode) svg.insertBefore(overlay, firstNode);
         else svg.appendChild(overlay);
-        if (Archify.motionGovernor && Archify.motionGovernor.capable) {
+        if (BlueprintLens.motionGovernor && BlueprintLens.motionGovernor.capable) {
           var token = 0;
-          token = Archify.motionGovernor.claim('route', function () {
+          token = BlueprintLens.motionGovernor.claim('route', function () {
             if (journeyOwnerToken === token) journeyOwnerToken = 0;
             removeJourneyPulse({ release: false });
           });
@@ -12313,8 +12313,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           label: nodeLabel(byId[activeNodeIds[journeyIndex]], activeNodeIds[journeyIndex])
         });
         if (options.pulse === true && journeyIndex > 0) renderJourneyPulse(activeEdges[journeyIndex - 1]);
-        if (options.reveal !== false && Archify.view && typeof Archify.view.reveal === 'function') {
-          Archify.view.reveal(activeNodeIds.slice(Math.max(0, journeyIndex - 1), Math.min(activeNodeIds.length, journeyIndex + 2)), {
+        if (options.reveal !== false && BlueprintLens.view && typeof BlueprintLens.view.reveal === 'function') {
+          BlueprintLens.view.reveal(activeNodeIds.slice(Math.max(0, journeyIndex - 1), Math.min(activeNodeIds.length, journeyIndex + 2)), {
             includeNeighbors: false,
             reason: 'route-journey',
             maxScale: 1.65,
@@ -12359,8 +12359,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         clearJourneyPresentation({ keepControls: true });
         status.textContent = routeOverviewStatus();
         renderJourneyControls();
-        if (options.reveal !== false && Archify.view && typeof Archify.view.reveal === 'function') {
-          Archify.view.reveal(activeNodeIds, { includeNeighbors: false, reason: 'route', instant: !journeyMotionAllowed() });
+        if (options.reveal !== false && BlueprintLens.view && typeof BlueprintLens.view.reveal === 'function') {
+          BlueprintLens.view.reveal(activeNodeIds, { includeNeighbors: false, reason: 'route', instant: !journeyMotionAllowed() });
         }
         requestDocking();
         return true;
@@ -12530,13 +12530,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         findBtn.hidden = true;
         copyBtn.hidden = false;
         setTrigger(true);
-        if (Archify.exportMenu && typeof Archify.exportMenu.syncRouteShare === 'function') Archify.exportMenu.syncRouteShare();
+        if (BlueprintLens.exportMenu && typeof BlueprintLens.exportMenu.syncRouteShare === 'function') BlueprintLens.exportMenu.syncRouteShare();
         if (options.updateUrl !== false) {
           replaceRouteHash(encodeURIComponent(startId) + '~' + encodeURIComponent(endId));
         }
         showJourneyOverview({ reveal: false });
-        if (Archify.view && typeof Archify.view.reveal === 'function') {
-          Archify.view.reveal(result.nodes, { includeNeighbors: false, reason: 'route' });
+        if (BlueprintLens.view && typeof BlueprintLens.view.reveal === 'function') {
+          BlueprintLens.view.reveal(result.nodes, { includeNeighbors: false, reason: 'route' });
         }
         return true;
       }
@@ -12567,19 +12567,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function begin(options) {
         options = options || {};
         if (html.getAttribute('data-embed') === 'true') return false;
-        if (Archify.semanticLens && typeof Archify.semanticLens.clearPreview === 'function') Archify.semanticLens.clearPreview();
-        if (Archify.semanticLens && Archify.semanticLens.active()) {
-          Archify.semanticLens.clear({ updateUrl: false, preserveView: true, closePanel: true });
+        if (BlueprintLens.semanticLens && typeof BlueprintLens.semanticLens.clearPreview === 'function') BlueprintLens.semanticLens.clearPreview();
+        if (BlueprintLens.semanticLens && BlueprintLens.semanticLens.active()) {
+          BlueprintLens.semanticLens.clear({ updateUrl: false, preserveView: true, closePanel: true });
         }
-        var focused = options.source || (Archify.focus && typeof Archify.focus.active === 'function' ? Archify.focus.active() : null);
+        var focused = options.source || (BlueprintLens.focus && typeof BlueprintLens.focus.active === 'function' ? BlueprintLens.focus.active() : null);
         if (Array.isArray(focused)) focused = null;
         clear({ updateUrl: false, preserveView: true, restoreFocus: false });
-        if (Archify.intentTrace && typeof Archify.intentTrace.clear === 'function') Archify.intentTrace.clear({ announce: false });
-        if (Archify.focus && typeof Archify.focus.clear === 'function') {
-          Archify.focus.clear({ updateUrl: false, preserveView: true });
+        if (BlueprintLens.intentTrace && typeof BlueprintLens.intentTrace.clear === 'function') BlueprintLens.intentTrace.clear({ announce: false });
+        if (BlueprintLens.focus && typeof BlueprintLens.focus.clear === 'function') {
+          BlueprintLens.focus.clear({ updateUrl: false, preserveView: true });
         }
-        if (Archify.finder && Archify.finder.isOpen()) Archify.finder.close({ restoreFocus: false });
-        if (Archify.radar && Archify.radar.isOpen()) Archify.radar.close({ restoreFocus: false });
+        if (BlueprintLens.finder && BlueprintLens.finder.isOpen()) BlueprintLens.finder.close({ restoreFocus: false });
+        if (BlueprintLens.radar && BlueprintLens.radar.isOpen()) BlueprintLens.radar.close({ restoreFocus: false });
         mode = 'source';
         panel.hidden = false;
         panel.setAttribute('data-state', 'source');
@@ -12659,8 +12659,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       function openFinder() {
         var context = finderContext();
-        if (!context || !Archify.finder) return false;
-        return Archify.finder.open({ context: context });
+        if (!context || !BlueprintLens.finder) return false;
+        return BlueprintLens.finder.open({ context: context });
       }
       function fallbackCopy(value) {
         var field = document.createElement('textarea');
@@ -12817,7 +12817,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        Two selected kinds compare only direct cross-kind relationships while
        preserving the full diagram as a dimmed spatial reference.
        ============================================================ */
-    Archify.semanticLens = (function () {
+    BlueprintLens.semanticLens = (function () {
       var html = document.documentElement;
       var container = document.querySelector('.diagram-container');
       var svg = container.querySelector(':scope > svg');
@@ -13262,14 +13262,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       function prepareForLens() {
         clearLegendPreview();
-        if (Archify.focus && typeof Archify.focus.clear === 'function') {
-          Archify.focus.clear({ updateUrl: false, preserveView: true });
+        if (BlueprintLens.focus && typeof BlueprintLens.focus.clear === 'function') {
+          BlueprintLens.focus.clear({ updateUrl: false, preserveView: true });
         }
-        if (Archify.routeProbe && typeof Archify.routeProbe.clear === 'function') {
-          Archify.routeProbe.clear({ updateUrl: false, restoreFocus: false });
+        if (BlueprintLens.routeProbe && typeof BlueprintLens.routeProbe.clear === 'function') {
+          BlueprintLens.routeProbe.clear({ updateUrl: false, restoreFocus: false });
         }
-        if (Archify.intentTrace && typeof Archify.intentTrace.clear === 'function') {
-          Archify.intentTrace.clear({ announce: false });
+        if (BlueprintLens.intentTrace && typeof BlueprintLens.intentTrace.clear === 'function') {
+          BlueprintLens.intentTrace.clear({ announce: false });
         }
       }
       function select(kind, options) {
@@ -13298,10 +13298,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         options = options || {};
         if (html.getAttribute('data-embed') === 'true') return false;
         lensOpener = options.opener || trigger;
-        if (Archify.exportMenu && Archify.exportMenu.isOpen()) Archify.exportMenu.close(false);
-        if (Archify.finder && Archify.finder.isOpen()) Archify.finder.close({ restoreFocus: false });
-        if (Archify.radar && Archify.radar.isOpen()) Archify.radar.close({ restoreFocus: false });
-        if (Archify.guide && Archify.guide.isOpen()) Archify.guide.close({ restoreFocus: false });
+        if (BlueprintLens.exportMenu && BlueprintLens.exportMenu.isOpen()) BlueprintLens.exportMenu.close(false);
+        if (BlueprintLens.finder && BlueprintLens.finder.isOpen()) BlueprintLens.finder.close({ restoreFocus: false });
+        if (BlueprintLens.radar && BlueprintLens.radar.isOpen()) BlueprintLens.radar.close({ restoreFocus: false });
+        if (BlueprintLens.guide && BlueprintLens.guide.isOpen()) BlueprintLens.guide.close({ restoreFocus: false });
         renderKinds();
         panel.hidden = false;
         trigger.setAttribute('aria-expanded', 'true');
@@ -13324,8 +13324,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         renderKinds();
         status.textContent = viewerText('viewer.lens.choose');
         if (options.updateUrl !== false) updateHash();
-        if (options.preserveView !== true && Archify.view && typeof Archify.view.reset === 'function') {
-          Archify.view.reset({ automatic: true });
+        if (options.preserveView !== true && BlueprintLens.view && typeof BlueprintLens.view.reset === 'function') {
+          BlueprintLens.view.reset({ automatic: true });
         }
         if (options.closePanel === true) close({ restoreFocus: false });
         return false;
@@ -13490,7 +13490,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        Probe, Semantic Radar, Semantic Lens, Presentation, theme, export, and
        camera without adding a second command implementation or SVG state.
        ============================================================ */
-    Archify.guide = (function () {
+    BlueprintLens.guide = (function () {
       var html = document.documentElement;
       var container = document.querySelector('.diagram-container');
       var svg = container.querySelector(':scope > svg');
@@ -13542,13 +13542,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       function open() {
         if (html.getAttribute('data-embed') === 'true') return false;
-        if (Archify.semanticLens && typeof Archify.semanticLens.clearPreview === 'function') Archify.semanticLens.clearPreview();
-        if (Archify.exportMenu && Archify.exportMenu.isOpen()) Archify.exportMenu.close(false);
-        if (Archify.finder && Archify.finder.isOpen()) Archify.finder.close({ restoreFocus: false });
-        if (Archify.radar && Archify.radar.isOpen()) Archify.radar.close({ restoreFocus: false });
-        if (Archify.semanticLens && Archify.semanticLens.isOpen()) Archify.semanticLens.close({ restoreFocus: false });
-        if (Archify.routeProbe && Archify.routeProbe.isJourneyPlaying && Archify.routeProbe.isJourneyPlaying()) {
-          Archify.routeProbe.pauseJourney({ preserveElapsed: true, reason: 'guide' });
+        if (BlueprintLens.semanticLens && typeof BlueprintLens.semanticLens.clearPreview === 'function') BlueprintLens.semanticLens.clearPreview();
+        if (BlueprintLens.exportMenu && BlueprintLens.exportMenu.isOpen()) BlueprintLens.exportMenu.close(false);
+        if (BlueprintLens.finder && BlueprintLens.finder.isOpen()) BlueprintLens.finder.close({ restoreFocus: false });
+        if (BlueprintLens.radar && BlueprintLens.radar.isOpen()) BlueprintLens.radar.close({ restoreFocus: false });
+        if (BlueprintLens.semanticLens && BlueprintLens.semanticLens.isOpen()) BlueprintLens.semanticLens.close({ restoreFocus: false });
+        if (BlueprintLens.routeProbe && BlueprintLens.routeProbe.isJourneyPlaying && BlueprintLens.routeProbe.isJourneyPlaying()) {
+          BlueprintLens.routeProbe.pauseJourney({ preserveElapsed: true, reason: 'guide' });
         }
         returnFocus = document.activeElement;
         renderFacts();
@@ -13568,17 +13568,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function execute(action) {
         feedback.textContent = '';
         close({ restoreFocus: false });
-        if (action === 'find') return Archify.finder.open();
-        if (action === 'route') return Archify.routeProbe.begin({ focusNode: true });
-        if (action === 'map') return Archify.radar.open();
-        if (action === 'lens') return Archify.semanticLens.open();
-        if (action === 'present') return Archify.presentation.enter();
-        if (action === 'export') return Archify.exportMenu.open();
-        if (action === 'theme') return Archify.theme.toggle();
-        if (action === 'preset') return Archify.preset.cycle();
-        if (action === 'reset') return Archify.view.reset();
-        if (action === 'zoom-in') return Archify.view.zoomIn();
-        if (action === 'zoom-out') return Archify.view.zoomOut();
+        if (action === 'find') return BlueprintLens.finder.open();
+        if (action === 'route') return BlueprintLens.routeProbe.begin({ focusNode: true });
+        if (action === 'map') return BlueprintLens.radar.open();
+        if (action === 'lens') return BlueprintLens.semanticLens.open();
+        if (action === 'present') return BlueprintLens.presentation.enter();
+        if (action === 'export') return BlueprintLens.exportMenu.open();
+        if (action === 'theme') return BlueprintLens.theme.toggle();
+        if (action === 'preset') return BlueprintLens.preset.cycle();
+        if (action === 'reset') return BlueprintLens.view.reset();
+        if (action === 'zoom-in') return BlueprintLens.view.zoomIn();
+        if (action === 'zoom-out') return BlueprintLens.view.zoomOut();
         return false;
       }
       function actionForKey(key) {
@@ -13674,72 +13674,72 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (e.defaultPrevented) return;
       var t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-      if (Archify.preset && Archify.preset.isOpen() && e.key !== 'Escape' && e.key !== 's' && e.key !== 'S') {
-        Archify.preset.close(false);
+      if (BlueprintLens.preset && BlueprintLens.preset.isOpen() && e.key !== 'Escape' && e.key !== 's' && e.key !== 'S') {
+        BlueprintLens.preset.close(false);
       }
       if (e.key === '?') {
         e.preventDefault();
-        Archify.guide.toggle();
+        BlueprintLens.guide.toggle();
       } else if (e.key === '/') {
         e.preventDefault();
-        Archify.finder.open();
+        BlueprintLens.finder.open();
       } else if (e.key === 't' || e.key === 'T') {
         e.preventDefault();
-        Archify.theme.toggle();
+        BlueprintLens.theme.toggle();
       } else if (e.key === 's' || e.key === 'S') {
         e.preventDefault();
-        Archify.preset.cycle();
+        BlueprintLens.preset.cycle();
       } else if (e.key === 'e' || e.key === 'E') {
         e.preventDefault();
-        if (!Archify.exportMenu.isOpen()) Archify.exportMenu.open();
+        if (!BlueprintLens.exportMenu.isOpen()) BlueprintLens.exportMenu.open();
       } else if (e.key === 'f' || e.key === 'F') {
         e.preventDefault();
-        Archify.presentation.toggle();
+        BlueprintLens.presentation.toggle();
       } else if (e.key === 'm' || e.key === 'M') {
         e.preventDefault();
-        Archify.radar.toggle();
+        BlueprintLens.radar.toggle();
       } else if (e.key === 'l' || e.key === 'L') {
         e.preventDefault();
-        Archify.semanticLens.toggle();
+        BlueprintLens.semanticLens.toggle();
       } else if (e.key === 'r' || e.key === 'R') {
         e.preventDefault();
-        Archify.routeProbe.toggle({ focusNode: true });
+        BlueprintLens.routeProbe.toggle({ focusNode: true });
       } else if (e.key === '+' || e.key === '=') {
         e.preventDefault();
-        Archify.view.zoomIn();
+        BlueprintLens.view.zoomIn();
       } else if (e.key === '-') {
         e.preventDefault();
-        Archify.view.zoomOut();
+        BlueprintLens.view.zoomOut();
       } else if (e.key === '0') {
         e.preventDefault();
-        Archify.view.reset();
-      } else if (e.key === 'Escape' && Archify.preset.isOpen()) {
+        BlueprintLens.view.reset();
+      } else if (e.key === 'Escape' && BlueprintLens.preset.isOpen()) {
         e.preventDefault();
-        Archify.preset.close(true);
-      } else if (e.key === 'Escape' && Archify.semanticLens.isOpen()) {
+        BlueprintLens.preset.close(true);
+      } else if (e.key === 'Escape' && BlueprintLens.semanticLens.isOpen()) {
         e.preventDefault();
-        Archify.semanticLens.close({ restoreFocus: true });
-      } else if (e.key === 'Escape' && Archify.semanticLens.active()) {
+        BlueprintLens.semanticLens.close({ restoreFocus: true });
+      } else if (e.key === 'Escape' && BlueprintLens.semanticLens.active()) {
         e.preventDefault();
-        Archify.semanticLens.clear({ preserveView: true });
-      } else if (e.key === 'Escape' && Archify.guide.isOpen()) {
+        BlueprintLens.semanticLens.clear({ preserveView: true });
+      } else if (e.key === 'Escape' && BlueprintLens.guide.isOpen()) {
         e.preventDefault();
-        Archify.guide.close({ restoreFocus: true });
-      } else if (e.key === 'Escape' && Archify.radar.isOpen()) {
+        BlueprintLens.guide.close({ restoreFocus: true });
+      } else if (e.key === 'Escape' && BlueprintLens.radar.isOpen()) {
         e.preventDefault();
-        Archify.radar.close({ restoreFocus: true });
-      } else if (e.key === 'Escape' && Archify.routeProbe.active()) {
+        BlueprintLens.radar.close({ restoreFocus: true });
+      } else if (e.key === 'Escape' && BlueprintLens.routeProbe.active()) {
         e.preventDefault();
-        Archify.routeProbe.escape({ restoreFocus: true });
-      } else if (e.key === 'Escape' && Archify.intentTrace.active()) {
+        BlueprintLens.routeProbe.escape({ restoreFocus: true });
+      } else if (e.key === 'Escape' && BlueprintLens.intentTrace.active()) {
         e.preventDefault();
-        Archify.intentTrace.clear();
-      } else if (e.key === 'Escape' && Archify.focus.active()) {
+        BlueprintLens.intentTrace.clear();
+      } else if (e.key === 'Escape' && BlueprintLens.focus.active()) {
         e.preventDefault();
-        Archify.focus.clear({ restoreFocus: true });
-      } else if (e.key === 'Escape' && Archify.presentation.active()) {
+        BlueprintLens.focus.clear({ restoreFocus: true });
+      } else if (e.key === 'Escape' && BlueprintLens.presentation.active()) {
         e.preventDefault();
-        Archify.presentation.exit();
+        BlueprintLens.presentation.exit();
       }
     });
   </script>

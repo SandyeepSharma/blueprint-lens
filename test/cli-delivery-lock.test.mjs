@@ -23,7 +23,7 @@ function deliveryLockPath(file) {
       directory = path.dirname(artifact);
     }
   }
-  return path.join(directory, '.archify-delivery-lock.json');
+  return path.join(directory, '.blueprint-lens-delivery-lock.json');
 }
 
 function legacyDeliveryLockPath(file) {
@@ -32,7 +32,7 @@ function legacyDeliveryLockPath(file) {
 
 function deliveryStagingEntries(directory) {
   return fs.readdirSync(directory, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && entry.name.startsWith('.archify-delivery-'))
+    .filter((entry) => entry.isDirectory() && entry.name.startsWith('.blueprint-lens-delivery-'))
     .map((entry) => entry.name)
     .sort();
 }
@@ -132,7 +132,7 @@ fs.renameSync = (source, target) => {
   if (${JSON.stringify(failureMode)} !== 'journal-read'
       && pairCommitted
       && String(source) === ${JSON.stringify(deliveryPendingPath(out))}
-      && path.basename(path.dirname(String(target))).startsWith('.archify-remove-')) {
+      && path.basename(path.dirname(String(target))).startsWith('.blueprint-lens-remove-')) {
     throw Object.assign(new Error('injected journal finalization failure'), { code: 'EACCES' });
   }
   return renameSync(source, target);
@@ -273,7 +273,7 @@ test('cli: uncertain delivery lock owners preserve every shared path', () => {
     fs.mkdirSync(root);
     const out = path.join(root, 'artifact.html');
     const lockPath = deliveryLockPath(out);
-    const stage = path.join(root, '.archify-delivery-existing-attempt');
+    const stage = path.join(root, '.blueprint-lens-delivery-existing-attempt');
     fs.mkdirSync(stage);
     const files = new Map([
       [out, '<!doctype html><title>existing artifact</title>\n'],
@@ -327,9 +327,9 @@ const unlinkSync = fs.unlinkSync;
 fs.unlinkSync = (target, ...args) => {
   const result = unlinkSync(target, ...args);
   const parent = path.dirname(String(target));
-  const retirementDirectory = path.basename(parent).startsWith('.archify-provenance-')
-    || (path.basename(parent).startsWith('.archify-remove-')
-      && path.basename(path.dirname(parent)).startsWith('.archify-provenance-'));
+  const retirementDirectory = path.basename(parent).startsWith('.blueprint-lens-provenance-')
+    || (path.basename(parent).startsWith('.blueprint-lens-remove-')
+      && path.basename(path.dirname(parent)).startsWith('.blueprint-lens-provenance-'));
   if (path.basename(String(target)) === ${JSON.stringify(path.basename(pendingPath))}
       && retirementDirectory) {
     process.exit(86);
@@ -501,7 +501,7 @@ await import(${JSON.stringify(pathToFileURL(cli).href)});
 import fs from 'node:fs';
 const mkdtempSync = fs.mkdtempSync;
 fs.mkdtempSync = (prefix, options) => {
-  if (String(prefix).endsWith('.archify-delivery-')) {
+  if (String(prefix).endsWith('.blueprint-lens-delivery-')) {
     const error = new Error('injected candidate setup failure');
     error.code = 'EACCES';
     throw error;
@@ -550,7 +550,7 @@ test('cli: portable delivery lock: a stale entry is preserved when a pre-lock fa
 import fs from 'node:fs';
 const mkdtempSync = fs.mkdtempSync;
 fs.mkdtempSync = (prefix, options) => {
-  if (String(prefix).endsWith('.archify-delivery-')) {
+  if (String(prefix).endsWith('.blueprint-lens-delivery-')) {
     const error = new Error('injected candidate setup failure');
     error.code = 'EACCES';
     throw error;
@@ -702,7 +702,7 @@ let replaced = false;
 fs.linkSync = (source, target) => {
   const result = linkSync(source, target);
   if (!replaced && String(target) === ${JSON.stringify(pendingPath)}
-      && path.basename(path.dirname(String(source))).startsWith('.archify-provenance-')) {
+      && path.basename(path.dirname(String(source))).startsWith('.blueprint-lens-provenance-')) {
     replaced = true;
     renameSync(${JSON.stringify(lockPath)}, ${JSON.stringify(`${lockPath}.lost-owner`)});
     writeFileSync(${JSON.stringify(lockPath)}, ${JSON.stringify(successorLock)});
@@ -754,7 +754,7 @@ fs.writeFileSync = (file, ...args) => {
   const result = writeFileSync(file, ...args);
   if (!successorInstalled
       && path.basename(String(file)) === ${JSON.stringify(path.basename(provenancePath))}
-      && path.basename(path.dirname(String(file))).startsWith('.archify-provenance-')) {
+      && path.basename(path.dirname(String(file))).startsWith('.blueprint-lens-provenance-')) {
     successorInstalled = true;
     renameSync(${JSON.stringify(lockPath)}, ${JSON.stringify(`${lockPath}.owner-a`)});
     writeFileSync(${JSON.stringify(lockPath)}, ${JSON.stringify(successor.lock)}, { flag: 'wx' });
@@ -806,7 +806,7 @@ let replaced = false;
 fs.writeFileSync = (file, ...args) => {
   const result = writeFileSync(file, ...args);
   if (!replaced && path.basename(String(file)) === ${JSON.stringify(path.basename(pendingPath))}
-      && path.basename(path.dirname(String(file))).startsWith('.archify-provenance-')) {
+      && path.basename(path.dirname(String(file))).startsWith('.blueprint-lens-provenance-')) {
     replaced = true;
     renameSync(${JSON.stringify(lockPath)}, ${JSON.stringify(`${lockPath}.owner-a`)});
     writeFileSync(${JSON.stringify(lockPath)}, ${JSON.stringify(successor.lock)}, { flag: 'wx' });
@@ -844,7 +844,7 @@ test('cli: portable delivery lock: journal publish preserves a final-window clai
   const claimant = '{"claimant":"journal-final-window"}\n';
   const identityFile = path.join(tmp, 'journal-final-window-identity.json');
   const priorJournalStaging = fs.readdirSync(path.dirname(out))
-    .filter((name) => name.startsWith('.archify-provenance-'))
+    .filter((name) => name.startsWith('.blueprint-lens-provenance-'))
     .sort();
   const wrapper = path.join(tmp, 'journal-final-window-claimant.mjs');
   fs.writeFileSync(wrapper, `
@@ -854,7 +854,7 @@ const linkSync = fs.linkSync;
 let injected = false;
 fs.linkSync = (source, target) => {
   if (!injected && String(target) === ${JSON.stringify(pendingPath)}
-      && path.basename(path.dirname(String(source))).startsWith('.archify-provenance-')) {
+      && path.basename(path.dirname(String(source))).startsWith('.blueprint-lens-provenance-')) {
     injected = true;
     fs.writeFileSync(target, ${JSON.stringify(claimant)}, { flag: 'wx' });
     const identity = fs.lstatSync(target, { bigint: true });
@@ -886,7 +886,7 @@ await import(${JSON.stringify(pathToFileURL(cli).href)});
   assert.equal(fs.existsSync(lockPath), true);
   assert.deepEqual(
     fs.readdirSync(path.dirname(out))
-      .filter((name) => name.startsWith('.archify-provenance-'))
+      .filter((name) => name.startsWith('.blueprint-lens-provenance-'))
       .sort(),
     priorJournalStaging,
   );
@@ -902,7 +902,7 @@ test('cli: portable delivery lock: journal candidate retirement preserves a repl
   const claimantIdentityFile = path.join(tmp, 'journal-candidate-retirement-identity.json');
   const displacedCandidate = path.join(tmp, 'journal-candidate-retirement-displaced');
   const priorStaging = fs.readdirSync(path.dirname(out))
-    .filter((name) => name.startsWith('.archify-provenance-'))
+    .filter((name) => name.startsWith('.blueprint-lens-provenance-'))
     .sort();
   const wrapper = path.join(tmp, 'replace-journal-candidate-at-retirement.mjs');
   fs.writeFileSync(wrapper, `
@@ -914,7 +914,7 @@ const writeFileSync = fs.writeFileSync;
 let replaced = false;
 const isCandidate = (file) => (
   path.basename(String(file)) === ${JSON.stringify(candidateName)}
-  && path.basename(path.dirname(String(file))).startsWith('.archify-provenance-')
+  && path.basename(path.dirname(String(file))).startsWith('.blueprint-lens-provenance-')
 );
 const replaceCandidate = (file) => {
   replaced = true;
@@ -933,7 +933,7 @@ fs.unlinkSync = (file, ...args) => {
 fs.renameSync = (source, target, ...args) => {
   if (!replaced
       && isCandidate(source)
-      && path.basename(path.dirname(String(target))).startsWith('.archify-remove-')) {
+      && path.basename(path.dirname(String(target))).startsWith('.blueprint-lens-remove-')) {
     replaceCandidate(source);
   }
   return renameSync(source, target, ...args);
@@ -945,7 +945,7 @@ await import(${JSON.stringify(pathToFileURL(cli).href)});
   const failed = spawnSync(process.execPath, [wrapper], { cwd: skillRoot, encoding: 'utf8' });
   assert.equal(failed.status, 1, failed.stderr || failed.stdout);
   const staging = fs.readdirSync(path.dirname(out))
-    .filter((name) => name.startsWith('.archify-provenance-'))
+    .filter((name) => name.startsWith('.blueprint-lens-provenance-'))
     .filter((name) => !priorStaging.includes(name));
   assert.equal(staging.length, 1, failed.stderr || failed.stdout);
   const candidate = path.join(path.dirname(out), staging[0], candidateName);
@@ -980,7 +980,7 @@ const linkSync = fs.linkSync;
 let injected = false;
 fs.linkSync = (source, target) => {
   if (!injected && String(target) === ${JSON.stringify(pendingPath)}
-      && path.basename(path.dirname(String(source))).startsWith('.archify-provenance-')) {
+      && path.basename(path.dirname(String(source))).startsWith('.blueprint-lens-provenance-')) {
     injected = true;
     fs.writeFileSync(target, ${JSON.stringify(claimant)}, { flag: 'wx' });
     const identity = fs.lstatSync(target, { bigint: true });
@@ -1092,7 +1092,7 @@ const renameSync = fs.renameSync;
 let injected = false;
 fs.renameSync = (source, target) => {
   if (!injected && String(source) === ${JSON.stringify(publicPath)}
-      && path.basename(path.dirname(String(target))).startsWith('.archify-remove-')) {
+      && path.basename(path.dirname(String(target))).startsWith('.blueprint-lens-remove-')) {
     injected = true;
     renameSync(source, ${JSON.stringify(displacedOwner)});
     fs.writeFileSync(source, ${JSON.stringify(successor)}, { flag: 'wx' });
@@ -1153,7 +1153,7 @@ let replaced = false;
 fs.linkSync = (source, target) => {
   const result = linkSync(source, target);
   if (!replaced && String(target) === ${JSON.stringify(provenancePath)}
-      && path.basename(path.dirname(String(source))).startsWith('.archify-provenance-')) {
+      && path.basename(path.dirname(String(source))).startsWith('.blueprint-lens-provenance-')) {
     replaced = true;
     renameSync(${JSON.stringify(lockPath)}, ${JSON.stringify(`${lockPath}.owner-a`)});
     writeFileSync(${JSON.stringify(lockPath)}, ${JSON.stringify(successor.lock)}, { flag: 'wx' });
@@ -1205,7 +1205,7 @@ let replaced = false;
 fs.writeFileSync = (file, ...args) => {
   const result = writeFileSync(file, ...args);
   if (!replaced && path.basename(String(file)) === 'delivery-provenance.json'
-      && path.basename(path.dirname(String(file))).startsWith('.archify-delivery-')) {
+      && path.basename(path.dirname(String(file))).startsWith('.blueprint-lens-delivery-')) {
     replaced = true;
     renameSync(${JSON.stringify(lockPath)}, ${JSON.stringify(`${lockPath}.owner-a`)});
     writeFileSync(${JSON.stringify(lockPath)}, ${JSON.stringify(successor.lock)}, { flag: 'wx' });
@@ -1259,7 +1259,7 @@ const linkSync = fs.linkSync;
 let replaced = false;
 fs.linkSync = (source, target) => {
   if (!replaced && path.basename(String(source)) === 'delivery-provenance.json'
-      && path.basename(path.dirname(String(source))).startsWith('.archify-delivery-')) {
+      && path.basename(path.dirname(String(source))).startsWith('.blueprint-lens-delivery-')) {
     replaced = true;
     renameSync(${JSON.stringify(lockPath)}, ${JSON.stringify(`${lockPath}.owner-a`)});
     writeFileSync(${JSON.stringify(lockPath)}, ${JSON.stringify(successor.lock)}, { flag: 'wx' });
@@ -1322,7 +1322,7 @@ let replaced = false;
 fs.linkSync = (source, target) => {
   const result = linkSync(source, target);
   if (!replaced && path.basename(String(source)) === 'delivery-provenance.json'
-      && path.basename(path.dirname(String(source))).startsWith('.archify-delivery-')) {
+      && path.basename(path.dirname(String(source))).startsWith('.blueprint-lens-delivery-')) {
     replaced = true;
     renameSync(${JSON.stringify(lockPath)}, ${JSON.stringify(`${lockPath}.owner-a`)});
     writeFileSync(${JSON.stringify(lockPath)}, ${JSON.stringify(successor.lock)}, { flag: 'wx' });
@@ -1382,7 +1382,7 @@ let replaced = false;
 fs.renameSync = (source, target) => {
   const result = renameSync(source, target);
   if (String(source) === ${JSON.stringify(pendingPath)}
-      && path.basename(path.dirname(String(target))).startsWith('.archify-remove-')) {
+      && path.basename(path.dirname(String(target))).startsWith('.blueprint-lens-remove-')) {
     journalFinalized = true;
   }
   return result;
@@ -1451,7 +1451,7 @@ let journalRecreated = false;
 fs.renameSync = (source, target) => {
   const result = renameSync(source, target);
   if (String(source) === ${JSON.stringify(pendingPath)}
-      && path.basename(path.dirname(String(target))).startsWith('.archify-remove-')) {
+      && path.basename(path.dirname(String(target))).startsWith('.blueprint-lens-remove-')) {
     journalFinalized = true;
   }
   return result;
@@ -1503,7 +1503,7 @@ import path from 'node:path';
 const renameSync = fs.renameSync;
 fs.renameSync = (source, target) => {
   if (String(source) === ${JSON.stringify(lockPath)}
-      && path.basename(path.dirname(String(target))).startsWith('.archify-remove-')) {
+      && path.basename(path.dirname(String(target))).startsWith('.blueprint-lens-remove-')) {
     throw Object.assign(new Error('injected lock release failure'), { code: 'EACCES' });
   }
   return renameSync(source, target);
@@ -1556,7 +1556,7 @@ syncBuiltinESMExports();
 const renameSync = fs.renameSync;
 fs.renameSync = (source, target) => {
   if (String(source) === ${JSON.stringify(lockPath)}
-      && path.basename(path.dirname(String(target))).startsWith('.archify-remove-')) {
+      && path.basename(path.dirname(String(target))).startsWith('.blueprint-lens-remove-')) {
     throw Object.assign(new Error('injected failure-path lock release error'), { code: 'EACCES' });
   }
   return renameSync(source, target);
@@ -1604,7 +1604,7 @@ syncBuiltinESMExports();
 const renameSync = fs.renameSync;
 fs.renameSync = (source, target) => {
   if (String(source) === ${JSON.stringify(lockPath)}
-      && path.basename(path.dirname(String(target))).startsWith('.archify-remove-')) {
+      && path.basename(path.dirname(String(target))).startsWith('.blueprint-lens-remove-')) {
     throw Object.assign(new Error('injected final lock release failure'), { code: 'EACCES' });
   }
   return renameSync(source, target);
@@ -1696,7 +1696,7 @@ import path from 'node:path';
 const renameSync = fs.renameSync;
 fs.renameSync = (source, target) => {
   if (String(source) === ${JSON.stringify(lockPath)}
-      && path.basename(path.dirname(String(target))).startsWith('.archify-remove-')) {
+      && path.basename(path.dirname(String(target))).startsWith('.blueprint-lens-remove-')) {
     throw Object.assign(new Error('injected lock release failure'), { code: 'EACCES' });
   }
   return renameSync(source, target);
@@ -1727,7 +1727,7 @@ import path from 'node:path';
 const rmdirSync = fs.rmdirSync.bind(fs);
 let claimed = false;
 fs.rmdirSync = (directory, ...args) => {
-  if (!claimed && path.basename(String(directory)).startsWith('.archify-delivery-')) {
+  if (!claimed && path.basename(String(directory)).startsWith('.blueprint-lens-delivery-')) {
     claimed = true;
     fs.writeFileSync(path.join(directory, 'unknown-claimant.txt'), 'preserve delivery claimant');
   }
@@ -1743,7 +1743,7 @@ await import(${JSON.stringify(pathToFileURL(cli).href)});
   assert.equal(JSON.parse(delivered.stdout).ok, true);
   assert.match(delivered.stderr, /Warning: could not remove delivery staging directory/);
   const recoveryRoot = fs.readdirSync(path.dirname(out), { withFileTypes: true })
-    .find((entry) => entry.isDirectory() && entry.name.startsWith('.archify-staging-remove-'));
+    .find((entry) => entry.isDirectory() && entry.name.startsWith('.blueprint-lens-staging-remove-'));
   assert.ok(recoveryRoot);
   const staging = deliveryStagingEntries(path.join(path.dirname(out), recoveryRoot.name))
     .find((entry) => !stagingBefore.has(entry));
@@ -1772,8 +1772,8 @@ const rmdirSync = fs.rmdirSync.bind(fs);
 let injected = false;
 fs.rmdirSync = (directory, ...args) => {
   if (!injected
-      && path.basename(path.dirname(String(directory))).startsWith('.archify-staging-remove-')
-      && path.basename(String(directory)).startsWith('.archify-delivery-')) {
+      && path.basename(path.dirname(String(directory))).startsWith('.blueprint-lens-staging-remove-')
+      && path.basename(String(directory)).startsWith('.blueprint-lens-delivery-')) {
     injected = true;
     throw Object.assign(new Error('simulated remote deletion visibility delay'), { code: 'ENOTEMPTY' });
   }
@@ -1793,7 +1793,7 @@ fs.writeFileSync(${JSON.stringify(observation)}, JSON.stringify({ injected }));
   assert.deepEqual(deliveryStagingEntries(path.dirname(out)), []);
   assert.deepEqual(
     fs.readdirSync(path.dirname(out))
-      .filter((entry) => entry.startsWith('.archify-staging-remove-')),
+      .filter((entry) => entry.startsWith('.blueprint-lens-staging-remove-')),
     [],
   );
 });
@@ -1810,7 +1810,7 @@ import path from 'node:path';
 const readdirSync = fs.readdirSync.bind(fs);
 let injected = false;
 fs.readdirSync = (directory, ...args) => {
-  if (!injected && path.basename(String(directory)).startsWith('.archify-delivery-')) {
+  if (!injected && path.basename(String(directory)).startsWith('.blueprint-lens-delivery-')) {
     injected = true;
     return ['recently-deleted-entry.tmp'];
   }
@@ -1864,7 +1864,7 @@ fs.closeSync = (descriptor) => {
 };
 fs.unlinkSync = (file) => {
   const parent = path.dirname(String(file));
-  if (path.basename(parent).startsWith('.archify-remove-')) {
+  if (path.basename(parent).startsWith('.blueprint-lens-remove-')) {
     const key = identity(fs.lstatSync(file, { bigint: true }));
     pendingDirectories.set(parent, key);
     const owners = [...handles.values()].filter((owner) => owner.identity === key);
@@ -1903,7 +1903,7 @@ fs.writeFileSync(${JSON.stringify(observation)}, JSON.stringify({
   assert.equal(observed.remainingHandles, 0);
   assert.deepEqual(observed.pendingDirectories, []);
   assert.equal(delivered.stderr, '');
-  assert.deepEqual(fs.readdirSync(directory).filter((name) => name.startsWith('.archify-')), []);
+  assert.deepEqual(fs.readdirSync(directory).filter((name) => name.startsWith('.blueprint-lens-')), []);
 });
 
 test('cli: repeated lock handle identity failures close the descriptor, remove only the owned lock, and permit retry', () => {
@@ -2054,7 +2054,7 @@ if (mode === 'cleanup-failure') {
   const renameSync = fs.renameSync;
   fs.renameSync = (source, target) => {
     if (String(source) === ${JSON.stringify(lockPath)}
-        && path.basename(path.dirname(String(target))).startsWith('.archify-remove-')) {
+        && path.basename(path.dirname(String(target))).startsWith('.blueprint-lens-remove-')) {
       throw Object.assign(new Error('injected lock cleanup failure'), { code: 'EACCES' });
     }
     return renameSync(source, target);
@@ -2162,7 +2162,7 @@ fs.linkSync = (source, target) => {
   const result = linkSync(source, target);
   if (!successorInstalled && initializationFailed
       && String(target) === ${JSON.stringify(provenancePath)}
-      && path.basename(path.dirname(String(source))).startsWith('.archify-provenance-')) {
+      && path.basename(path.dirname(String(source))).startsWith('.blueprint-lens-provenance-')) {
     successorInstalled = true;
     renameSync(${JSON.stringify(lockPath)}, ${JSON.stringify(`${lockPath}.owner-a`)});
     writeFileSync(${JSON.stringify(lockPath)}, ${JSON.stringify(successor.lock)}, { flag: 'wx' });
@@ -2209,7 +2209,7 @@ test('cli: portable delivery lock: a raw acquisition error does not obscure the 
 });
 
 test('cli: delivery lock cannot replace its input specification', () => {
-  const input = path.join(tmp, '.archify-delivery-lock.json');
+  const input = path.join(tmp, '.blueprint-lens-delivery-lock.json');
   const source = fs.readFileSync(path.join(skillRoot, 'examples/agent-tool-call.workflow.json'));
   fs.writeFileSync(input, source);
   const out = path.join(tmp, 'lock-input-alias.html');
@@ -2554,7 +2554,7 @@ test('cli: a failed provenance marker write and invalidation still leave a fail-
 import fs from 'node:fs';
 const linkSync = fs.linkSync;
 fs.linkSync = (source, target) => {
-  if (String(source).includes('.archify-provenance-')
+  if (String(source).includes('.blueprint-lens-provenance-')
       && !String(source).endsWith('.previous-provenance')
       && String(target) === ${JSON.stringify(provenancePath)}) {
     const error = new Error('injected failure marker publish error');
@@ -2604,7 +2604,7 @@ test('cli: failed-provenance candidate retirement preserves a replacement claima
   const claimantIdentityFile = path.join(tmp, 'failed-provenance-retirement-identity.json');
   const displacedCandidate = path.join(tmp, 'failed-provenance-retirement-displaced');
   const priorStaging = fs.readdirSync(path.dirname(out))
-    .filter((name) => name.startsWith('.archify-provenance-'))
+    .filter((name) => name.startsWith('.blueprint-lens-provenance-'))
     .sort();
   const wrapper = path.join(tmp, 'replace-failed-provenance-candidate-at-retirement.mjs');
   fs.writeFileSync(wrapper, `
@@ -2616,7 +2616,7 @@ const writeFileSync = fs.writeFileSync;
 let replaced = false;
 const isCandidate = (file) => (
   path.basename(String(file)) === ${JSON.stringify(candidateName)}
-  && path.basename(path.dirname(String(file))).startsWith('.archify-provenance-')
+  && path.basename(path.dirname(String(file))).startsWith('.blueprint-lens-provenance-')
 );
 const replaceCandidate = (file) => {
   replaced = true;
@@ -2635,7 +2635,7 @@ fs.unlinkSync = (file, ...args) => {
 fs.renameSync = (source, target, ...args) => {
   if (!replaced
       && isCandidate(source)
-      && path.basename(path.dirname(String(target))).startsWith('.archify-remove-')) {
+      && path.basename(path.dirname(String(target))).startsWith('.blueprint-lens-remove-')) {
     replaceCandidate(source);
   }
   return renameSync(source, target, ...args);
@@ -2647,7 +2647,7 @@ await import(${JSON.stringify(pathToFileURL(cli).href)});
   const failed = spawnSync(process.execPath, [wrapper], { cwd: skillRoot, encoding: 'utf8' });
   assert.equal(failed.status, 1, failed.stderr || failed.stdout);
   const staging = fs.readdirSync(path.dirname(out))
-    .filter((name) => name.startsWith('.archify-provenance-'))
+    .filter((name) => name.startsWith('.blueprint-lens-provenance-'))
     .filter((name) => !priorStaging.includes(name));
   assert.equal(staging.length, 1, failed.stderr || failed.stdout);
   const candidate = path.join(path.dirname(out), staging[0], candidateName);
@@ -2674,7 +2674,7 @@ let injected = false;
 let stagingDirectory;
 let claimant;
 function inject(target) {
-  if (injected || !path.basename(String(target)).startsWith('.archify-provenance-')) return;
+  if (injected || !path.basename(String(target)).startsWith('.blueprint-lens-provenance-')) return;
   injected = true;
   stagingDirectory = String(target);
   fs.renameSync(stagingDirectory, stagingDirectory + '.owned');
@@ -2723,7 +2723,7 @@ const rmdirSync = fs.rmdirSync.bind(fs);
 let injected = false;
 let claimantIdentity;
 function inject(target) {
-  if (injected || !path.basename(String(target)).startsWith('.archify-delivery-')) return;
+  if (injected || !path.basename(String(target)).startsWith('.blueprint-lens-delivery-')) return;
   injected = true;
   const stagingDirectory = String(target);
   renameSync(stagingDirectory, stagingDirectory + '.owned');
@@ -2736,7 +2736,7 @@ fs.rmdirSync = (target, ...args) => {
   return rmdirSync(target, ...args);
 };
 fs.renameSync = (source, target, ...args) => {
-  if (path.basename(path.dirname(String(target))).startsWith('.archify-staging-remove-')) {
+  if (path.basename(path.dirname(String(target))).startsWith('.blueprint-lens-staging-remove-')) {
     inject(source);
   }
   return renameSync(source, target, ...args);

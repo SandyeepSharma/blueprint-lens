@@ -5,19 +5,19 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs';
+import { ChromeVisualBrowser, findChrome } from '../blueprint-lens/bin/visual-check.mjs';
 
 // Actual Chrome downloads for the #1024 filename policy: the authored
 // `.header h1` names the file in every locale; without it the complete
 // document.title is kept, suffix-like words included; `diagram` is the
 // last resort. Adapted from @BlueboxC's fork test for the same policy.
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
 
 test('Export downloads name files from the authored heading, then the complete page title', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run real-browser download checks.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run real-browser download checks.',
 }, async (t) => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-export-filename-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-export-filename-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const downloads = path.join(scratch, 'downloads');
   fs.mkdirSync(downloads);
@@ -62,17 +62,17 @@ test('Export downloads name files from the authored heading, then the complete p
     assert.equal(await run(`document.querySelector('.header h1').textContent.trim()`), title);
     assert.equal(await run('document.title'), pageTitle);
     // The heading wins over the locale's page-title decoration.
-    await download(`Archify.exportMenu.run('svg-light')`, `${headingName}-light.svg`);
+    await download(`BlueprintLens.exportMenu.run('svg-light')`, `${headingName}-light.svg`);
     // A blank heading falls back to the complete page title, decoration and all.
     await run(`document.querySelector('.header h1').textContent = '  '`);
-    await download(`Archify.exportMenu.run('svg-dark')`, `${fallbackName}-dark.svg`);
+    await download(`BlueprintLens.exportMenu.run('svg-dark')`, `${fallbackName}-dark.svg`);
   }
 
   // Without a heading, suffix-like words in the page title are authored text.
   await run(`document.querySelector('.header h1').remove(); document.title = 'Checkout Diagram'`);
-  await download(`Archify.exportMenu.run('png')`, 'checkout-diagram.png');
-  await run(`Archify.routeProbe.begin({ source: 'users', focusNode: false }); Archify.routeProbe.choose('db', { updateUrl: false })`);
-  await download('Archify.exportMenu.downloadRouteShareCard()', 'checkout-diagram-route-share-card.png');
+  await download(`BlueprintLens.exportMenu.run('png')`, 'checkout-diagram.png');
+  await run(`BlueprintLens.routeProbe.begin({ source: 'users', focusNode: false }); BlueprintLens.routeProbe.choose('db', { updateUrl: false })`);
+  await download('BlueprintLens.exportMenu.downloadRouteShareCard()', 'checkout-diagram-route-share-card.png');
   await run(`document.title = ''`);
-  await download(`Archify.exportMenu.run('svg-light')`, 'diagram-light.svg');
+  await download(`BlueprintLens.exportMenu.run('svg-light')`, 'diagram-light.svg');
 });

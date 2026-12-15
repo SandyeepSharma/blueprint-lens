@@ -1,6 +1,6 @@
-# Benchmark v2：Archify 改动前后对比
+# Benchmark v2：Blueprint Lens 改动前后对比
 
-在已有 repair-rounds benchmark 基础上，增加最终图的内容、布局、速度、成本和可选人评。本轮维护 Archify 前后版本结果的展示能力：原始测量、0–100 分项与加权总分、逐题表格和柱状图，以及可选人评。跨工具实验独立归档。第二个 PR 再通过 autodev 跑 autoresearch，进行实际性能优化与对比实验，并补充多人评分机制。
+在已有 repair-rounds benchmark 基础上，增加最终图的内容、布局、速度、成本和可选人评。本轮维护 Blueprint Lens 前后版本结果的展示能力：原始测量、0–100 分项与加权总分、逐题表格和柱状图，以及可选人评。跨工具实验独立归档。第二个 PR 再通过 autodev 跑 autoresearch，进行实际性能优化与对比实验，并补充多人评分机制。
 
 ## 看什么
 
@@ -18,11 +18,11 @@
 
 人评先按每位评分者的五项均值映射到 `25 × (均值 - 1)`，再平均不同评分者；单人结果标记 provisional，至少两名独立评分者才标记 complete。原始评分仍保留。
 
-当前 corpus 只有四道公开、人工编写的架构／流程试点题，gold 尚未独立确认。它用于检查评估链路，不代表全面覆盖。实际性能比较应冻结真实仓库任务、prompt、gold、模型配置、预算和重复次数，只改变 Archify revision。保留首次源码、每次修改、CLI 验收和最终产物，才能解释分数变化。
+当前 corpus 只有四道公开、人工编写的架构／流程试点题，gold 尚未独立确认。它用于检查评估链路，不代表全面覆盖。实际性能比较应冻结真实仓库任务、prompt、gold、模型配置、预算和重复次数，只改变 Blueprint Lens revision。保留首次源码、每次修改、CLI 验收和最终产物，才能解释分数变化。
 
 ## 加权总分
 
-分项与原始数据始终保留。指标版本 `archify-comparison-weighted-v1` 沿用试点权重：内容 45%、布局 20%、速度 10%、成本 10%、人评 15%。
+分项与原始数据始终保留。指标版本 `blueprint-lens-comparison-weighted-v1` 沿用试点权重：内容 45%、布局 20%、速度 10%、成本 10%、人评 15%。
 
 - 自动总分 = `(0.45C + 0.20L + 0.10S + 0.10K) / 0.85`，范围 0–100；无需人评。
 - 综合分 = `0.45C + 0.20L + 0.10S + 0.10K + 0.15H`，范围 0–100。有一份完成的独立人评即可计算，单人结果标为试点；未评分时为 null。
@@ -86,7 +86,7 @@ node benchmarks/diagram-quality/benchmark.mjs verify \
 增加 candidate 侧的对应 run；缺失一侧会明确显示缺失，不会被排除出计划。可选 preview 指向 PNG。历史完整性需要每次源码与原记录的摘要、时间绑定；session 应包含实际 prompt、响应和工具调用等可分享的实验记录。摘要用于核对文件一致性，不证明记录来自何处或没有遗漏。
 
 ```sh
-node benchmarks/diagram-quality/benchmark.mjs compare --plan plan.json --output /tmp/archify-comparison
+node benchmarks/diagram-quality/benchmark.mjs compare --plan plan.json --output /tmp/blueprint-lens-comparison
 ```
 
 输出 index.html、comparison.csv、comparison.json、review.html 和摘要命名的证据文件。比较会从已保存的 observation 重算规则，不重新生成图或重新观察浏览器；JSON 保留原测量身份及当前计分器身份。保留原始运行版本，不能把离线重算标作新版模型实验。重复先在同一题内平均，再对题等权平均；缺失测量使对应汇总为空。报告列出交付数、失败数、缺失数、分项差值和原始均值。
@@ -99,7 +99,7 @@ node benchmarks/diagram-quality/benchmark.mjs compare --plan plan.json --output 
 
 ```sh
 node benchmarks/diagram-quality/benchmark.mjs compare --plan plan.json \
-  --reviews reviews.json --output /tmp/archify-comparison-reviewed
+  --reviews reviews.json --output /tmp/blueprint-lens-comparison-reviewed
 ```
 
 评分绑定 taskId、artifactHash 和 rubricVersion；同一人同一 rubric 的后导入结果替换旧结果。保留原始评分文件供复核。这里没有多人在线服务。
@@ -110,7 +110,7 @@ Node 测试保护评分分母、缺失／失败、原始费用、版本与证据
 
 ```sh
 node --test test/diagram-quality-{cli,metrics,records,scoring,comparison,score-report}.test.mjs
-ARCHIFY_CHROME=/absolute/path/to/chrome node --test test/diagram-quality-e2e-browser.test.mjs
+BLUEPRINT_LENS_CHROME=/absolute/path/to/chrome node --test test/diagram-quality-e2e-browser.test.mjs
 ```
 
-[先前跨工具实验与交付失败原始材料](https://github.com/Momoyeyu/archify/blob/b75013b6e257bf1d3e6194fd3da944340a9ff7e8/docs/benchmarks/2026-10-22-peer-results/README.md)按原实验版本归档，其旧加权成绩不能当作本版本的前后性能结果。[完整实现存档](https://github.com/Momoyeyu/archify/tree/archive/benchmark-v2-full-20261023)保留拆分前代码。原 repair-rounds benchmark 保持独立。
+[先前跨工具实验与交付失败原始材料](https://github.com/Momoyeyu/blueprint-lens/blob/b75013b6e257bf1d3e6194fd3da944340a9ff7e8/docs/benchmarks/2026-10-22-peer-results/README.md)按原实验版本归档，其旧加权成绩不能当作本版本的前后性能结果。[完整实现存档](https://github.com/Momoyeyu/blueprint-lens/tree/archive/benchmark-v2-full-20261023)保留拆分前代码。原 repair-rounds benchmark 保持独立。

@@ -14,9 +14,9 @@ import {
   removeOwnedRegularFile,
   verifyAtomicOutput,
   verifyRegularFileBinding,
-} from '../archify/renderers/shared/atomic-output.mjs';
-import { validateNativeOutputPath } from '../archify/renderers/shared/output-path.mjs';
-import { validatePortablePathSet } from '../archify/renderers/shared/portable-path.mjs';
+} from '../blueprint-lens/renderers/shared/atomic-output.mjs';
+import { validateNativeOutputPath } from '../blueprint-lens/renderers/shared/output-path.mjs';
+import { validatePortablePathSet } from '../blueprint-lens/renderers/shared/portable-path.mjs';
 
 function usage() {
   console.error([
@@ -63,7 +63,7 @@ function validateArchiveOutputPath(rawOutput) {
       validateNativeOutputPath(windowsComparable, { platform: 'win32', kind: 'file' });
     }
   } catch (error) {
-    const reason = error?.archifyDiagnostics?.[0]?.evidence?.reason;
+    const reason = error?.blueprintLensDiagnostics?.[0]?.evidence?.reason;
     console.error(
       `archive output is not a valid native filesystem path${reason ? ` (${reason})` : ''}: ${JSON.stringify(rawOutput)}`,
     );
@@ -267,11 +267,11 @@ const outputNamespace = createHash('sha256')
   .slice(0, 16);
 const temporary = path.join(
   path.dirname(outputCapture.commitPath),
-  `.archify-zip-${outputNamespace}-${randomBytes(16).toString('hex')}.tmp`,
+  `.blueprint-lens-zip-${outputNamespace}-${randomBytes(16).toString('hex')}.tmp`,
 );
 const previousOutput = path.join(
   path.dirname(outputCapture.commitPath),
-  `.archify-zip-backup-${outputNamespace}-${randomBytes(16).toString('hex')}.tmp`,
+  `.blueprint-lens-zip-backup-${outputNamespace}-${randomBytes(16).toString('hex')}.tmp`,
 );
 let descriptor;
 let candidateIdentity;

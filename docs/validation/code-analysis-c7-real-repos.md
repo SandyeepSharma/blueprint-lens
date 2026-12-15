@@ -2,7 +2,7 @@
 
 Native runs recorded: 2026-11-11. Default-severity follow-up approved: 2026-11-12. Original reviewed base: `labs/code-analysis` commit `10a608a743be58ede8069959cc6e502175677d7c`. This record separates actual native tool runs, authored contract tests, illustrative prototypes and subsequent real-viewer checks. All were run against the evolving C7 working tree; earlier passing results are reused for their unchanged scope, not relabeled as final-commit or later-target-base validation. This independent draft PR is not a complete release gate or a replacement for another open proposal.
 
-The two upstream checkouts remained unchanged and clean. Their configured lint rules were retained. Tool generation ran explicitly during this validation; Archify's import/check/task paths only read the resulting files and did not execute their recorded commands.
+The two upstream checkouts remained unchanged and clean. Their configured lint rules were retained. Tool generation ran explicitly during this validation; Blueprint Lens's import/check/task paths only read the resulting files and did not execute their recorded commands.
 
 ## Source and tool identities: historical source policy
 
@@ -26,10 +26,10 @@ For every row, the native report entered `code-analysis check`, the emitted `fin
 
 For the positive Ruff `0.17.1` row:
 
-1. Native Ruff emitted 77 diagnostics, and Archify imported 77.
+1. Native Ruff emitted 77 diagnostics, and Blueprint Lens imported 77.
 2. A task for `ISC004` in `plugins/c-review/scripts/render_report.py` retained the tool, original rule, positions, captured snippet and generation command. `task --require-valid` reported valid evidence.
 3. A comment was appended only to the isolated source copy. The old task's cited line stayed available, but its whole-file/source-scope evidence changed; `task --verify --require-valid` exited 1 with `changed` evidence.
-4. Ruff was explicitly rerun using the same configurations and scope, and the generation manifest was updated. Archify reimported 77 results with `comparable: true` and four findings marked evidence-changed.
+4. Ruff was explicitly rerun using the same configurations and scope, and the generation manifest was updated. Blueprint Lens reimported 77 results with `comparable: true` and four findings marked evidence-changed.
 
 The raw Ruff JSON bytes happened to remain identical after that comment-only edit. Its report SHA therefore did not change, while the generation-time source hashes and finding evidence did. This is why the report digest is provenance, not a sufficient freshness check.
 
@@ -62,29 +62,29 @@ Use `--language py` for the Python cases. The source configuration limits AST ex
 
 The local evidence workspace contains `real-repos/tryout-ruff-0171/`. It contains a fresh copy of all 1,600 tracked upstream files at `711af095`, with unchanged file bytes, modes, configuration and symlinks. This is separate from the earlier freshness-probe copy, where a comment was intentionally appended. The original repository remains clean. That source copy, raw facts/reports, helper scripts and screenshots are **local-only**; they are not included in this change or made public by the paths below.
 
-`refresh-report.py` explicitly ran the already cached Ruff `0.17.1` executable against this clean copy, without installing packages or modifying source. It produced 77 actual diagnostics over the same 191 selected files as the original `0.17.1` scope (175 Python and 16 TOML). `source-identity.json`, `generation.json`, the native report and its manifest retain that provenance. Running Archify does not rerun Ruff; refresh the native report and manifest explicitly with `python3 "$c7_case/refresh-report.py"` after changing the copied source.
+`refresh-report.py` explicitly ran the already cached Ruff `0.17.1` executable against this clean copy, without installing packages or modifying source. It produced 77 actual diagnostics over the same 191 selected files as the original `0.17.1` scope (175 Python and 16 TOML). `source-identity.json`, `generation.json`, the native report and its manifest retain that provenance. Running Blueprint Lens does not rerun Ruff; refresh the native report and manifest explicitly with `python3 "$c7_case/refresh-report.py"` after changing the copied source.
 
 Start the ordinary local entrypoint with:
 
 ```sh
 c7_case="$C7_EVIDENCE_ROOT/real-repos/tryout-ruff-0171"
 c7_checkout="$C7_CHECKOUT"
-node "$c7_checkout/archify/bin/archify.mjs" start "$c7_case/source" \
+node "$c7_checkout/blueprint-lens/bin/blueprint-lens.mjs" start "$c7_case/source" \
   --ir "$c7_case/architecture.json" --map "$c7_case/overlay-map.json" \
   --language py --config "$c7_case/analysis.config.json" --out "$c7_case/view-live"
 ```
 
-Set `C7_EVIDENCE_ROOT` to a local validation workspace and `C7_CHECKOUT` to this repository checkout. The command reuses a prepared case; cloning this repository alone does not supply the local evidence files. Reconstruct tool reports from the fixed upstream revisions/configurations above, recording generation-time hashes as described in [External diagnostics](../../archify/modules/code-analysis/docs/EXTERNAL-DIAGNOSTICS.md#bind-a-report-to-its-actual-source). The placeholders do not imply that another machine has the original author's directories or cached executables.
+Set `C7_EVIDENCE_ROOT` to a local validation workspace and `C7_CHECKOUT` to this repository checkout. The command reuses a prepared case; cloning this repository alone does not supply the local evidence files. Reconstruct tool reports from the fixed upstream revisions/configurations above, recording generation-time hashes as described in [External diagnostics](../../blueprint-lens/modules/code-analysis/docs/EXTERNAL-DIAGNOSTICS.md#bind-a-report-to-its-actual-source). The placeholders do not imply that another machine has the original author's directories or cached executables.
 
-Open the printed localhost URL and click **Code Analysis**. The IR is a directory grouping of the actual source: five directories containing the reported diagnostics and 22 other selected directory groups. It draws no inferred runtime dependency arrows. The explicit map covers all 27 modules; `modules.excludeRoles: []` includes the tests that Ruff actually scanned, so their 19 diagnostics are also mapped. The native report and its original levels are unchanged; mapped severity depends on the case configuration. Set explicit `external.severity: "source"` when reproducing the historical 77-error presentation; omitting it now selects warning. Internal finding rules are disabled only in the Archify case configuration to keep this import-focused tryout separate from structural findings.
+Open the printed localhost URL and click **Code Analysis**. The IR is a directory grouping of the actual source: five directories containing the reported diagnostics and 22 other selected directory groups. It draws no inferred runtime dependency arrows. The explicit map covers all 27 modules; `modules.excludeRoles: []` includes the tests that Ruff actually scanned, so their 19 diagnostics are also mapped. The native report and its original levels are unchanged; mapped severity depends on the case configuration. Set explicit `external.severity: "source"` when reproducing the historical 77-error presentation; omitting it now selects warning. Internal finding rules are disabled only in the Blueprint Lens case configuration to keep this import-focused tryout separate from structural findings.
 
 `serve-validation.json` records the initial public-entrypoint HTTP/data checks, and `task.json` / `task.md` hold a source-verified real `ISC004` task. Later frontend checks used `view-live/analysis/`; the earlier `view/analysis/` still contains an older script snapshot and must not be presented as current UI evidence. A fresh invocation of the command above builds the current source into its chosen output. The localhost port is allocated at each start; the directory and command are reusable after stopping the current server.
 
-The earlier `ui-v2/architecture.json` describes Archify's C7 processing flow for an interaction prototype. Its component names and sample workflow are demonstration content. The `tryout-ruff-0171` directory map, source report and task use actual Trail of Bits source and Ruff results. The 77 remain the explicitly labeled newer-version compatibility results, while the separate canonical root-CI Ruff `0.14.13` scan remains clean.
+The earlier `ui-v2/architecture.json` describes Blueprint Lens's C7 processing flow for an interaction prototype. Its component names and sample workflow are demonstration content. The `tryout-ruff-0171` directory map, source report and task use actual Trail of Bits source and Ruff results. The 77 remain the explicitly labeled newer-version compatibility results, while the separate canonical root-CI Ruff `0.14.13` scan remains clean.
 
 The later read-only `tryout-ruff-0171/permissions-validation.json` audit also confirmed every copied tracked file's permission mode and type against upstream, every regular file's executable bit against the Git index, and 745 parent-directory modes. There were no differences. The index contains 1,508 regular non-executable files, 90 executable files and two symlinks; `core.filemode` is true. All 11 files with native `EXE001` diagnostics are index `100644` and filesystem `0644` in both upstream and copy. Their diagnostics were not introduced by losing executable bits during copying. The current C7 source hashes bind bytes rather than Unix permission metadata; a chmod-only change is outside that freshness check.
 
-A second persistent case at `real-repos/tryout-ruff-canonical/` reuses the existing actual Ruff `0.14.13` empty native report and manifest. It shares the verified unchanged source copy, but has its own IR/configuration/output and reusable startup command in `README.md` / `tryout.json`. The complete 190-file generation manifest was checked against the copy before starting. Its public `archify start` and `/analyze` output preserve zero findings, the checked `conventions/ruff` rule, verified binding and complete source coverage. This provides actual empty-report data for main-thread UI acceptance without constructing an artificial clean result.
+A second persistent case at `real-repos/tryout-ruff-canonical/` reuses the existing actual Ruff `0.14.13` empty native report and manifest. It shares the verified unchanged source copy, but has its own IR/configuration/output and reusable startup command in `README.md` / `tryout.json`. The complete 190-file generation manifest was checked against the copy before starting. Its public `blueprint-lens start` and `/analyze` output preserve zero findings, the checked `conventions/ruff` rule, verified binding and complete source coverage. This provides actual empty-report data for main-thread UI acceptance without constructing an artificial clean result.
 
 ## Real-viewer evidence after v3 acceptance
 
@@ -108,7 +108,7 @@ The following are executed authored-fixture checks, separate from the actual too
 
 | Selection | Executed result | Behavior covered |
 |---|---|---|
-| `npm --prefix archify/modules/code-analysis test` (repository root) | 578 tests; 562 passed, 16 skipped, 0 failed | Module-wide pre-follow-up evidence, including new external-map cases, captured view context, ordinary cached reload after review, UTF-8 reasons, stale review targets, artifact-write failure recovery, and existing task/comparison/overlay cases. All 16 skips require the real C6 `ARCHIFY_TEST_JSCPD` tool; no C7 case was skipped. |
+| `npm --prefix blueprint-lens/modules/code-analysis test` (repository root) | 578 tests; 562 passed, 16 skipped, 0 failed | Module-wide pre-follow-up evidence, including new external-map cases, captured view context, ordinary cached reload after review, UTF-8 reasons, stale review targets, artifact-write failure recovery, and existing task/comparison/overlay cases. All 16 skips require the real C6 `BLUEPRINT_LENS_TEST_JSCPD` tool; no C7 case was skipped. |
 | `npm test` (repository root) | 19 passed; 0 skipped | Public CLI/core smoke at that earlier working-tree state. |
 | `node --test test/external-map.test.mjs test/overlay.test.mjs test/atlas.test.mjs test/external-workflow.test.mjs test/external-serve-review.test.mjs` (module directory) | 25 passed; 0 skipped | Later focused payload, map, Atlas, CLI and HTTP checks after the first UI semantic fixes. This selection does not execute browser filtering or keyboard interaction. |
 

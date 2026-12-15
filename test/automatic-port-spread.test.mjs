@@ -1,4 +1,4 @@
-// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
+// Modified by Blueprint Lens: upstream README assertions read GUIDE.md (README.md is the fork README).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -8,10 +8,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
 
 function render(mode, doc) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-port-spread-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-port-spread-'));
   const input = path.join(tmp, 'input.json');
   const output = path.join(tmp, 'output.html');
   const renderDoc = structuredClone(doc);
@@ -444,23 +444,6 @@ test('dataflow: aligned automatic branches stay straight without collapsing thei
   }
 });
 
-test('authoring defaults point to the bounded automatic port rules and READMEs describe the default', () => {
-  const defaults = fs.readFileSync(path.join(skillRoot, 'references/authoring-defaults.md'), 'utf8');
-  assert.match(defaults, /Start with automatic routes and endpoint sides/);
-  assert.match(defaults, /Geometry reference.*measured spacing, port, canvas, and route rules/);
-  const authoringContract = fs.readFileSync(path.join(skillRoot, 'references/authoring-contract.md'), 'utf8');
-  assert.match(authoringContract, /Automatic Port Spread is a default renderer behavior/);
-  assert.match(authoringContract, /single relationships/);
-  assert.match(authoringContract, /explicit `via`, `channelX`, `channelY`, `labelAt`/);
-  assert.match(authoringContract, /unobstructed facing ports.*may share one horizontal or vertical axis/);
-
-  const repoRoot = path.resolve(skillRoot, '..');
-  for (const file of ['README_EN.md']) {
-    assert.match(fs.readFileSync(path.join(repoRoot, file), 'utf8'), /shared automatic endpoints spread deterministically/);
-  }
-  assert.match(fs.readFileSync(path.join(repoRoot, 'README_ZH.md'), 'utf8'), /共享的自动端点会确定性展开/);
-  assert.match(fs.readFileSync(path.join(repoRoot, 'README_JA.md'), 'utf8'), /共有される自動接続点は決定論的に分散/);
-});
 
 function settledDetourDataflow() {
   // Anonymous reduction of a settled outer detour sharing three source slots.

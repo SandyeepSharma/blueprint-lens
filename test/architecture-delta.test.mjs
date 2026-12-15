@@ -13,17 +13,17 @@ import {
   compareArchitecture,
   renderArchitectureDeltaHtml,
   validateArchitectureDeltaHtml,
-} from '../archify/delta/architecture-delta.mjs';
-import { applyRepairChanges } from '../archify/renderers/shared/reference-repair.mjs';
+} from '../blueprint-lens/delta/architecture-delta.mjs';
+import { applyRepairChanges } from '../blueprint-lens/renderers/shared/reference-repair.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
-const cli = path.join(skillRoot, 'bin/archify.mjs');
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
+const cli = path.join(skillRoot, 'bin/blueprint-lens.mjs');
 const baseFixture = path.join(skillRoot, 'examples/checkout-platform.base.architecture.json');
 const headFixture = path.join(skillRoot, 'examples/checkout-platform.head.architecture.json');
 const checkedArtifact = path.resolve(skillRoot, '../examples/checkout-platform-delta.html');
 const checkedReceipt = path.resolve(skillRoot, '../examples/checkout-platform-delta.receipt.json');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-delta-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-delta-'));
 
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const run = (args) => spawnSync(process.execPath, [cli, ...args], { cwd: skillRoot, encoding: 'utf8' });
@@ -44,8 +44,8 @@ function provenanceFixture() {
   const sourceDirectory = path.join(root, 'src');
   fs.mkdirSync(sourceDirectory);
   git(root, 'init');
-  git(root, 'config', 'user.name', 'Archify Tests');
-  git(root, 'config', 'user.email', 'archify@example.test');
+  git(root, 'config', 'user.name', 'Blueprint Lens Tests');
+  git(root, 'config', 'user.email', 'blueprint-lens@example.test');
   git(root, 'remote', 'add', 'origin', 'git@github.com:example/provenance-repo.git');
   fs.writeFileSync(path.join(sourceDirectory, 'service.js'), 'export const version = 1;\n');
   git(root, 'add', 'src/service.js');
@@ -674,7 +674,7 @@ test('compare CLI writes a deterministic three-state artifact and complete sidec
   const replacement = run(['compare', 'architecture', baseFixture, headFixture, first, '--json']);
   assert.equal(replacement.status, 0, replacement.stderr);
   assert.equal(
-    fs.readdirSync(tmp).some((entry) => entry.startsWith('.archify-compare-')),
+    fs.readdirSync(tmp).some((entry) => entry.startsWith('.blueprint-lens-compare-')),
     false,
     'successful replacement must remove only its identity-bound staging entries',
   );
@@ -699,7 +699,7 @@ test('compare CLI writes a deterministic three-state artifact and complete sidec
   assert.match(firstHtml, /title="After architecture explorer"/);
   assert.match(firstHtml, /id="export-svg"[^>]*>Export SVG</);
   assert.match(firstHtml, /id="share-card"[^>]*>Share Card</);
-  assert.match(firstHtml, /window\.Archify\.deltaExport = \{ canonicalSvg: canonicalDeltaSvg, shareCard/);
+  assert.match(firstHtml, /window\.BlueprintLens\.deltaExport = \{ canonicalSvg: canonicalDeltaSvg, shareCard/);
   assert.match(firstHtml, /canvas\.width = 1200;[\s\S]*canvas\.height = 630;/);
   assert.match(firstHtml, /structural-frame.*stroke:var\(--delta\)!important/);
   assert.match(firstHtml, /structural-frame.*data-delta-state="changed".*stroke-dasharray:2 3!important/);
@@ -717,7 +717,7 @@ test('compare CLI writes a deterministic three-state artifact and complete sidec
   assert.match(firstHtml, /:not\(\[data-delta-review-current\]\)/);
   assert.match(firstHtml, /--review-same-opacity:1;--review-change-opacity:1/);
   assert.match(firstHtml, /--d-focus:#006b8f/);
-  assert.match(firstHtml, /document\.querySelectorAll\('#archify-compare-receipt'\)\.length !== 1/);
+  assert.match(firstHtml, /document\.querySelectorAll\('#blueprint-lens-compare-receipt'\)\.length !== 1/);
   assert.match(firstHtml, /targetsMatch\(reviewSources\[index\], row, matches\)/);
   assert.match(firstHtml, /document\.addEventListener\('visibilitychange'/);
   assert.match(firstHtml, /window\.addEventListener\('beforeprint', overview\)/);
@@ -748,7 +748,7 @@ import path from 'node:path';
 const rmdirSync = fs.rmdirSync.bind(fs);
 let claimed = false;
 fs.rmdirSync = (directory, ...args) => {
-  if (!claimed && path.basename(String(directory)).startsWith('.archify-compare-')) {
+  if (!claimed && path.basename(String(directory)).startsWith('.blueprint-lens-compare-')) {
     claimed = true;
     fs.writeFileSync(path.join(directory, 'unknown-claimant.txt'), 'preserve compare claimant');
   }
@@ -787,7 +787,7 @@ test('compare default receipts preserve distinct HTML extension spellings only w
     assert.ok(receipts.includes('delta.receipt.json'));
     assert.match(
       receipts.find((name) => name !== 'delta.receipt.json'),
-      /^delta\.HTML\.~archify-[0-9a-f]{64}\.receipt\.json$/u,
+      /^delta\.HTML\.~blueprint-lens-[0-9a-f]{64}\.receipt\.json$/u,
     );
   }
 });
@@ -830,7 +830,7 @@ import path from 'node:path';
 import { syncBuiltinESMExports } from 'node:module';
 const openSync = fs.openSync;
 fs.openSync = (file, ...args) => {
-  if (path.basename(String(file)).startsWith('.archify-path-semantics-')) {
+  if (path.basename(String(file)).startsWith('.blueprint-lens-path-semantics-')) {
     const error = new Error('synthetic sidecar probe denial');
     error.code = 'EACCES';
     throw error;
@@ -891,7 +891,7 @@ test('artifact validation binds the embedded compare receipt and each navigator 
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const receipt = JSON.parse(result.stdout);
   const html = fs.readFileSync(output, 'utf8');
-  const embedded = /(<script id="archify-compare-receipt" type="application\/json">)([\s\S]*?)(<\/script>)/;
+  const embedded = /(<script id="blueprint-lens-compare-receipt" type="application\/json">)([\s\S]*?)(<\/script>)/;
   const match = html.match(embedded);
   assert.ok(match);
   const projected = JSON.parse(match[2]);
@@ -905,7 +905,7 @@ test('artifact validation binds the embedded compare receipt and each navigator 
   assert.ok(fullComparison.head.rawSha256);
   assert.equal(validateArchitectureDeltaHtml(withReceipt(JSON.stringify(fullComparison)), receipt).ok, true);
   const equivalentMarkup = html
-    .replace('<script id="archify-compare-receipt" type="application/json">', "<script type='application/json' id='archify-compare-receipt'>")
+    .replace('<script id="blueprint-lens-compare-receipt" type="application/json">', "<script type='application/json' id='blueprint-lens-compare-receipt'>")
     .replace(first, first.replace('class="change-row"', 'class="change-row extra-class"'));
   assert.equal(validateArchitectureDeltaHtml(equivalentMarkup, receipt).ok, true);
   const receiptMismatch = /embedded compare receipt does not match/;
@@ -915,7 +915,7 @@ test('artifact validation binds the embedded compare receipt and each navigator 
     ['different changes', withReceipt(JSON.stringify({ ...projected, changes: { ...projected.changes, components: [] } })), receiptMismatch],
     ['sidecar fields', withReceipt(JSON.stringify(receipt)), receiptMismatch],
     ['wrong receipt type', html.replace(match[0], match[0].replace('type="application/json"', 'type="text/plain"')), /expected exactly one embedded compare receipt/],
-    ['iframe receipt ID', html.replace('<iframe ', '<iframe id="archify-compare-receipt" '), /expected exactly one embedded compare receipt/],
+    ['iframe receipt ID', html.replace('<iframe ', '<iframe id="blueprint-lens-compare-receipt" '), /expected exactly one embedded compare receipt/],
     ['iframe change row', html.replace(first, `<iframe class="change-row"></iframe>${first}`), /change navigator row count/],
     ['wrong element', html.replace(first, first.replace(/^<button/, '<div').replace(/<\/button>$/, '</div>')), rowMismatch],
     ['reordered rows', html.replace(rowPattern, row => row === first ? second : row === second ? first : row), rowMismatch],
@@ -1004,7 +1004,7 @@ test('artifact validation fails closed on missing, duplicate, or self-blessed re
       && error.details.failures.includes('missing Delta target state relationship:fraud-check'),
   );
 
-  const receiptNode = html.match(/<script id="archify-compare-receipt"[\s\S]*?<\/script>/)?.[0];
+  const receiptNode = html.match(/<script id="blueprint-lens-compare-receipt"[\s\S]*?<\/script>/)?.[0];
   assert.ok(receiptNode);
   const duplicateReceipt = html.replace(receiptNode, `${receiptNode}${receiptNode}`);
   assert.throws(
@@ -1212,7 +1212,7 @@ for (const side of ['base', 'head']) {
         assert.equal(fs.readFileSync(output, 'utf8'), 'trusted html');
         assert.equal(fs.readFileSync(receiptPath, 'utf8'), 'trusted receipt');
       }
-      assert.equal(fs.readdirSync(caseRoot).some(name => name.startsWith('.archify-compare-')), false);
+      assert.equal(fs.readdirSync(caseRoot).some(name => name.startsWith('.blueprint-lens-compare-')), false);
     });
   }
 }
@@ -1256,6 +1256,6 @@ for (const side of ['base', 'head']) {
     ]);
     assert.equal(fs.readFileSync(output, 'utf8'), 'trusted html');
     assert.equal(fs.readFileSync(receiptPath, 'utf8'), 'trusted receipt');
-    assert.equal(fs.readdirSync(caseRoot).some(name => name.startsWith('.archify-compare-')), false);
+    assert.equal(fs.readdirSync(caseRoot).some(name => name.startsWith('.blueprint-lens-compare-')), false);
   });
 }

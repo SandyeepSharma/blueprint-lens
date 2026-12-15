@@ -399,9 +399,9 @@ html[data-preset="editorial"] .node-finder {
    with the wave it controls. Motion Governor mirrors the planned cycle from
    the diagram SVG onto the document. */
 html[data-ambient-motion="running"][data-motion="live"]:not([data-motion-owner]):not([data-embed]):not([data-share-playback]):not([data-document-hidden]) #btn-motion .motion-control-dot {
-  animation: archify-motion-dot-breathe var(--flow-cycle-chrome, 6.4s) ease-in-out infinite;
+  animation: blueprint-lens-motion-dot-breathe var(--flow-cycle-chrome, 6.4s) ease-in-out infinite;
 }
-@keyframes archify-motion-dot-breathe {
+@keyframes blueprint-lens-motion-dot-breathe {
   0%, 100% { opacity: 1; transform: scale(1); }
   46% { opacity: 0.55; transform: scale(0.72); }
 }
@@ -584,7 +584,7 @@ html[data-ambient-motion="running"][data-motion="live"]:not([data-motion-owner])
 }
 
 /* Toast — brief feedback for actions like "copied" */
-.archify-toast {
+.blueprint-lens-toast {
   position: fixed;
   top: 1rem;
   left: 50%;
@@ -602,7 +602,7 @@ html[data-ambient-motion="running"][data-motion="live"]:not([data-motion-owner])
   pointer-events: none;
   box-shadow: 0 4px 20px rgba(0,0,0,0.25);
 }
-.archify-toast.show {
+.blueprint-lens-toast.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
@@ -685,7 +685,7 @@ html[data-ambient-motion="running"][data-motion="live"]:not([data-motion-owner])
   html:not([data-embed="true"]) .diagram-container[data-wide-diagram="true"] .semantic-lens,
   html:not([data-embed="true"]) .diagram-container[data-wide-diagram="true"] .diagram-guide,
   html:not([data-embed="true"]) .diagram-container[data-wide-diagram="true"] .node-finder {
-    transform: translateX(var(--archify-scroll-x, 0px));
+    transform: translateX(var(--blueprint-lens-scroll-x, 0px));
   }
   .diagram-nav { right: 0.5rem; bottom: 0.5rem; }
   .diagram-nav button {
@@ -700,14 +700,14 @@ html[data-ambient-motion="running"][data-motion="live"]:not([data-motion-owner])
     width: min(10.25rem, calc(100% - 1rem));
   }
   .overview-map[data-docked="true"] {
-    right: var(--archify-radar-right, 0.5rem);
-    top: var(--archify-radar-top, 0.5rem);
+    right: var(--blueprint-lens-radar-right, 0.5rem);
+    top: var(--blueprint-lens-radar-top, 0.5rem);
     bottom: auto;
     transform: none !important;
   }
   .overview-map[data-docked="true"][data-dock-side="left"] {
     right: auto;
-    left: var(--archify-radar-left, 0.5rem);
+    left: var(--blueprint-lens-radar-left, 0.5rem);
   }
   .overview-map-surface { height: 4rem; }
   .overview-map-feedback { right: 0.5rem; bottom: 3.7rem; }

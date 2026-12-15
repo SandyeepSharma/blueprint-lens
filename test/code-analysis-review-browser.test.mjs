@@ -4,15 +4,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { once } from 'node:events';
 import { test } from 'node:test';
-import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs';
-import { startAnalysisView } from '../archify/modules/code-analysis/bin/serve.mjs';
-import { runCheck } from '../archify/modules/code-analysis/bin/check.mjs';
+import { ChromeVisualBrowser, findChrome } from '../blueprint-lens/bin/visual-check.mjs';
+import { startAnalysisView } from '../blueprint-lens/modules/code-analysis/bin/serve.mjs';
+import { runCheck } from '../blueprint-lens/modules/code-analysis/bin/check.mjs';
 
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
 test('Java root build module survives an earlier-sorting source after re-analysis', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run Code Analysis browser coverage.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run Code Analysis browser coverage.',
 }, async t => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-java-root-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-java-root-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const root = path.join(scratch, 'repo');
   for (const dir of ['src/main/java/app', 'nested/src/main/java/app']) fs.mkdirSync(path.join(root, dir), { recursive: true });
@@ -47,7 +47,7 @@ test('Java root build module survives an earlier-sorting source after re-analysi
   }
   const module = await run(`(() => { const data = JSON.parse(document.getElementById('bauify-analysis').textContent); return data.unmapped.find(m => m.path === '' && m.label === '(root)'); })()`);
   assert.ok(module, 'the root build module is present and is not mapped to the diagram');
-  await run(`window.__archifyRestoreReading({ reading: { kind: 'off', id: ${JSON.stringify(module.id)}, path: '', rootFile: null }, open: true })`);
+  await run(`window.__blueprintLensRestoreReading({ reading: { kind: 'off', id: ${JSON.stringify(module.id)}, path: '', rootFile: null }, open: true })`);
   assert.match(await run("document.querySelector('#bauify-panel h3').textContent"), /\(root\)/);
   fs.writeFileSync(path.join(root, 'src/main/java/app/Alpha.java'), 'package app; class Alpha {}\n');
   const before = await run("performance.timeOrigin");
@@ -64,7 +64,7 @@ test('Java root build module survives an earlier-sorting source after re-analysi
     document.querySelector('.views-option[data-view=atlas]').click();
     const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent);
     const item = atlas.modules.find(m => m.rootGroup);
-    if (item) window.__archifyAtlas.focusModule(item.id);
+    if (item) window.__blueprintLensAtlas.focusModule(item.id);
     return item;
   })()`);
   assert.ok(atlasRoot, 'Atlas identifies the root build group separately from root files');
@@ -78,10 +78,10 @@ test('Java root build module survives an earlier-sorting source after re-analysi
   }
   assert.notEqual(await run('performance.timeOrigin'), atlasBefore);
   assert.match(await run("document.querySelector('#bauify-atlas .atlas-selection').textContent"), /root|\./i, 'Atlas keeps the root build selection');
-  assert.equal(await run('window.__archifyAtlas.saveSelection(true).module.rootFile'), null);
+  assert.equal(await run('window.__blueprintLensAtlas.saveSelection(true).module.rootFile'), null);
   const hasJava3d = await run(`(() => {
     document.querySelector('.views-option[data-view=atlas3d]').click();
-    const view = window.__archifyAtlas3d.view;
+    const view = window.__blueprintLensAtlas3d.view;
     if (!view || view.failed) return false;
     const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent);
     view.select({ type: 'module', index: atlas.modules.findIndex(m => m.rootGroup) });
@@ -97,7 +97,7 @@ test('Java root build module survives an earlier-sorting source after re-analysi
       await new Promise(resolve => setTimeout(resolve, 100));
     }
     assert.notEqual(await run('performance.timeOrigin'), before3d);
-    assert.deepEqual(await run('window.__archifyAtlas3d.view.saveSelection()'), { type: 'module', path: '', rootFile: null }, '3D keeps the Java root build selection');
+    assert.deepEqual(await run('window.__blueprintLensAtlas3d.view.saveSelection()'), { type: 'module', path: '', rootFile: null }, '3D keeps the Java root build selection');
     const core = path.join(root, 'src/main/java/app/Core.java');
     fs.writeFileSync(core, 'package app; class Core { Runnable a = new Runnable() { public void run() { int x = 1; } }; }\n');
     async function reload3d() {
@@ -115,27 +115,27 @@ test('Java root build module survives an earlier-sorting source after re-analysi
       const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent);
       const i = atlas.functions.findIndex(fn => fn[1].includes('<anonymous#'));
       if (i < 0) throw Error('Java anonymous class method missing');
-      window.__archifyAtlas3d.view.select({ type: 'function', index: i });
-      return window.__archifyAtlas3d.view.saveSelection();
+      window.__blueprintLensAtlas3d.view.select({ type: 'function', index: i });
+      return window.__blueprintLensAtlas3d.view.saveSelection();
     })()`);
     assert.equal(javaMethod.unique, true);
     assert.equal(javaMethod.stableName, false, 'a Java anonymous owner is order-dependent');
     fs.writeFileSync(core, 'package app; class Core { Runnable b = new Runnable() { public void run() { int y = 2; } }; Runnable a = new Runnable() { public void run() { int x = 1; } }; }\n');
     await reload3d();
-    assert.equal(await run('window.__archifyAtlas3d.view.saveSelection()'), null, '3D does not switch to a newly numbered Java anonymous method');
+    assert.equal(await run('window.__blueprintLensAtlas3d.view.saveSelection()'), null, '3D does not switch to a newly numbered Java anonymous method');
     fs.writeFileSync(core, 'package app; class Core { static { System.out.println("start"); } }\n');
     await reload3d();
-    const initializer = await run(`(() => { const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent); const i = atlas.functions.findIndex(fn => fn[1].includes('<static initializer>')); if (i < 0) throw Error('initializer missing'); window.__archifyAtlas3d.view.select({ type: 'function', index: i }); return window.__archifyAtlas3d.view.saveSelection(); })()`);
+    const initializer = await run(`(() => { const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent); const i = atlas.functions.findIndex(fn => fn[1].includes('<static initializer>')); if (i < 0) throw Error('initializer missing'); window.__blueprintLensAtlas3d.view.select({ type: 'function', index: i }); return window.__blueprintLensAtlas3d.view.saveSelection(); })()`);
     assert.equal(initializer.stableName, false, 'the first Java initializer is order-dependent');
     fs.writeFileSync(core, 'package app; class Core { static { System.out.println("start"); } static { System.out.println("start"); } }\n');
     await reload3d();
-    assert.equal(await run('window.__archifyAtlas3d.view.saveSelection()'), null, 'an inserted identical initializer is not selected in place of the original');
+    assert.equal(await run('window.__blueprintLensAtlas3d.view.saveSelection()'), null, 'an inserted identical initializer is not selected in place of the original');
   } else t.diagnostic('Java root 3D handoff requires WebGL and was not exercised');
 });
 test('Code Analysis marks baseline findings, re-analyzes without a restart, and keeps the last good result on failure', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run Code Analysis browser coverage.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run Code Analysis browser coverage.',
 }, async t => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-review-browser-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-review-browser-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const root = path.join(scratch, 'repo');
   fs.mkdirSync(root);
@@ -209,10 +209,10 @@ test('Code Analysis marks baseline findings, re-analyzes without a restart, and 
   assert.match(await run("document.querySelector('#bauify-overview .bauify-item.accepted-error').title"), /Accepted: legacy loader pair/);
   assert.match(await run("document.querySelector('#bauify-overview .bauify-item.accepted-error').textContent"), /accepted · still to fix/);
 
-  if (process.env.ARCHIFY_ANALYSIS_REVIEW_SCREENSHOT) {
+  if (process.env.BLUEPRINT_LENS_ANALYSIS_REVIEW_SCREENSHOT) {
     await run("document.querySelectorAll('#bauify-overview details').forEach(d => { d.open = /Import cycles|Module cycles/.test(d.textContent); })");
     const shot = await send('Page.captureScreenshot', { format: 'png' });
-    fs.writeFileSync(process.env.ARCHIFY_ANALYSIS_REVIEW_SCREENSHOT, Buffer.from(shot.data, 'base64'));
+    fs.writeFileSync(process.env.BLUEPRINT_LENS_ANALYSIS_REVIEW_SCREENSHOT, Buffer.from(shot.data, 'base64'));
   }
 
   // Fix the new cycle and re-analyze without restarting the server.
@@ -228,10 +228,10 @@ test('Code Analysis marks baseline findings, re-analyzes without a restart, and 
   assert.equal(await run("document.querySelectorAll('#bauify-overview .bauify-item .n').length"), 0, 'accepted findings stay listed without taking open priority slots');
   assert.equal(await run("document.querySelector('#bauify-layer rect').getAttribute('class').split(' ')[0]"), 'red', 'an accepted cycle keeps its component red');
   assert.ok(fs.existsSync(path.join(out, 'analysis.previous', 'findings.json')), 'the replaced run is kept for comparison');
-  assert.equal(fs.existsSync(path.join(out, '.archify-analysis.lock')), false, 'the completed run releases its staging directory');
-  if (process.env.ARCHIFY_ANALYSIS_REVIEW_AFTER_SCREENSHOT) {
+  assert.equal(fs.existsSync(path.join(out, '.blueprint-lens-analysis.lock')), false, 'the completed run releases its staging directory');
+  if (process.env.BLUEPRINT_LENS_ANALYSIS_REVIEW_AFTER_SCREENSHOT) {
     const shot = await send('Page.captureScreenshot', { format: 'png' });
-    fs.writeFileSync(process.env.ARCHIFY_ANALYSIS_REVIEW_AFTER_SCREENSHOT, Buffer.from(shot.data, 'base64'));
+    fs.writeFileSync(process.env.BLUEPRINT_LENS_ANALYSIS_REVIEW_AFTER_SCREENSHOT, Buffer.from(shot.data, 'base64'));
   }
 
   let toolbarClicks = 0;
@@ -270,7 +270,7 @@ test('Code Analysis marks baseline findings, re-analyzes without a restart, and 
   await refreshFromCurrentFocus();
   assert.match(await run("document.querySelector('#bauify-panel h3').textContent"), /^App/);
   assert.equal(await run("document.activeElement.matches('#bauify-panel .back')"), true);
-  await run("window.__archifyRestoreReading({ reading: { kind: 'indicator', id: 'app', key: 'missing-indicator' }, open: true })");
+  await run("window.__blueprintLensRestoreReading({ reading: { kind: 'indicator', id: 'app', key: 'missing-indicator' }, open: true })");
   assert.match(await run("document.querySelector('#bauify-panel h3').textContent"), /^App/, 'a removed indicator falls back to its component');
   assert.equal(await run("document.getElementById('bauify-panel').hidden"), false, 'the fallback component is visible');
   assert.match(await run("document.querySelector('.analysis-refresh-status').textContent"), /selection is no longer available/);
@@ -282,7 +282,7 @@ test('Code Analysis marks baseline findings, re-analyzes without a restart, and 
 
   const beforeFinding = await run(`(() => {
     const finding = JSON.parse(document.getElementById('bauify-analysis').textContent).findings[0];
-    window.__archifyShowFinding(finding.id);
+    window.__blueprintLensShowFinding(finding.id);
     document.querySelector('#bauify-detail .back').focus();
     return { title: document.querySelector('#bauify-detail h3').textContent, id: finding.id };
   })()`);
@@ -315,7 +315,7 @@ test('Code Analysis marks baseline findings, re-analyzes without a restart, and 
     document.querySelector('.views-option[data-view=atlas]').click();
     const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent);
     const module = atlas.modules.find(item => item.path === 'a.b');
-    window.__archifyAtlas.focusModule(module.id);
+    window.__blueprintLensAtlas.focusModule(module.id);
   })()`);
   fs.mkdirSync(path.join(root, 'a-b'));
   fs.writeFileSync(path.join(root, 'a-b', 'index.mjs'), 'export const collision = 2;\n');
@@ -323,7 +323,7 @@ test('Code Analysis marks baseline findings, re-analyzes without a restart, and 
   assert.match(await run("document.querySelector('#bauify-atlas .atlas-selection').textContent"), /a\.b/, 'module selection survives an ID collision');
   assert.doesNotMatch(await run("document.querySelector('.analysis-refresh-status').textContent"), /no longer available/);
   await run("document.querySelector('.views-option[data-view=diagram]').click()");
-  await run("window.__archifyRestoreReading({ reading: { kind: 'off', id: 'obsolete-id', path: 'a.b', rootFile: null }, open: true })");
+  await run("window.__blueprintLensRestoreReading({ reading: { kind: 'off', id: 'obsolete-id', path: 'a.b', rootFile: null }, open: true })");
   assert.equal(await run("document.getElementById('bauify-panel').hidden"), false, 'an off-diagram module is located by path after IDs change');
   assert.match(await run("document.querySelector('#bauify-panel h3').textContent"), /a\.b/);
 
@@ -342,7 +342,7 @@ test('Code Analysis marks baseline findings, re-analyzes without a restart, and 
   assert.equal(await run("document.querySelector('.atlas-file-query').value"), 'scratch.mjs');
   assert.equal(await run("document.activeElement.matches('.atlas-file-query')"), true);
   assert.match(await run("document.querySelector('.analysis-refresh-status').textContent"), /selection is no longer available/);
-  await run("document.querySelector('.views-option[data-view=diagram]').click(); window.__archifyShowFinding(" + JSON.stringify(beforeFinding.id) + "); document.querySelector('#bauify-detail .ref[data-file]').click()");
+  await run("document.querySelector('.views-option[data-view=diagram]').click(); window.__blueprintLensShowFinding(" + JSON.stringify(beforeFinding.id) + "); document.querySelector('#bauify-detail .ref[data-file]').click()");
 
   await run("document.querySelector('g[data-node-id=app]').dispatchEvent(new MouseEvent('click',{bubbles:true})); document.querySelector('#bauify-panel .fly-rel[data-edge=\\\"app>storage\\\"]').click(); document.querySelector('#bauify-panel .fly-ev').click()");
   await refreshFromCurrentFocus();
@@ -358,7 +358,7 @@ test('Code Analysis marks baseline findings, re-analyzes without a restart, and 
   write('complex.mjs', 'export function complex(x) {' + Array.from({ length: 25 }, (_, i) => `if (x === ${i}) return ${i};`).join('') + 'return 0; }\n');
   await refreshFromCurrentFocus();
   // Restore an old unverified-only filter after the last report disappears.
-  await run("window.__archifyRestoreReading({ reading: { kind: 'findings' }, open: true, filters: { unverified: true, search: '', status: 'all' } })");
+  await run("window.__blueprintLensRestoreReading({ reading: { kind: 'findings' }, open: true, filters: { unverified: true, search: '', status: 'all' } })");
   assert.equal(await run("Boolean(document.querySelector('.unverified-filter'))"), false);
   assert.ok(await run("document.querySelectorAll('#bauify-overview .finding-row').length") > 0, 'internal findings stay visible when the external-only control is absent');
   await run("document.querySelector('.findings-back').click()");
@@ -366,7 +366,7 @@ test('Code Analysis marks baseline findings, re-analyzes without a restart, and 
   const complexId = await run(`(() => {
     const finding = JSON.parse(document.getElementById('bauify-analysis').textContent).findings.find(f => f.code === 'complexity/function' && f.subject.file === 'complex.mjs');
     if (!finding) return null;
-    window.__archifyShowFinding(finding.id);
+    window.__blueprintLensShowFinding(finding.id);
     document.querySelector('#bauify-detail .inline-evidence .ref').click();
     return finding.id;
   })()`);
@@ -384,7 +384,7 @@ test('Code Analysis marks baseline findings, re-analyzes without a restart, and 
 
   const has3d = await run(`(() => {
     document.querySelector('.views-option[data-view=atlas3d]').click();
-    const view = window.__archifyAtlas3d.view;
+    const view = window.__blueprintLensAtlas3d.view;
     if (!view || view.failed) return false;
     const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent);
     const index = atlas.functions.findIndex(fn => atlas.files[fn[0]][0] === 'complex.mjs');
@@ -393,16 +393,16 @@ test('Code Analysis marks baseline findings, re-analyzes without a restart, and 
     return true;
   })()`);
   if (has3d) {
-    const before3d = await run('window.__archifyAtlas3d.view.saveSelection()');
+    const before3d = await run('window.__blueprintLensAtlas3d.view.saveSelection()');
     assert.equal(before3d.unique, true, 'the selected fixture function has a unique name');
     write('complex.mjs', '\n' + fs.readFileSync(path.join(root, 'complex.mjs'), 'utf8'));
     await refreshFromCurrentFocus();
-    const after3d = await run('window.__archifyAtlas3d.view.saveSelection()');
+    const after3d = await run('window.__blueprintLensAtlas3d.view.saveSelection()');
     assert.equal(after3d?.name, before3d.name, '3D restores the unique function after a line shift');
     assert.equal(after3d?.line, before3d.line + 1);
-    const findingId = await run(`(() => { const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent); const i = atlas.findings.findIndex(f => f.kind === 'function' && atlas.files[atlas.functions[f.fn][0]][0] === 'complex.mjs'); if (i < 0) throw Error('stable finding missing'); window.__archifyAtlas3d.view.select({ type: 'finding', index: i }); return atlas.findings[i].id; })()`);
+    const findingId = await run(`(() => { const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent); const i = atlas.findings.findIndex(f => f.kind === 'function' && atlas.files[atlas.functions[f.fn][0]][0] === 'complex.mjs'); if (i < 0) throw Error('stable finding missing'); window.__blueprintLensAtlas3d.view.select({ type: 'finding', index: i }); return atlas.findings[i].id; })()`);
     await refreshFromCurrentFocus();
-    const restoredFinding = await run('window.__archifyAtlas3d.view.saveSelection()');
+    const restoredFinding = await run('window.__blueprintLensAtlas3d.view.saveSelection()');
     assert.equal(restoredFinding?.type, 'finding', 'a stable function-backed finding keeps its selection type');
     assert.equal(restoredFinding?.id, findingId, 'a stable function-backed finding survives an unchanged run');
     const decisions = Array.from({ length: 20 }, (_, i) => `if (value === ${i}) value++;`).join(' ');
@@ -416,9 +416,9 @@ test('Code Analysis marks baseline findings, re-analyzes without a restart, and 
     })()`);
     assert.deepEqual(methodFindings.map(f => f.line).sort(), [2, 3], 'both same-named methods have distinct findings');
     for (const finding of methodFindings) {
-      await run(`(() => { const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent); const index = atlas.findings.findIndex(f => f.id === ${JSON.stringify(finding.id)}); window.__archifyAtlas3d.view.select({ type: 'finding', index }); })()`);
+      await run(`(() => { const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent); const index = atlas.findings.findIndex(f => f.id === ${JSON.stringify(finding.id)}); window.__blueprintLensAtlas3d.view.select({ type: 'finding', index }); })()`);
       await refreshFromCurrentFocus();
-      const restored = await run('window.__archifyAtlas3d.view.saveSelection()');
+      const restored = await run('window.__blueprintLensAtlas3d.view.saveSelection()');
       assert.equal(restored?.type, 'finding');
       assert.equal(restored?.id, finding.id, 'each same-named method restores its own finding');
     }
@@ -428,40 +428,40 @@ test('Code Analysis marks baseline findings, re-analyzes without a restart, and 
       const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent);
       const i = atlas.functions.findIndex(fn => atlas.files[fn[0]][0] === 'quoted.mjs');
       if (i < 0) throw Error('quoted method missing from fixture');
-      window.__archifyAtlas3d.view.select({ type: 'function', index: i });
-      return window.__archifyAtlas3d.view.saveSelection();
+      window.__blueprintLensAtlas3d.view.select({ type: 'function', index: i });
+      return window.__blueprintLensAtlas3d.view.saveSelection();
     })()`);
     assert.equal(quoted.unique, true, 'a quoted method has a unique captured definition');
     write('quoted.mjs', "\nconst handlers = { '<anonymous>'() { return 'fallback'; } };\n");
     await refreshFromCurrentFocus();
-    const quotedAfter = await run('window.__archifyAtlas3d.view.saveSelection()');
+    const quotedAfter = await run('window.__blueprintLensAtlas3d.view.saveSelection()');
     assert.equal(quotedAfter?.digest, quoted.digest, 'the explicitly named method survives a line shift');
     assert.equal(quotedAfter?.line, quoted.line + 1);
     write('duplicate-names.mjs', '{ const repeated = () => 1; }\n{ const repeated = () => 1; }\n');
     await refreshFromCurrentFocus();
-    const duplicate = await run(`(() => { const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent); const i = atlas.functions.findIndex(fn => atlas.files[fn[0]][0] === 'duplicate-names.mjs' && fn[1] === 'repeated'); if (i < 0) throw Error('duplicate binding missing'); window.__archifyAtlas3d.view.select({ type: 'function', index: i }); return window.__archifyAtlas3d.view.saveSelection(); })()`);
+    const duplicate = await run(`(() => { const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent); const i = atlas.functions.findIndex(fn => atlas.files[fn[0]][0] === 'duplicate-names.mjs' && fn[1] === 'repeated'); if (i < 0) throw Error('duplicate binding missing'); window.__blueprintLensAtlas3d.view.select({ type: 'function', index: i }); return window.__blueprintLensAtlas3d.view.saveSelection(); })()`);
     assert.equal(duplicate.stableName, true);
     assert.equal(duplicate.unique, false, 'identical stable bindings are ambiguous even when names match');
     await refreshFromCurrentFocus();
-    assert.equal(await run('window.__archifyAtlas3d.view.saveSelection()'), null, 'an ambiguous stable binding is not restored');
+    assert.equal(await run('window.__blueprintLensAtlas3d.view.saveSelection()'), null, 'an ambiguous stable binding is not restored');
     write('bindings.mjs', 'const onSave = () => 1;\n');
     await refreshFromCurrentFocus();
-    await run(`(() => { const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent); const i = atlas.functions.findIndex(fn => atlas.files[fn[0]][0] === 'bindings.mjs' && fn[1] === 'onSave'); if (i < 0) throw Error('binding missing'); window.__archifyAtlas3d.view.select({ type: 'function', index: i }); })()`);
+    await run(`(() => { const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent); const i = atlas.functions.findIndex(fn => atlas.files[fn[0]][0] === 'bindings.mjs' && fn[1] === 'onSave'); if (i < 0) throw Error('binding missing'); window.__blueprintLensAtlas3d.view.select({ type: 'function', index: i }); })()`);
     write('bindings.mjs', 'const onCancel = () => 1;\nconst onSave = () => 2;\n');
     await refreshFromCurrentFocus();
-    assert.equal(await run('window.__archifyAtlas3d.view.saveSelection()'), null, 'copying the old body under a different binding does not switch selection');
+    assert.equal(await run('window.__blueprintLensAtlas3d.view.saveSelection()'), null, 'copying the old body under a different binding does not switch selection');
     write('property-binding.mjs', 'const first = {}, second = {};\nfirst.run = () => 1;\n');
     await refreshFromCurrentFocus();
     await run(`(() => {
       const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent);
       const index = atlas.functions.findIndex(fn => atlas.files[fn[0]][0] === 'property-binding.mjs');
       if (index < 0) throw Error('property assignment missing from fixture');
-      window.__archifyAtlas3d.view.select({ type: 'function', index });
+      window.__blueprintLensAtlas3d.view.select({ type: 'function', index });
     })()`);
-    assert.equal(await run('window.__archifyAtlas3d.view.saveSelection()?.file'), 'property-binding.mjs');
+    assert.equal(await run('window.__blueprintLensAtlas3d.view.saveSelection()?.file'), 'property-binding.mjs');
     write('property-binding.mjs', 'const first = {}, second = {};\nsecond.run = () => 1;\n');
     await refreshFromCurrentFocus();
-    assert.equal(await run('window.__archifyAtlas3d.view.saveSelection()'), null, 'an identical function assigned to a different receiver does not inherit the old selection');
+    assert.equal(await run('window.__blueprintLensAtlas3d.view.saveSelection()'), null, 'an identical function assigned to a different receiver does not inherit the old selection');
     assert.match(await run("document.querySelector('.analysis-refresh-status').textContent"), /selection is no longer available/);
     write('callbacks.mjs', 'app.use(() => 1);\n');
     await refreshFromCurrentFocus();
@@ -469,35 +469,35 @@ test('Code Analysis marks baseline findings, re-analyzes without a restart, and 
       const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent);
       const i = atlas.functions.findIndex(fn => atlas.files[fn[0]][0] === 'callbacks.mjs');
       if (i < 0) throw Error('callback missing from fixture');
-      window.__archifyAtlas3d.view.select({ type: 'function', index: i });
-      return window.__archifyAtlas3d.view.saveSelection();
+      window.__blueprintLensAtlas3d.view.select({ type: 'function', index: i });
+      return window.__blueprintLensAtlas3d.view.saveSelection();
     })()`);
     assert.equal(callback.stableName, false, 'the callback name depends on source order');
     write('callbacks.mjs', 'app.use(() => 2);\napp.use(() => 1);\n');
     await refreshFromCurrentFocus();
-    assert.equal(await run('window.__archifyAtlas3d.view.saveSelection()'), null, 'a newly inserted callback is not mistaken for the old selection');
-    await run(`(() => { const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent); const i = atlas.functions.findIndex(fn => atlas.files[fn[0]][0] === 'callbacks.mjs'); window.__archifyAtlas3d.view.select({ type: 'function', index: i }); })()`);
+    assert.equal(await run('window.__blueprintLensAtlas3d.view.saveSelection()'), null, 'a newly inserted callback is not mistaken for the old selection');
+    await run(`(() => { const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent); const i = atlas.functions.findIndex(fn => atlas.files[fn[0]][0] === 'callbacks.mjs'); window.__blueprintLensAtlas3d.view.select({ type: 'function', index: i }); })()`);
     write('callbacks.mjs', 'app.use(() => 1);\napp.use(() => 1);\n');
     await refreshFromCurrentFocus();
-    assert.equal(await run('window.__archifyAtlas3d.view.saveSelection()'), null, 'identical callbacks have no unique captured identity');
+    assert.equal(await run('window.__blueprintLensAtlas3d.view.saveSelection()'), null, 'identical callbacks have no unique captured identity');
     const complexCallback = 'app.use((x) => {' + Array.from({ length: 25 }, (_, i) => `if (x === ${i}) return ${i};`).join('') + 'return 0; });\n';
     write('callbacks.mjs', complexCallback);
     await refreshFromCurrentFocus();
-    await run(`(() => { const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent); const i = atlas.findings.findIndex(f => f.kind === 'function' && atlas.files[atlas.functions[f.fn][0]][0] === 'callbacks.mjs'); if (i < 0) throw Error('callback finding missing'); window.__archifyAtlas3d.view.select({type: 'finding', index: i}); })()`);
+    await run(`(() => { const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent); const i = atlas.findings.findIndex(f => f.kind === 'function' && atlas.files[atlas.functions[f.fn][0]][0] === 'callbacks.mjs'); if (i < 0) throw Error('callback finding missing'); window.__blueprintLensAtlas3d.view.select({type: 'finding', index: i}); })()`);
     write('callbacks.mjs', complexCallback.replace('return 0;', 'return -1;') + complexCallback);
     await refreshFromCurrentFocus();
-    assert.equal(await run('window.__archifyAtlas3d.view.saveSelection()'), null, 'an inserted callback finding cannot inherit the selected finding identity');
+    assert.equal(await run('window.__blueprintLensAtlas3d.view.saveSelection()'), null, 'an inserted callback finding cannot inherit the selected finding identity');
     write('unnamed-binding.mjs', 'const onSave = function () { return 1; };\n');
     await refreshFromCurrentFocus();
-    await run(`(() => { const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent); const i = atlas.functions.findIndex(fn => atlas.files[fn[0]][0] === 'unnamed-binding.mjs'); if (i < 0) throw Error('bound anonymous expression missing'); window.__archifyAtlas3d.view.select({ type: 'function', index: i }); })()`);
+    await run(`(() => { const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent); const i = atlas.functions.findIndex(fn => atlas.files[fn[0]][0] === 'unnamed-binding.mjs'); if (i < 0) throw Error('bound anonymous expression missing'); window.__blueprintLensAtlas3d.view.select({ type: 'function', index: i }); })()`);
     await refreshFromCurrentFocus();
-    assert.equal(await run('window.__archifyAtlas3d.view.saveSelection()?.name'), 'onSave', 'an unchanged anonymous expression with a stable variable binding is restored');
+    assert.equal(await run('window.__blueprintLensAtlas3d.view.saveSelection()?.name'), 'onSave', 'an unchanged anonymous expression with a stable variable binding is restored');
     write('named-bindings.mjs', 'const onSave = function handler() { return 1; };\n');
     await refreshFromCurrentFocus();
-    await run(`(() => { const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent); const i = atlas.functions.findIndex(fn => atlas.files[fn[0]][0] === 'named-bindings.mjs'); if (i < 0) throw Error('named expression missing'); window.__archifyAtlas3d.view.select({ type: 'function', index: i }); })()`);
+    await run(`(() => { const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent); const i = atlas.functions.findIndex(fn => atlas.files[fn[0]][0] === 'named-bindings.mjs'); if (i < 0) throw Error('named expression missing'); window.__blueprintLensAtlas3d.view.select({ type: 'function', index: i }); })()`);
     write('named-bindings.mjs', 'const onCancel = function handler() { return 1; };\nconst onSave = function handler() { return 2; };\n');
     await refreshFromCurrentFocus();
-    assert.equal(await run('window.__archifyAtlas3d.view.saveSelection()'), null, 'a copied named expression must not restore the wrong binding');
+    assert.equal(await run('window.__blueprintLensAtlas3d.view.saveSelection()'), null, 'a copied named expression must not restore the wrong binding');
     assert.match(await run("document.querySelector('.analysis-refresh-status').textContent"), /selection is no longer available/);
   } else t.diagnostic('3D re-analysis handoff requires WebGL and was not exercised');
   await run("document.querySelector('.views-option[data-view=diagram]').click()");

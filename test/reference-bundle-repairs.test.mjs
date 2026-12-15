@@ -3,23 +3,23 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { checkRenderOutputHtml } from '../archify/scripts/check-render-output.mjs';
-import { compileDataflow } from '../archify/renderers/dataflow/dataflow-compiler.mjs';
-import { renderSequence } from '../archify/renderers/sequence/render-sequence.mjs';
-import { compileTimeline } from '../archify/renderers/timeline/render-timeline.mjs';
-import { compileTree } from '../archify/renderers/tree/render-tree.mjs';
-import { compileWaterfall } from '../archify/renderers/waterfall/render-waterfall.mjs';
-import { compileWorkflow } from '../archify/renderers/workflow/workflow-compiler.mjs';
-import { renderDiagramHtml } from '../archify/renderers/shared/cli.mjs';
-import { withIsolatedDiagnosticRecording } from '../archify/renderers/shared/diagnostics.mjs';
-import { addReferenceBundles, applyRepairChanges } from '../archify/renderers/shared/reference-repair.mjs';
-import { validateSchema } from '../archify/renderers/shared/validator.mjs';
+import { checkRenderOutputHtml } from '../blueprint-lens/scripts/check-render-output.mjs';
+import { compileDataflow } from '../blueprint-lens/renderers/dataflow/dataflow-compiler.mjs';
+import { renderSequence } from '../blueprint-lens/renderers/sequence/render-sequence.mjs';
+import { compileTimeline } from '../blueprint-lens/renderers/timeline/render-timeline.mjs';
+import { compileTree } from '../blueprint-lens/renderers/tree/render-tree.mjs';
+import { compileWaterfall } from '../blueprint-lens/renderers/waterfall/render-waterfall.mjs';
+import { compileWorkflow } from '../blueprint-lens/renderers/workflow/workflow-compiler.mjs';
+import { renderDiagramHtml } from '../blueprint-lens/renderers/shared/cli.mjs';
+import { withIsolatedDiagnosticRecording } from '../blueprint-lens/renderers/shared/diagnostics.mjs';
+import { addReferenceBundles, applyRepairChanges } from '../blueprint-lens/renderers/shared/reference-repair.mjs';
+import { validateSchema } from '../blueprint-lens/renderers/shared/validator.mjs';
 import { createScratchDirectory } from './helpers/scratch-directory.mjs';
 import { validateWithCli } from './helpers/showcase-validation.mjs';
 
 const bundle = 'optional-reference-bundle';
 const qualityProfile = 'showcase';
-const template = fs.readFileSync(new URL('../archify/assets/template.html', import.meta.url), 'utf8');
+const template = fs.readFileSync(new URL('../blueprint-lens/assets/template.html', import.meta.url), 'utf8');
 
 const cases = {
   'web-app.architecture': { '/boundaries/1/wraps/1': 'aip', '/connections/0/to': 'cnd', '/connections/4/to': 'aip' },
@@ -38,7 +38,7 @@ const cases = {
 };
 
 function fixture(name) {
-  const doc = JSON.parse(fs.readFileSync(new URL(`../archify/examples/${name}.json`, import.meta.url), 'utf8'));
+  const doc = JSON.parse(fs.readFileSync(new URL(`../blueprint-lens/examples/${name}.json`, import.meta.url), 'utf8'));
   if (doc.diagram_type === 'waterfall') {
     doc.spans.push({ id: 'provider', name: 'Acquire authorization', start: 460, duration: 300, parent: 'payment' });
   }
@@ -55,7 +55,7 @@ const compilers = {
 };
 
 function cliValidator() {
-  const dir = createScratchDirectory(path.join(os.tmpdir(), 'archify-reference-bundles-'));
+  const dir = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-reference-bundles-'));
   const input = path.join(dir, 'scene.json');
   return doc => {
     fs.writeFileSync(input, JSON.stringify(doc));
@@ -96,8 +96,8 @@ function validate(doc) {
       assert.deepEqual(composition.issues, []);
       return { ok, diagnostics: [] };
     } catch (error) {
-      if (!error.archifyDiagnostics?.length) throw error;
-      return { ok: false, diagnostics: error.archifyDiagnostics };
+      if (!error.blueprintLensDiagnostics?.length) throw error;
+      return { ok: false, diagnostics: error.blueprintLensDiagnostics };
     }
   }, { capture: true });
 }

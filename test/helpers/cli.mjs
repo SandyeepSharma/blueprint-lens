@@ -8,13 +8,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const skillRoot = path.resolve(__dirname, '..', '..', 'archify');
-export const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-cli-'));
-export const cli = path.join(skillRoot, 'bin/archify.mjs');
+export const skillRoot = path.resolve(__dirname, '..', '..', 'blueprint-lens');
+export const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-cli-'));
+export const cli = path.join(skillRoot, 'bin/blueprint-lens.mjs');
 
 process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));
 test.afterEach(() => {
-  fs.rmSync(path.join(tmp, '.archify-delivery-lock.json'), { force: true });
+  fs.rmSync(path.join(tmp, '.blueprint-lens-delivery-lock.json'), { force: true });
 });
 
 export function run(args, options = {}) {
@@ -67,7 +67,7 @@ export function makeFakeOpeners(name, { exitCode = 0 } = {}) {
   const source = `#!/usr/bin/env node
 const fs = require('node:fs');
 const target = process.argv[process.argv.length - 1];
-fs.writeFileSync(process.env.ARCHIFY_TEST_OPEN_LOG, JSON.stringify({
+fs.writeFileSync(process.env.BLUEPRINT_LENS_TEST_OPEN_LOG, JSON.stringify({
   argv: process.argv.slice(2),
   target,
   existed: fs.existsSync(target),
@@ -84,7 +84,7 @@ process.exit(${exitCode});
     env: {
       ...process.env,
       PATH: `${bin}${path.delimiter}${process.env.PATH || ''}`,
-      ARCHIFY_TEST_OPEN_LOG: log,
+      BLUEPRINT_LENS_TEST_OPEN_LOG: log,
     },
   };
 }

@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {parseExplainer} from '../archify/explainer/parse.mjs';
-import {validateExplainer} from '../archify/explainer/validate.mjs';
-import {prepareExplainer} from '../archify/explainer/prepare.mjs';
-import {renderExplainer} from '../archify/explainer/render.mjs';
-import {checkExplainerHtml} from '../archify/explainer/check.mjs';
-import {applyRepairChanges} from '../archify/renderers/shared/reference-repair.mjs';
-import {collectExplanations} from '../archify/renderers/shared/diagram-semantics.mjs';
-import {NODE_COLLECTIONS} from '../archify/renderers/shared/node-collections.mjs';
-import {verifyRepositoryEvidence} from '../archify/renderers/shared/repository-evidence.mjs';
+import {parseExplainer} from '../blueprint-lens/explainer/parse.mjs';
+import {validateExplainer} from '../blueprint-lens/explainer/validate.mjs';
+import {prepareExplainer} from '../blueprint-lens/explainer/prepare.mjs';
+import {renderExplainer} from '../blueprint-lens/explainer/render.mjs';
+import {checkExplainerHtml} from '../blueprint-lens/explainer/check.mjs';
+import {applyRepairChanges} from '../blueprint-lens/renderers/shared/reference-repair.mjs';
+import {collectExplanations} from '../blueprint-lens/renderers/shared/diagram-semantics.mjs';
+import {NODE_COLLECTIONS} from '../blueprint-lens/renderers/shared/node-collections.mjs';
+import {verifyRepositoryEvidence} from '../blueprint-lens/renderers/shared/repository-evidence.mjs';
 import {createScratchDirectory} from './helpers/scratch-directory.mjs';
 
 const base=()=>({schema_version:1,diagram_type:'explainer',meta:{id:'artifact',title:'Cache explanation'},answer:{summary:'Read the cache first.'},panels:[{id:'reasoning',title:'Why does it work?',blocks:[{id:'claim',type:'prose',text:'A cache stores a temporary copy.'}]}],sources:[{id:'evidence',title:'Stated facts'}]});
@@ -19,8 +19,8 @@ const blocks=document=>document.panels[0].blocks;
 const check=(document,code)=>{const result=validateExplainer(document);assert.equal(result.ok,false);const issue=result.diagnostics.find(issue=>issue.code===`explainer/${code}`);assert.ok(issue,JSON.stringify(result.diagnostics));assert.ok(issue.subject.line>=1);assert.ok(issue.subject.component);assert.ok(issue.evidence.reason);assert.ok(issue.evidence.example);return issue;};
 
 test('the native node collections match the schemas and serve all three readers', () => {
-  const schemas = new URL('../archify/schemas/', import.meta.url);
-  const examples = new URL('../archify/examples/', import.meta.url);
+  const schemas = new URL('../blueprint-lens/schemas/', import.meta.url);
+  const examples = new URL('../blueprint-lens/examples/', import.meta.url);
   const readJson = (directory, file) => JSON.parse(fs.readFileSync(new URL(file, directory), 'utf8'));
   const exampleFiles = fs.readdirSync(examples).sort();
   const schemaCollections = {};
@@ -51,7 +51,7 @@ test('the native node collections match the schemas and serve all three readers'
     delete invalidEvidenceSpec.meta.repository;
     invalidEvidenceSpec[collection][0].sources = [{ path: 'README.md' }];
     assert.throws(() => verifyRepositoryEvidence(family, invalidEvidenceSpec), error => {
-      const [issue] = error.archifyDiagnostics;
+      const [issue] = error.blueprintLensDiagnostics;
       assert.equal(issue.code, 'repository-evidence/repository-required', family);
       assert.equal(issue.subject.collection, collection, family);
       return true;
@@ -87,7 +87,7 @@ test('Explainer verifies one page-level repair for duplicate edge references in 
 
   let repair;
   await assert.rejects(prepare(draft), error => {
-    const diagnostics = error.archifyDiagnostics;
+    const diagnostics = error.blueprintLensDiagnostics;
     assert.ok(diagnostics.every(({ code }) => code === 'explainer/duplicate-reference'), JSON.stringify(diagnostics));
     const [primary, ...others] = diagnostics.filter(({ evidence }) => evidence.verifiedRepair);
     assert.equal(others.length, 0);
@@ -114,22 +114,22 @@ test('Explainer verifies one page-level repair for duplicate edge references in 
   const overLimit = structuredClone(draft);
   blocks(overLimit)[2].items = Array.from({ length: 9 }, (_, index) => step(`step-${index}`, ['load', 'load']));
   await assert.rejects(prepare(overLimit), error => {
-    assert.equal(error.archifyDiagnostics.length, 9);
-    assert.ok(error.archifyDiagnostics.every(({ code, evidence }) =>
+    assert.equal(error.blueprintLensDiagnostics.length, 9);
+    assert.ok(error.blueprintLensDiagnostics.every(({ code, evidence }) =>
       code === 'explainer/duplicate-reference' && !evidence.verifiedRepair));
     return true;
   });
 
   native.flows[0].to = 'missing-transform';
   await assert.rejects(prepare(draft), error => {
-    assert.equal(error.archifyDiagnostics.length, 3);
-    assert.ok(error.archifyDiagnostics.every(({ code, evidence }) =>
+    assert.equal(error.blueprintLensDiagnostics.length, 3);
+    assert.ok(error.blueprintLensDiagnostics.every(({ code, evidence }) =>
       code === 'explainer/duplicate-reference' && !evidence.verifiedRepair && !evidence.verifiedRepairAt));
     return true;
   });
   applyRepairChanges(draft, repair.changes);
   await assert.rejects(prepare(draft), error =>
-    error.archifyDiagnostics.some(({ evidence }) => evidence.native?.code === 'dataflow/unknown-endpoint'));
+    error.blueprintLensDiagnostics.some(({ evidence }) => evidence.native?.code === 'dataflow/unknown-endpoint'));
 });
 
 test('generated schema rejects injected execution, resources and author approval fields',()=>{
@@ -218,7 +218,7 @@ test('Showcase validates external native metadata before replacing the output pa
 
   const prepare = quality => prepareExplainer(JSON.stringify(document, null, 2), { inputPath, quality });
   await assert.rejects(prepare('showcase'), error => {
-    const [issue] = error.archifyDiagnostics;
+    const [issue] = error.blueprintLensDiagnostics;
     assert.equal(issue.code, 'explainer/diagram-schema');
     assert.equal(issue.subject.input, external);
     assert.equal(issue.subject.path, '/meta/output');
@@ -250,7 +250,7 @@ test('prepared payload and enabled feedback tooltip IDs are reserved at the auth
   const block = blocks(document)[0];
   for (const feedback_links of [undefined, true, false]) {
     document.meta.feedback_links = feedback_links;
-    block.id = 'archify-explainer-prepared';
+    block.id = 'blueprint-lens-explainer-prepared';
     assert.equal(check(document, 'reserved-id').subject.path, '/panels/0/blocks/0/id');
     block.id = 'colophon-star-tip';
     if (feedback_links === false) assert.equal(validateExplainer(document).ok, true);

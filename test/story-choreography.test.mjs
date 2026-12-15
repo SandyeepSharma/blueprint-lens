@@ -6,33 +6,33 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { captureAtomicOutput } from '../archify/renderers/shared/atomic-output.mjs';
-import { highlightSourceLines } from '../archify/story/code-highlight.mjs';
-import { fromStoryBriefToChoreography, normalizeChoreographySpec } from '../archify/story/choreography-plan.mjs';
-import { writeStoryOutput } from '../archify/story/output.mjs';
-import { compileStoryStillSvg, compileStorySvg, createCompiledStoryTheme } from '../archify/story/story-svg.mjs';
-import { buildStoryStageHtml } from '../archify/story/story-stage-html.mjs';
-import { BAKE_PRESETS, BAKE_THEMES, assertCamoSafeSvg, bakeSvg, extractCanonicalSvg, loadViewerStyles, resolveThemeVariables } from '../archify/story/svg-bake.mjs';
-import { readStoryView } from '../archify/story/tool.mjs';
+import { captureAtomicOutput } from '../blueprint-lens/renderers/shared/atomic-output.mjs';
+import { highlightSourceLines } from '../blueprint-lens/story/code-highlight.mjs';
+import { fromStoryBriefToChoreography, normalizeChoreographySpec } from '../blueprint-lens/story/choreography-plan.mjs';
+import { writeStoryOutput } from '../blueprint-lens/story/output.mjs';
+import { compileStoryStillSvg, compileStorySvg, createCompiledStoryTheme } from '../blueprint-lens/story/story-svg.mjs';
+import { buildStoryStageHtml } from '../blueprint-lens/story/story-stage-html.mjs';
+import { BAKE_PRESETS, BAKE_THEMES, assertCamoSafeSvg, bakeSvg, extractCanonicalSvg, loadViewerStyles, resolveThemeVariables } from '../blueprint-lens/story/svg-bake.mjs';
+import { readStoryView } from '../blueprint-lens/story/tool.mjs';
 import { git } from './helpers/repository-evidence-fixture.mjs';
 import { createScratchDirectory } from './helpers/scratch-directory.mjs';
 import { extractSvgs, parseXml } from './helpers/xml.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(here, '..', 'archify');
-const cli = path.join(skillRoot, 'bin', 'archify.mjs');
+const skillRoot = path.resolve(here, '..', 'blueprint-lens');
+const cli = path.join(skillRoot, 'bin', 'blueprint-lens.mjs');
 
 function run(args, cwd = skillRoot, extraEnv = {}, nodeArgs = []) {
   return spawnSync(process.execPath, [...nodeArgs, cli, ...args], {
     cwd,
     encoding: 'utf8',
     maxBuffer: 16 * 1024 * 1024,
-    env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1', ...extraEnv },
+    env: { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1', ...extraEnv },
   });
 }
 
 function scratch() {
-  return createScratchDirectory(path.join(os.tmpdir(), 'archify-story-choreo-test-'));
+  return createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-story-choreo-test-'));
 }
 
 function codeRows(svg) {
@@ -228,7 +228,7 @@ test('standalone multi-view component choreography validates, compiles dual-them
     parseXml(svg);
     assert.equal(assertCamoSafeSvg(svg, { assert: false }).ok, true);
     assert.match(svg, /<svg\b[^>]* data-preset="blueprint"/);
-    assert.match(svg, /data-archify-bake="story"/);
+    assert.match(svg, /data-blueprint-lens-bake="story"/);
     assert.match(svg, /Gateway API/);
     assert.match(svg, /Edge Entry/);
     assert.match(svg, /v2 Async/);
@@ -243,7 +243,7 @@ test('standalone multi-view component choreography validates, compiles dual-them
     const svg = fs.readFileSync(still.path, 'utf8');
     parseXml(svg);
     assert.equal(assertCamoSafeSvg(svg, { assert: false }).ok, true);
-    assert.match(svg, /data-archify-bake="story-still"/);
+    assert.match(svg, /data-blueprint-lens-bake="story-still"/);
     assert.doesNotMatch(svg, /@keyframes/, 'static keyframe SVG contains zero animation keyframes');
   }
 
@@ -253,7 +253,7 @@ test('standalone multi-view component choreography validates, compiles dual-them
   assert.equal(JSON.parse(stageRes.stdout).preset, 'signal-flow');
   const html = fs.readFileSync(stageHtmlPath, 'utf8');
   assert.match(html, /data-theme="dark"/);
-  assert.match(html, /window\.ArchifyStoryStage/);
+  assert.match(html, /window\.BlueprintLensStoryStage/);
   assert.match(html, /StoryContainer/);
   assert.match(html, /avc1\.64002a/);
   assert.equal(extractSvgs(html).direct.length, 1, 'stage shares SVG geometry and keyframes across palettes');
@@ -424,7 +424,7 @@ const link = fs.linkSync;
 const open = fs.openSync;
 const destination = ${JSON.stringify(stillDestination)};
 const trace = ${JSON.stringify(trace)};
-const mode = process.env.ARCHIFY_TEST_STORY_FAULT;
+const mode = process.env.BLUEPRINT_LENS_TEST_STORY_FAULT;
 let publicationFailed = false;
 let restorationFailed = false;
 function fail(stage) {
@@ -446,7 +446,7 @@ fs.linkSync = function(from, to, ...args) {
 };
 fs.openSync = function(file, flags, ...args) {
   if (mode === 'pair-restore' && publicationFailed
-      && flags === 'wx' && /^\\.archify-story-[a-f0-9-]+\\.tmp$/.test(path.basename(String(file)))) {
+      && flags === 'wx' && /^\\.blueprint-lens-story-[a-f0-9-]+\\.tmp$/.test(path.basename(String(file)))) {
     fail('restoration');
   }
   return open.call(this, file, flags, ...args);
@@ -455,7 +455,7 @@ fs.openSync = function(file, flags, ...args) {
   const runFaulted = (mode, faults, format = ['--json']) => {
     fs.writeFileSync(trace, '');
     const result = run(['story', 'svg', htmlPath, briefPath, animated, ...format], dir,
-      { ARCHIFY_TEST_STORY_FAULT: mode, TMPDIR: dir, TEMP: dir, TMP: dir }, ['--require', hook]);
+      { BLUEPRINT_LENS_TEST_STORY_FAULT: mode, TMPDIR: dir, TEMP: dir, TMP: dir }, ['--require', hook]);
     assert.equal(result.status, 1, result.stderr + result.stdout);
     assert.deepEqual(fs.readFileSync(trace, 'utf8').trim().split('\n'), faults);
     return result;
@@ -529,8 +529,8 @@ test('choreography validates physical source line bounds for local and Git-pinne
     { file: 'blank-crlf.txt', text: 'one\r\n\r\n', line: 2 },
   ];
   git(dir, 'init', '-b', 'main');
-  git(dir, 'config', 'user.name', 'Archify Tests');
-  git(dir, 'config', 'user.email', 'archify@example.test');
+  git(dir, 'config', 'user.name', 'Blueprint Lens Tests');
+  git(dir, 'config', 'user.email', 'blueprint-lens@example.test');
   git(dir, 'config', 'core.autocrlf', 'false');
   for (const { file, text } of cases) fs.writeFileSync(path.join(dir, file), text);
   git(dir, 'add', '--', ...cases.map(({ file }) => file));
@@ -573,8 +573,8 @@ test('choreography resolves pinned repository source lines via --repo-root and r
   const repo = scratch();
   fs.writeFileSync(path.join(repo, 'worker.mjs'), 'export function processJob() {\n  return "ok";\n}\n');
   git(repo, 'init', '-b', 'main');
-  git(repo, 'config', 'user.name', 'Archify Tests');
-  git(repo, 'config', 'user.email', 'archify@example.test');
+  git(repo, 'config', 'user.name', 'Blueprint Lens Tests');
+  git(repo, 'config', 'user.email', 'blueprint-lens@example.test');
   git(repo, 'remote', 'add', 'origin', 'https://github.com/acme/jobs.git');
   git(repo, 'add', '.');
   git(repo, 'commit', '-q', '-m', 'base');
@@ -749,9 +749,9 @@ test('readStoryView identifies the actual family of all 20 golden renders', () =
     dataflow: ['dataflow-product-analytics.html', 'drilldown-api-dataflow.html'],
     lifecycle: ['lifecycle-agent-run.html'],
     erd: ['erd-orders-rendered.html', 'subscription-billing-rendered.html'],
-    tree: ['tree-payment-platform-rendered.html', 'tree-archify-repository-rendered.html'],
+    tree: ['tree-payment-platform-rendered.html', 'tree-blueprint-lens-repository-rendered.html'],
     class: ['class-payments-rendered.html', 'class-payment-processors-rendered.html'],
-    timeline: ['timeline-payment-incident-rendered.html', 'timeline-archify-dev-activity-rendered.html'],
+    timeline: ['timeline-payment-incident-rendered.html', 'timeline-blueprint-lens-dev-activity-rendered.html'],
     waterfall: ['waterfall-checkout-request-rendered.html', 'waterfall-example-rebuild-rendered.html'],
   };
   for (const [expected, files] of Object.entries(examples)) {
@@ -845,7 +845,7 @@ test('choreography protects cited source inputs from animated, still, stage and 
           detail: { nodes: ['gateway'], title: cited, path: cited, lines: [1] } }],
       }));
       const res = run(['story', action, spec, path.join(dir, requested), '--theme', 'light', ...flags, '--json'], dir, {
-        ARCHIFY_CHROME: path.join(dir, 'no-browser-needed-for-output-preflight'),
+        BLUEPRINT_LENS_CHROME: path.join(dir, 'no-browser-needed-for-output-preflight'),
       });
       assert.ok(fs.readFileSync(path.join(dir, cited), 'utf8') === source, 'An export must not replace a cited input');
       assert.equal(res.status, 1, res.stdout + res.stderr);
@@ -862,8 +862,8 @@ test('choreography honors explicit revision requests and rejects unfulfilled pin
   const source = path.join(repo, 'worker.mjs');
   fs.writeFileSync(source, 'const version = "BASE_SOURCE";\n');
   git(repo, 'init', '-b', 'main');
-  git(repo, 'config', 'user.name', 'Archify Tests');
-  git(repo, 'config', 'user.email', 'archify@example.test');
+  git(repo, 'config', 'user.name', 'Blueprint Lens Tests');
+  git(repo, 'config', 'user.email', 'blueprint-lens@example.test');
   git(repo, 'remote', 'add', 'origin', 'https://github.com/acme/jobs.git');
   git(repo, 'add', '.');
   git(repo, 'commit', '-qm', 'base');
@@ -978,16 +978,16 @@ test('story video reports structured diagnostic without Chrome and StoryContaine
   }));
 
   const missingBrowser = run(['story', 'video', specPath, path.join(dir, 'out.mp4'), '--json'], dir, {
-    ARCHIFY_CHROME: path.join(dir, 'nonexistent-chrome'),
+    BLUEPRINT_LENS_CHROME: path.join(dir, 'nonexistent-chrome'),
   });
   assert.equal(missingBrowser.status, 1);
   assert.equal(JSON.parse(missingBrowser.stdout).diagnostics[0].code, 'story/browser-unavailable');
   const overrun = run(['story', 'video', specPath, path.join(dir, 'out.mp4'), '--seconds', '6.005', '--json'], dir, {
-    ARCHIFY_CHROME: path.join(dir, 'nonexistent-chrome'),
+    BLUEPRINT_LENS_CHROME: path.join(dir, 'nonexistent-chrome'),
   });
   assert.equal(JSON.parse(overrun.stdout).diagnostics[0].code, 'story/invalid-timing', 'CLI rejects the runtime-invalid interval before launching Chrome');
   const extension = run(['story', 'video', specPath, path.join(dir, 'out.mov'), '--json'], dir, {
-    ARCHIFY_CHROME: path.join(dir, 'nonexistent-chrome'),
+    BLUEPRINT_LENS_CHROME: path.join(dir, 'nonexistent-chrome'),
   });
   assert.equal(JSON.parse(extension.stdout).diagnostics[0].code, 'output/cli-extension');
 

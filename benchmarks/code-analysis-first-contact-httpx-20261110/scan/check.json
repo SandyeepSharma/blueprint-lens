@@ -83,7 +83,7 @@
           "fanIn": 1,
           "files": 18
         },
-        "task": "node /private/tmp/archify-investigation-20261110/archify/bin/archify.mjs code-analysis task /private/tmp/httpx-scan --finding COMP-c96d5a89f434 --root /private/tmp/first-contact-httpx --format json"
+        "task": "node /private/tmp/blueprint-lens-investigation-20261110/blueprint-lens/bin/blueprint-lens.mjs code-analysis task /private/tmp/httpx-scan --finding COMP-c96d5a89f434 --root /private/tmp/first-contact-httpx --format json"
       },
       {
         "id": "COUP-1c4b02649d1e",
@@ -98,7 +98,7 @@
           "fanIn": 2,
           "files": 24
         },
-        "task": "node /private/tmp/archify-investigation-20261110/archify/bin/archify.mjs code-analysis task /private/tmp/httpx-scan --finding COUP-1c4b02649d1e --root /private/tmp/first-contact-httpx --format json"
+        "task": "node /private/tmp/blueprint-lens-investigation-20261110/blueprint-lens/bin/blueprint-lens.mjs code-analysis task /private/tmp/httpx-scan --finding COUP-1c4b02649d1e --root /private/tmp/first-contact-httpx --format json"
       },
       {
         "id": "COMP-af208f4d9024",
@@ -113,10 +113,10 @@
           "fanIn": 1,
           "files": 18
         },
-        "task": "node /private/tmp/archify-investigation-20261110/archify/bin/archify.mjs code-analysis task /private/tmp/httpx-scan --finding COMP-af208f4d9024 --root /private/tmp/first-contact-httpx --format json"
+        "task": "node /private/tmp/blueprint-lens-investigation-20261110/blueprint-lens/bin/blueprint-lens.mjs code-analysis task /private/tmp/httpx-scan --finding COMP-af208f4d9024 --root /private/tmp/first-contact-httpx --format json"
       }
     ],
-    "drillDown": "node /private/tmp/archify-investigation-20261110/archify/bin/archify.mjs code-analysis task /private/tmp/httpx-scan --finding <id> --root /private/tmp/first-contact-httpx --format json"
+    "drillDown": "node /private/tmp/blueprint-lens-investigation-20261110/blueprint-lens/bin/blueprint-lens.mjs code-analysis task /private/tmp/httpx-scan --finding <id> --root /private/tmp/first-contact-httpx --format json"
   },
   "coverage": {
     "parseErrors": [],

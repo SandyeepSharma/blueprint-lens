@@ -3,7 +3,7 @@
        Search never changes the IR or SVG geometry: selecting a result resets
        the viewport and delegates to semantic focus.
        ============================================================ */
-    Archify.finder = (function () {
+    BlueprintLens.finder = (function () {
       var html = document.documentElement;
       var container = document.querySelector('.diagram-container');
       var svg = container.querySelector('svg');
@@ -63,7 +63,7 @@
         var tag = node.getAttribute('data-node-tag') || '';
         var brand = node.getAttribute('data-node-brand') || '';
         var type = semanticType(node);
-        var sources = Archify.sourceEvidence.node(id);
+        var sources = BlueprintLens.sourceEvidence.node(id);
         var sourceSearch = sources.map(function (source) {
           return [source.path, source.label, source.line, source.endLine].filter(Boolean).join(' ');
         }).join(' ');
@@ -88,8 +88,8 @@
 
       function resolveContext(options) {
         var requested = options && options.context ? options.context : null;
-        if (!requested && Archify.routeProbe && typeof Archify.routeProbe.finderContext === 'function') {
-          requested = Archify.routeProbe.finderContext();
+        if (!requested && BlueprintLens.routeProbe && typeof BlueprintLens.routeProbe.finderContext === 'function') {
+          requested = BlueprintLens.routeProbe.finderContext();
         }
         if (!requested) return defaultContext();
         var resolved = defaultContext();
@@ -115,21 +115,21 @@
         if (!item) return false;
         // The Node Index also calls select() while the Finder is closed.
         // Only the live Route phase determines whether this picks an endpoint.
-        var routeProbe = Archify.routeProbe;
+        var routeProbe = BlueprintLens.routeProbe;
         var routeMode = routeProbe && routeProbe.active();
         if (routeMode === 'source' || routeMode === 'target') {
           if (!routeProbe.choose(id)) return false;
-          if (routeProbe.active() === 'target' && Archify.view && typeof Archify.view.reveal === 'function') {
-            Archify.view.reveal([id], { includeNeighbors: true, reason: 'route-pick' });
+          if (routeProbe.active() === 'target' && BlueprintLens.view && typeof BlueprintLens.view.reveal === 'function') {
+            BlueprintLens.view.reveal([id], { includeNeighbors: true, reason: 'route-pick' });
           }
           close({ restoreFocus: false });
           try { item.node.focus({ preventScroll: true }); } catch (_) { try { item.node.focus(); } catch (_) {} }
           return true;
         }
-        if (Archify.view && typeof Archify.view.reset === 'function') Archify.view.reset({ automatic: true });
-        Archify.focus.set(id, { toggle: false });
-        if (Archify.view && typeof Archify.view.reveal === 'function') {
-          Archify.view.reveal([id], { includeNeighbors: true, reason: 'finder' });
+        if (BlueprintLens.view && typeof BlueprintLens.view.reset === 'function') BlueprintLens.view.reset({ automatic: true });
+        BlueprintLens.focus.set(id, { toggle: false });
+        if (BlueprintLens.view && typeof BlueprintLens.view.reveal === 'function') {
+          BlueprintLens.view.reveal([id], { includeNeighbors: true, reason: 'finder' });
         }
         close({ restoreFocus: false });
         try { item.node.focus({ preventScroll: true }); } catch (_) { try { item.node.focus(); } catch (_) {} }
@@ -185,15 +185,15 @@
 
       function open(options) {
         if (html.getAttribute('data-embed') === 'true') return false;
-        if (Archify.semanticLens && typeof Archify.semanticLens.clearPreview === 'function') Archify.semanticLens.clearPreview();
-        if (Archify.exportMenu && Archify.exportMenu.isOpen()) Archify.exportMenu.close(false);
-        if (Archify.semanticLens && Archify.semanticLens.isOpen()) Archify.semanticLens.close({ restoreFocus: false });
+        if (BlueprintLens.semanticLens && typeof BlueprintLens.semanticLens.clearPreview === 'function') BlueprintLens.semanticLens.clearPreview();
+        if (BlueprintLens.exportMenu && BlueprintLens.exportMenu.isOpen()) BlueprintLens.exportMenu.close(false);
+        if (BlueprintLens.semanticLens && BlueprintLens.semanticLens.isOpen()) BlueprintLens.semanticLens.close({ restoreFocus: false });
         context = resolveContext(options || {});
         applyContext();
         panel.hidden = false;
         trigger.setAttribute('aria-expanded', 'true');
-        if (context.kind.indexOf('route-') === 0 && Archify.routeProbe && typeof Archify.routeProbe.finderOpening === 'function') {
-          Archify.routeProbe.finderOpening();
+        if (context.kind.indexOf('route-') === 0 && BlueprintLens.routeProbe && typeof BlueprintLens.routeProbe.finderOpening === 'function') {
+          BlueprintLens.routeProbe.finderOpening();
         }
         input.value = '';
         render('');
@@ -207,8 +207,8 @@
         panel.hidden = true;
         trigger.setAttribute('aria-expanded', 'false');
         input.value = '';
-        if (routeContext && Archify.routeProbe && typeof Archify.routeProbe.finderClosed === 'function') {
-          Archify.routeProbe.finderClosed({ restoreFocus: options.restoreFocus !== false });
+        if (routeContext && BlueprintLens.routeProbe && typeof BlueprintLens.routeProbe.finderClosed === 'function') {
+          BlueprintLens.routeProbe.finderClosed({ restoreFocus: options.restoreFocus !== false });
         } else if (options.restoreFocus !== false) {
           trigger.focus();
         }

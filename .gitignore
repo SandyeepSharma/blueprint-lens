@@ -7,8 +7,8 @@ node_modules/
 /.impeccable/
 
 # Local analysis outputs and validator test scratch directories
-/archify/out/
+/blueprint-lens/out/
 /out/
-/archify/.validator-check-*/
+/blueprint-lens/.validator-check-*/
 __pycache__/
 *.py[cod]

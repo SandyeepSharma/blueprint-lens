@@ -6,13 +6,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compactFinalizeReceipt } from '../archify/bin/finalize.mjs';
-import { parseAttrs, parseHtmlSvgAttrs } from '../archify/renderers/shared/svg-tags.mjs';
-import { checkRenderOutputHtml } from '../archify/scripts/check-render-output.mjs';
+import { compactFinalizeReceipt } from '../blueprint-lens/bin/finalize.mjs';
+import { parseAttrs, parseHtmlSvgAttrs } from '../blueprint-lens/renderers/shared/svg-tags.mjs';
+import { checkRenderOutputHtml } from '../blueprint-lens/scripts/check-render-output.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-output-checks-'));
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-output-checks-'));
 const checker = path.join(skillRoot, 'scripts/check-render-output.mjs');
 
 test('SVG attribute parsers preserve their duplicate, case, and bare attribute rules', () => {
@@ -62,9 +62,9 @@ function checkRawHtml(html) {
 }
 
 test('render output check: Explainer dispatch follows the effective HTML document root', () => {
-  const marker = '<html data-archify-artifact="explainer">';
+  const marker = '<html data-blueprint-lens-artifact="explainer">';
   const svg = '<svg viewBox="0 0 400 250">';
-  const payload = '<script id="archify-explainer-prepared" type="application/json">{}</script>';
+  const payload = '<script id="blueprint-lens-explainer-prepared" type="application/json">{}</script>';
   const cases = [
     ...['iframe', 'noembed', 'noframes', 'xmp', 'style', 'textarea', 'title', 'template'].map(tag => [
       tag, `<${tag}>${marker}${payload}</html></${tag}>${svg}</svg>`, false,
@@ -82,12 +82,12 @@ test('render output check: Explainer dispatch follows the effective HTML documen
     ['SVG integration point', `${svg}<foreignObject>${marker}</html></foreignObject></svg>`, true],
     ['MathML integration point', `<math><mtext>${marker}</html></mtext></math>${svg}</svg>`, true],
     ['merged root', `<html><body>${marker}${svg}</svg></body></html>`, true],
-    ['existing root attribute', `<html data-archify-artifact="native"><body>${marker}${svg}</svg></body></html>`, false],
-    ['unquoted apostrophe', `<html data-note=it's data-archify-artifact="explainer"><body>${svg}</svg></body></html>`, true],
+    ['existing root attribute', `<html data-blueprint-lens-artifact="native"><body>${marker}${svg}</svg></body></html>`, false],
+    ['unquoted apostrophe', `<html data-note=it's data-blueprint-lens-artifact="explainer"><body>${svg}</svg></body></html>`, true],
   ];
   for (const [name, html, explainer] of cases) {
     const root = parse(html).childNodes.find(node => node.tagName === 'html');
-    assert.equal(root.attrs.some(attr => attr.name === 'data-archify-artifact' && attr.value === 'explainer'), explainer, name);
+    assert.equal(root.attrs.some(attr => attr.name === 'data-blueprint-lens-artifact' && attr.value === 'explainer'), explainer, name);
     const result = checkRenderOutputHtml(html);
     assert.equal(result.family, explainer ? 'explainer' : undefined, name);
     assert.equal(result.ok, !explainer, name);
@@ -226,7 +226,7 @@ test('render output check: recognized declared-wide Reader admits the hard floor
       <text x="120" y="160" class="t-muted" font-size="8">method path body</text>
       <text data-detail="fine" x="120" y="172" class="t-dim" font-size="1">fine annotation</text>
     </g>
-  `, 'showcase', '0 0 1438 800', '<meta name="archify-reader-contract" content="declared-wide-v1">', ' data-reader-fit="intrinsic-height" data-reader-min-text="7.5"');
+  `, 'showcase', '0 0 1438 800', '<meta name="blueprint-lens-reader-contract" content="declared-wide-v1">', ' data-reader-fit="intrinsic-height" data-reader-min-text="7.5"');
 
   assert.equal(code, 0, JSON.stringify(result, null, 2));
   assert.equal(result.composition.desktopReadability.budgetBasis, 'recognized-declared-wide');
@@ -242,7 +242,7 @@ test('render output check: recognized declared-wide Reader admits the hard floor
 
 test('render output check: width-first preserves the intrinsic declared-wide readability budget', () => {
   const body = '<g data-node-id="node"><text data-node-label x="160" y="126" class="t-primary" font-size="8">Node</text></g>';
-  const head = '<meta name="archify-reader-contract" content="declared-wide-v1">';
+  const head = '<meta name="blueprint-lens-reader-contract" content="declared-wide-v1">';
   const intrinsic = checkHtml(body, 'showcase', '0 0 1438 800', head, ' data-reader-fit="intrinsic-height" data-reader-min-text="7.5"');
   const widthFirst = checkHtml(body, 'showcase', '0 0 1438 800', head, ' data-reader-fit="width-first" data-reader-min-text="7.5"');
   assert.equal(widthFirst.code, intrinsic.code);
@@ -275,10 +275,10 @@ test('render output check: marker recognition is exact and old fit/min-only HTML
   const svgAttributes = ' data-reader-fit="intrinsic-height" data-reader-min-text="7.5"';
   for (const [name, head, attributes] of [
     ['old-fit-min-only', '', svgAttributes],
-    ['unknown-reader-contract', '<meta name="archify-reader-contract" content="declared-wide-v2">', svgAttributes],
-    ['duplicate-reader-contract', '<meta name="archify-reader-contract" content="declared-wide-v1"><meta name="archify-reader-contract" content="declared-wide-v1">', svgAttributes],
-    ['invalid-reader-minimum', '<meta name="archify-reader-contract" content="declared-wide-v1">', ' data-reader-fit="intrinsic-height" data-reader-min-text="NaN"'],
-    ['explicit-viewbox-geometry', '<meta name="archify-reader-contract" content="declared-wide-v1">', ' data-reader-min-text="7.5"'],
+    ['unknown-reader-contract', '<meta name="blueprint-lens-reader-contract" content="declared-wide-v2">', svgAttributes],
+    ['duplicate-reader-contract', '<meta name="blueprint-lens-reader-contract" content="declared-wide-v1"><meta name="blueprint-lens-reader-contract" content="declared-wide-v1">', svgAttributes],
+    ['invalid-reader-minimum', '<meta name="blueprint-lens-reader-contract" content="declared-wide-v1">', ' data-reader-fit="intrinsic-height" data-reader-min-text="NaN"'],
+    ['explicit-viewbox-geometry', '<meta name="blueprint-lens-reader-contract" content="declared-wide-v1">', ' data-reader-min-text="7.5"'],
   ]) {
     const { code, result } = checkHtml(body, 'showcase', '0 0 1438 800', head, attributes);
     assert.notEqual(code, 0, name);
@@ -288,7 +288,7 @@ test('render output check: marker recognition is exact and old fit/min-only HTML
 });
 
 test('render output check: only one active document reader contract grants the wide budget', () => {
-  const meta = '<meta name="archify-reader-contract" content="declared-wide-v1">';
+  const meta = '<meta name="blueprint-lens-reader-contract" content="declared-wide-v1">';
   const canvas = '<svg viewBox="0 0 1438 800" data-quality-profile="showcase" data-reader-fit="intrinsic-height" data-reader-min-text="7.5">';
   const label = '<g data-node-id="node"><text data-node-label x="160" y="126" font-size="8">Node</text></g>';
   const svg = canvas + label + '</svg>';
@@ -325,7 +325,7 @@ test('render output check: an edge below 6 remains warning in standard and error
       <text x="120" y="160" class="t-muted" font-size="5">short semantic edge label</text>
     </g>
   `;
-  const head = '<meta name="archify-reader-contract" content="declared-wide-v1">';
+  const head = '<meta name="blueprint-lens-reader-contract" content="declared-wide-v1">';
   const svgAttributes = ' data-reader-fit="intrinsic-height" data-reader-min-text="7.5"';
   const standard = checkHtml(body, 'standard', '0 0 1438 800', head, svgAttributes);
   const showcase = checkHtml(body, 'showcase', '0 0 1438 800', head, svgAttributes);
@@ -336,7 +336,7 @@ test('render output check: an edge below 6 remains warning in standard and error
 });
 
 test('render output check: finite non-positive semantic text remains below the 6px floor', () => {
-  const contract = '<meta name="archify-reader-contract" content="declared-wide-v1">';
+  const contract = '<meta name="blueprint-lens-reader-contract" content="declared-wide-v1">';
   const attributes = ' data-reader-fit="intrinsic-height" data-reader-min-text="7.5"';
   for (const [name, body] of [
     ['zero-only', '<g data-edge-from="a" data-edge-to="b" data-detail="context"><text x="1" y="1" font-size="0">zero</text></g>'],
@@ -359,7 +359,7 @@ test('render output check: fine detail on a context edge is excluded before owne
       <text x="1" y="1" font-size="8">ordinary relationship label</text>
       <g data-detail="fine"><text x="1" y="2" font-size="1">fine nested note</text></g>
     </g>
-  `, 'showcase', '0 0 1438 800', '<meta name="archify-reader-contract" content="declared-wide-v1">', ' data-reader-fit="intrinsic-height" data-reader-min-text="7.5"');
+  `, 'showcase', '0 0 1438 800', '<meta name="blueprint-lens-reader-contract" content="declared-wide-v1">', ' data-reader-fit="intrinsic-height" data-reader-min-text="7.5"');
   assert.equal(code, 0, JSON.stringify(result, null, 2));
   assert.equal(result.composition.desktopReadability.minimumOwner.kind, 'edge');
   assert.equal(result.composition.desktopReadability.semanticTextCount, 1);
@@ -1420,8 +1420,8 @@ test('render output check: single_svg stays fast on a truncated candidate of unt
   const startedAt = Date.now();
   for (const truncated of [
     '<x a="'.repeat(60000),
-    '<!-- data-archify-artifact -->' + '<script id="'.repeat(60000),
-    '<!-- archify-explainer-prepared -->' + '<html a="'.repeat(60000),
+    '<!-- data-blueprint-lens-artifact -->' + '<script id="'.repeat(60000),
+    '<!-- blueprint-lens-explainer-prepared -->' + '<html a="'.repeat(60000),
   ]) {
     const { result } = checkRawHtml(truncated);
     const single = result.checks.find(item => item.name === 'single_svg');
@@ -1836,7 +1836,7 @@ test('render output check: single_svg drops body SVGs detached or ignored by fra
     }
   }
 
-  const encodedContractBase = '<!doctype html><html><head><meta name="archify-reader-contract" content="declared-wide-v&#49;"></head><body><svg viewBox="0 0 1500 400" data-quality-profile="showcase"><g data-node-id="n1"><text data-detail="context" font-size="11">Wide</text></g></svg></body></html>';
+  const encodedContractBase = '<!doctype html><html><head><meta name="blueprint-lens-reader-contract" content="declared-wide-v&#49;"></head><body><svg viewBox="0 0 1500 400" data-quality-profile="showcase"><g data-node-id="n1"><text data-detail="context" font-size="11">Wide</text></g></svg></body></html>';
   assert.equal(checkRawHtml(encodedContractBase).result.ok, true);
   assert.equal(checkRawHtml(`${encodedContractBase}<!-- <select> <selectedcontent> -->`).result.ok, true);
 

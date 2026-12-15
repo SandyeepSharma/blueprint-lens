@@ -1,7 +1,7 @@
 {
-  "name": "archify-cpptools-fmt-evidence",
-  "displayName": "Archify C++ comparison evidence",
-  "publisher": "archify",
+  "name": "blueprint-lens-cpptools-fmt-evidence",
+  "displayName": "Blueprint Lens C++ comparison evidence",
+  "publisher": "blueprint-lens",
   "version": "0.0.1",
   "engines": { "vscode": "^1.80.0" },
   "main": "./extension.js",

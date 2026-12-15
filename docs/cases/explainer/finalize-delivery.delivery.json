@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "635121f3-8bcb-4768-9280-8978e37f4c67",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "/home/user/blueprint-lens/docs/cases/explainer/finalize-delivery.blueprint-lens.md",
+  "output": "/home/user/blueprint-lens/docs/cases/explainer/finalize-delivery.html",
+  "specification": {
+    "sha256": "cdc5fa155743431e3b8ef1bfdbfff39de03bf7e9f74b3aa521627100cf6ae955",
+    "bytes": 2240
+  },
+  "artifact": {
+    "sha256": "94a0f0e767986892c7b10c44115747b2de2eecfcda6f3b65e98abcd63ece1387",
+    "bytes": 620274
+  },
+  "explainer": {
+    "preparedSha256": "ce0aeb5727803fc1d9ebdbed4bf5ae42f56d2e389a7d9faf433724c0cdc946ec",
+    "dependencies": [
+      {
+        "kind": "diagram-spec",
+        "id": "finalize-gates",
+        "inline": true,
+        "sha256": "2e57230b5c30cc5bbe422ac40130e5f2c2b284f41737c203ff4d0e2abe2a4319",
+        "bytes": 836
+      }
+    ]
+  }
+}

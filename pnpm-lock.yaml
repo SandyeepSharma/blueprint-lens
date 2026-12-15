@@ -194,7 +194,7 @@ importers:
         specifier: 2.9.1
         version: 2.9.1
 
-  archify:
+  blueprint-lens:
     devDependencies:
       ajv:
         specifier: ^8.17.1
@@ -203,7 +203,7 @@ importers:
         specifier: 16.28.0
         version: 16.28.0
 
-  archify/modules/code-analysis:
+  blueprint-lens/modules/code-analysis:
     devDependencies:
       '@types/node':
         specifier: ^18.19.130

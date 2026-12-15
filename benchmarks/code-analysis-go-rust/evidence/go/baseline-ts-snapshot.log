@@ -20,10 +20,10 @@
 
 ✖ failing tests:
 
-test at ../baseline-zip/archify/modules/code-analysis/test/ts-snapshot.test.mjs:72:1
+test at ../baseline-zip/blueprint-lens/modules/code-analysis/test/ts-snapshot.test.mjs:72:1
 ✖ installed configuration packages remain supported and changes invalidate analysis (21.348959ms)
   AssertionError [ERR_ASSERTION]: Missing expected exception.
-      at TestContext.<anonymous> (file://<workspace>/work/baseline-zip/archify/modules/code-analysis/test/ts-snapshot.test.mjs:89:16)
+      at TestContext.<anonymous> (file://<workspace>/work/baseline-zip/blueprint-lens/modules/code-analysis/test/ts-snapshot.test.mjs:89:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

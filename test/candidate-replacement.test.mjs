@@ -4,8 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 test('a failed candidate replacement leaves the previous candidate complete', async (t) => {
-  const { replaceCandidate } = await import('../archify/bin/finalize.mjs');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-replace-candidate-'));
+  const { replaceCandidate } = await import('../blueprint-lens/bin/finalize.mjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-replace-candidate-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const candidate = path.join(dir, 'candidate.json');
   const original = '{"components":[{"id":"a","pos":[40,40]}]}\n';
@@ -26,8 +26,8 @@ test('a failed candidate replacement leaves the previous candidate complete', as
 });
 
 test('a candidate replacement keeps the candidate private', { skip: process.platform === 'win32' && 'POSIX file modes' }, async (t) => {
-  const { replaceCandidate } = await import('../archify/bin/finalize.mjs');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-replace-mode-'));
+  const { replaceCandidate } = await import('../blueprint-lens/bin/finalize.mjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-replace-mode-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const candidate = path.join(dir, 'candidate.json');
   fs.writeFileSync(candidate, '{}\n', { mode: 0o600 });
@@ -40,8 +40,8 @@ for (const replacement of ['in-place edit', 'new identity', 'symlink']) {
   test(`candidate replacement preserves an external ${replacement} during staging`, {
     skip: process.platform === 'win32' && replacement === 'symlink' && 'POSIX symlink creation',
   }, async (t) => {
-    const { replaceCandidate } = await import('../archify/bin/finalize.mjs');
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-replace-conflict-'));
+    const { replaceCandidate } = await import('../blueprint-lens/bin/finalize.mjs');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-replace-conflict-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     const candidate = path.join(dir, 'candidate.json');
     const original = '{"title":"original"}';
@@ -63,13 +63,13 @@ for (const replacement of ['in-place edit', 'new identity', 'symlink']) {
     assert.throws(() => replaceCandidate(candidate, '{"title":"repair"}', { writeFile }), /candidate|replacement/);
     assert.equal(fs.readFileSync(candidate, 'utf8'), edited);
     if (replacement === 'symlink') assert.ok(fs.lstatSync(candidate).isSymbolicLink());
-    assert.ok(fs.readdirSync(dir).every(name => !name.startsWith('.archify-')));
+    assert.ok(fs.readdirSync(dir).every(name => !name.startsWith('.blueprint-lens-')));
   });
 }
 
 test('candidate replacement preserves a foreign staged claimant', async t => {
-  const { replaceCandidate } = await import('../archify/bin/finalize.mjs');
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-stage-claimant-'));
+  const { replaceCandidate } = await import('../blueprint-lens/bin/finalize.mjs');
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-stage-claimant-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const candidate = path.join(directory, 'candidate.json');
   fs.writeFileSync(candidate, '{"original":true}');
@@ -88,8 +88,8 @@ test('candidate replacement preserves a foreign staged claimant', async t => {
 // These fault injections exercise publication boundaries rather than depending
 // on a particular sequence of automatic repairs.
 test('candidate replacement preserves a same-inode edit at publication capture', async t => {
-  const { replaceCandidate } = await import('../archify/bin/finalize.mjs');
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-publish-edit-'));
+  const { replaceCandidate } = await import('../blueprint-lens/bin/finalize.mjs');
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-publish-edit-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const candidate = path.join(directory, 'candidate.json');
   fs.writeFileSync(candidate, '{"original":true}');
@@ -110,8 +110,8 @@ test('candidate replacement preserves a same-inode edit at publication capture',
 });
 
 test('candidate replacement retains recovery ownership and warnings after a committed cleanup failure', async t => {
-  const { replaceCandidate } = await import('../archify/bin/finalize.mjs');
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-publish-warning-'));
+  const { replaceCandidate } = await import('../blueprint-lens/bin/finalize.mjs');
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-publish-warning-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const candidate = path.join(directory, 'candidate.json');
   const original = '{"original":true}';
@@ -135,8 +135,8 @@ test('candidate replacement retains recovery ownership and warnings after a comm
 });
 
 test('candidate replacement needs no fresh capture after publication', async t => {
-  const { replaceCandidate } = await import('../archify/bin/finalize.mjs');
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-postpublish-capture-'));
+  const { replaceCandidate } = await import('../blueprint-lens/bin/finalize.mjs');
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-postpublish-capture-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const candidate = path.join(directory, 'candidate.json');
   fs.writeFileSync(candidate, '{"original":true}');

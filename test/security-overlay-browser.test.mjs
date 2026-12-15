@@ -7,14 +7,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { findChrome } from '../archify/bin/visual-check.mjs';
+import { findChrome } from '../blueprint-lens/bin/visual-check.mjs';
 import { desktopBrowser } from './helpers/desktop-browser.mjs';
 
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
 
 test('the Security overlay flags plaintext sensitive traffic and exports stay clean', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run real-browser Security overlay checks.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run real-browser Security overlay checks.',
 }, async (t) => {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-security-browser-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
@@ -43,7 +43,7 @@ test('the Security overlay flags plaintext sensitive traffic and exports stay cl
     await send('Page.navigate', { url: pathToFileURL(file).href + '?theme=dark' });
     await loaded;
     await run('document.fonts.ready');
-    await run('Archify.viewerChromeLayout.whenStable()');
+    await run('BlueprintLens.viewerChromeLayout.whenStable()');
   }
 
   await load(plain);
@@ -61,7 +61,7 @@ test('the Security overlay flags plaintext sensitive traffic and exports stay cl
     badges: document.querySelectorAll('.security-badge').length,
     coverage: document.getElementById('security-overlay-coverage').textContent,
     findings: [...document.querySelectorAll('.security-overlay-finding')].map(b => b.getAttribute('data-finding-kind')),
-    analysis: Archify.securityOverlay.analyze(),
+    analysis: BlueprintLens.securityOverlay.analyze(),
   }))()`);
   assert.equal(opened.panel, true);
   assert.equal(opened.pressed, 'true');
@@ -74,7 +74,7 @@ test('the Security overlay flags plaintext sensitive traffic and exports stay cl
 
   const exported = await run(`(async()=>{
     const original=URL.createObjectURL;let blob;URL.createObjectURL=function(v){if(v.type.startsWith('image/svg+xml'))blob=v;return original.call(URL,v);};
-    try {await Archify.exportMenu.run('svg');}finally{URL.createObjectURL=original;}
+    try {await BlueprintLens.exportMenu.run('svg');}finally{URL.createObjectURL=original;}
     const root=new DOMParser().parseFromString(await blob.text(),'image/svg+xml').documentElement;
     return !root.hasAttribute('data-security-active') && !root.querySelector('[data-security-overlay],[data-security-flag],[data-security-edge]');
   })()`);
@@ -89,7 +89,7 @@ test('the Security overlay flags plaintext sensitive traffic and exports stay cl
       terms: [...section.querySelectorAll('dt')].map(e => e.textContent),
       encryption: section.querySelector('dd[data-encryption]').getAttribute('data-encryption'),
       description: document.getElementById('focus-connection-description').textContent,
-      relation: Archify.focus.relationship() && Archify.focus.relationship().id,
+      relation: BlueprintLens.focus.relationship() && BlueprintLens.focus.relationship().id,
     };
   })()`);
   assert.equal(connection.relation, 'lb-to-api', 'a finding opens its relationship');

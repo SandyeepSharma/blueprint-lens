@@ -7,12 +7,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileWaterfall } from '../archify/renderers/waterfall/render-waterfall.mjs';
-import { applyRepairChanges } from '../archify/renderers/shared/reference-repair.mjs';
-import { checkRenderOutputHtml } from '../archify/scripts/check-render-output.mjs';
+import { compileWaterfall } from '../blueprint-lens/renderers/waterfall/render-waterfall.mjs';
+import { applyRepairChanges } from '../blueprint-lens/renderers/shared/reference-repair.mjs';
+import { checkRenderOutputHtml } from '../blueprint-lens/scripts/check-render-output.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
 const renderer = path.join(skillRoot, 'renderers', 'waterfall', 'render-waterfall.mjs');
 const small = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples', 'checkout-request.waterfall.json'), 'utf8'));
 const large = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples', 'example-rebuild.waterfall.json'), 'utf8'));
@@ -23,8 +23,8 @@ test('waterfall rejects positive durations lost when added to an epoch timestamp
   const span = { id: 'request', name: 'Request', start, duration: 0.0001 };
   const diagram = { meta: { title: 'Trace', evidence: 'measured' }, spans: [span] };
   assert.throws(() => compileWaterfall(diagram), error => {
-    const [issue] = error.archifyDiagnostics;
-    assert.equal(error.archifyDiagnostics.length, 1);
+    const [issue] = error.blueprintLensDiagnostics;
+    assert.equal(error.blueprintLensDiagnostics.length, 1);
     assert.equal(issue.code, 'waterfall/invalid-timing');
     assert.deepEqual(issue.subject, { diagramType: 'waterfall', nodeId: 'request', path: '/spans/0/duration' });
     assert.deepEqual(issue.evidence, { start, end: null, duration: 0.0001, status: 'ok' });
@@ -105,8 +105,8 @@ test('Waterfall attributes a parent cycle to its first member after the tail', (
   }));
   const diagram = { meta: { title: 'Trace', evidence: 'illustrative' }, spans };
   assert.throws(() => compileWaterfall(diagram), error => {
-    const [issue] = error.archifyDiagnostics;
-    assert.equal(error.archifyDiagnostics.length, 1);
+    const [issue] = error.blueprintLensDiagnostics;
+    assert.equal(error.blueprintLensDiagnostics.length, 1);
     assert.equal(issue.code, 'waterfall/cycle');
     assert.deepEqual(issue.subject, { diagramType: 'waterfall', nodeId: 'n2', path: '/spans/2/parent' });
     assert.deepEqual(issue.evidence, { cycle: ['n2', 'n3'], parentPaths: ['/spans/2/parent', '/spans/3/parent'] });
@@ -143,7 +143,7 @@ test('waterfall: a parent correction cannot introduce a cycle or certify conflic
   draft.spans[1].parent = 'requst';
   draft.spans[0].parent = 'auth';
   assert.throws(() => compileWaterfall(draft, { template }), error => {
-    const diagnostic = error.archifyDiagnostics.find(item => item.code === 'waterfall/missing-parent');
+    const diagnostic = error.blueprintLensDiagnostics.find(item => item.code === 'waterfall/missing-parent');
     assert.deepEqual(diagnostic.evidence.candidates, []);
     assert.equal(diagnostic.evidence.verifiedParentId, undefined);
     return true;
@@ -151,8 +151,8 @@ test('waterfall: a parent correction cannot introduce a cycle or certify conflic
   delete draft.spans[0].parent;
   draft.spans[0].duration = 42;
   assert.throws(() => compileWaterfall(draft, { template }), error => {
-    const parent = error.archifyDiagnostics.find(item => item.code === 'waterfall/missing-parent');
-    const timing = error.archifyDiagnostics.find(item => item.code === 'waterfall/invalid-timing');
+    const parent = error.blueprintLensDiagnostics.find(item => item.code === 'waterfall/missing-parent');
+    const timing = error.blueprintLensDiagnostics.find(item => item.code === 'waterfall/invalid-timing');
     assert.deepEqual(parent.evidence.candidates, ['request']);
     assert.equal(parent.evidence.verifiedParentId, undefined);
     assert.equal(parent.evidence.verifiedRepair, undefined);
@@ -206,7 +206,7 @@ test('waterfall: a localized header needs a verified readable canvas width', t =
 });
 
 function run(diagram, extra = []) {
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-waterfall-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-waterfall-'));
   const input = path.join(directory, 'candidate.waterfall.json');
   const output = path.join(directory, 'candidate.html');
   fs.writeFileSync(input, JSON.stringify(diagram));
@@ -299,7 +299,7 @@ test('waterfall: unrepresentable derived timing is rejected without writing inva
     assert.equal(result.status, 1, result.stderr || result.error?.message);
     assert.match(result.stderr, /finite/);
     assert.equal(fs.existsSync(result.output), false);
-    const cli = spawnSync(process.execPath, [path.join(skillRoot, 'bin/archify.mjs'), 'validate', 'waterfall', result.input, '--json'], { encoding: 'utf8', timeout: 10000 });
+    const cli = spawnSync(process.execPath, [path.join(skillRoot, 'bin/blueprint-lens.mjs'), 'validate', 'waterfall', result.input, '--json'], { encoding: 'utf8', timeout: 10000 });
     assert.equal(cli.status, 1, cli.stderr || cli.stdout);
     const receipt = JSON.parse(cli.stdout);
     const diagnostic = receipt.diagnostics.find(({ code }) => code === 'waterfall/invalid-timing');

@@ -48,13 +48,13 @@ test('containment is legal only with an explicit legitimate parent-child relatio
  o.containments=[{parent:'a',child:'b'}];assert.equal(geo(o,{}).passed,true);
  o.nodes[1].rect=rect(170,20);assert.equal(geo(o,{}).passed,false);
 });
-test('Archify core collection mapping preserves native semantic facts',()=>{
+test('Blueprint Lens core collection mapping preserves native semantic facts',()=>{
  for(const [type,nodes,edges] of [['architecture','components','connections'],['workflow','nodes','edges'],['dataflow','nodes','flows'],['lifecycle','states','transitions'],['sequence','participants','messages']]){
- const g=parse('archify',{diagram_type:type,[nodes]:graph().nodes,[edges]:graph().edges});assert.equal(g.status,'verified');assert.deepEqual(g.edges.map(({from,to,label})=>({from,to,label})),graph().edges);assert.equal(g.nodes.length,2);
+ const g=parse('blueprint-lens',{diagram_type:type,[nodes]:graph().nodes,[edges]:graph().edges});assert.equal(g.status,'verified');assert.deepEqual(g.edges.map(({from,to,label})=>({from,to,label})),graph().edges);assert.equal(g.nodes.length,2);
  }
 });
 test('extension collections are extracted but typed unsupported requirements stay explicit',()=>{
- for(const [type,key] of [['erd','entities'],['class','types'],['tree','nodes'],['timeline','events'],['waterfall','spans']]){const g=parse('archify',{diagram_type:type,[key]:[{id:'a',label:'Alpha'}]});assert.equal(g.nodes.length,1);assert.equal(g.status,'unverified');}
+ for(const [type,key] of [['erd','entities'],['class','types'],['tree','nodes'],['timeline','events'],['waterfall','spans']]){const g=parse('blueprint-lens',{diagram_type:type,[key]:[{id:'a',label:'Alpha'}]});assert.equal(g.nodes.length,1);assert.equal(g.status,'unverified');}
 });
 test('unsupported typed facts cannot silently pass as an unlabeled graph',()=>{
  const e=expected();e.nodes[0].columns=[{name:'id',primaryKey:true}];assert.equal(sem(e,graph(),observation()).status,'unverified');
@@ -92,7 +92,7 @@ test('duplicate labels without a unique identity mapping remain unverified rathe
 });
 
 test('native malformed and dangling sources cannot establish semantics',()=>{
- assert.equal(parse('archify','{').status,'invalid');
- assert.equal(parse('archify',{diagram_type:'workflow',nodes:[{id:'a',label:'Alpha'}],edges:[{from:'a',to:'missing'}]}).status,'unverified');
- assert.throws(()=>parse('mermaid','flowchart LR'),/Archify/);
+ assert.equal(parse('blueprint-lens','{').status,'invalid');
+ assert.equal(parse('blueprint-lens',{diagram_type:'workflow',nodes:[{id:'a',label:'Alpha'}],edges:[{from:'a',to:'missing'}]}).status,'unverified');
+ assert.throws(()=>parse('mermaid','flowchart LR'),/Blueprint Lens/);
 });

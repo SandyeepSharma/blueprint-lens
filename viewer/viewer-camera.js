@@ -1,4 +1,4 @@
-    Archify.view = (function () {
+    BlueprintLens.view = (function () {
       var container = document.querySelector('.diagram-container');
       var svg = container.querySelector('svg');
       var outBtn = container.querySelector('[data-view="out"]');
@@ -190,8 +190,8 @@
           var rendered = sampleRenderedState();
           syncPageFlow(rendered);
           clipToViewport(rendered);
-          if (Archify.radar && Archify.radar.isOpen()) Archify.radar.sync();
-          if (Archify.readerLayout && typeof Archify.readerLayout.syncLegend === 'function') Archify.readerLayout.syncLegend();
+          if (BlueprintLens.radar && BlueprintLens.radar.isOpen()) BlueprintLens.radar.sync();
+          if (BlueprintLens.readerLayout && typeof BlueprintLens.readerLayout.syncLegend === 'function') BlueprintLens.readerLayout.syncLegend();
           if (!cameraSettled(rendered)) clipFrame = requestAnimationFrame(sample);
         }
         sample();
@@ -205,9 +205,9 @@
         outBtn.disabled = state.scale <= minimumZoom;
         inBtn.disabled = state.scale >= maximumZoom;
         container.classList.toggle('is-pannable', state.scale > 1);
-        if (Archify.radar && typeof Archify.radar.sync === 'function') Archify.radar.sync();
-        if (Archify.viewerChromeLayout && typeof Archify.viewerChromeLayout.schedule === 'function') {
-          Archify.viewerChromeLayout.schedule();
+        if (BlueprintLens.radar && typeof BlueprintLens.radar.sync === 'function') BlueprintLens.radar.sync();
+        if (BlueprintLens.viewerChromeLayout && typeof BlueprintLens.viewerChromeLayout.schedule === 'function') {
+          BlueprintLens.viewerChromeLayout.schedule();
         }
       }
       function sampleRenderedState() {
@@ -235,7 +235,7 @@
         container.classList.remove('is-camera-moving');
         container.classList.remove('is-camera-transaction');
         container.removeAttribute('data-camera-transaction');
-        if (Archify.focus && Archify.focus.reposition) Archify.focus.reposition();
+        if (BlueprintLens.focus && BlueprintLens.focus.reposition) BlueprintLens.focus.reposition();
         transaction.resolve({ id: transaction.id, state: transaction.state });
         return true;
       }
@@ -290,8 +290,8 @@
         state.mode = 'manual';
         apply();
         renderControls();
-        if (Archify.routeProbe && Archify.routeProbe.isJourneyPlaying && Archify.routeProbe.isJourneyPlaying()) {
-          Archify.routeProbe.pauseJourney({ preserveElapsed: true, reason: reason || 'manual' });
+        if (BlueprintLens.routeProbe && BlueprintLens.routeProbe.isJourneyPlaying && BlueprintLens.routeProbe.isJourneyPlaying()) {
+          BlueprintLens.routeProbe.pauseJourney({ preserveElapsed: true, reason: reason || 'manual' });
         }
       }
       function zoom(next, options) {
@@ -370,7 +370,7 @@
         state.mode = 'manual';
         apply();
         scrollLongDiagramTo(contentY, metrics, options);
-        if (Archify.focus && Archify.focus.reposition) Archify.focus.reposition();
+        if (BlueprintLens.focus && BlueprintLens.focus.reposition) BlueprintLens.focus.reposition();
         return true;
       }
       function semanticIds(ids, includeNeighbors) {
@@ -532,17 +532,17 @@
         return transaction;
       }
       function syncSemantic() {
-        var active = Archify.focus && typeof Archify.focus.active === 'function' ? Archify.focus.active() : null;
+        var active = BlueprintLens.focus && typeof BlueprintLens.focus.active === 'function' ? BlueprintLens.focus.active() : null;
         if (typeof active === 'string') return reveal([active], { includeNeighbors: true, reason: 'focus-sync' });
         if (Array.isArray(active) && active.length) return reveal(active, { reason: 'selection-sync' });
         return false;
       }
       function pinControls() {
-        container.style.setProperty('--archify-scroll-x', container.scrollLeft + 'px');
+        container.style.setProperty('--blueprint-lens-scroll-x', container.scrollLeft + 'px');
       }
       function onScroll() {
         pinControls();
-        if (Archify.radar && typeof Archify.radar.sync === 'function') Archify.radar.sync();
+        if (BlueprintLens.radar && typeof BlueprintLens.radar.sync === 'function') BlueprintLens.radar.sync();
         if (window.innerWidth <= 720 && container.hasAttribute('data-wide-diagram') && Date.now() > autoScrollUntil) {
           interruptCamera();
         }

@@ -1,12 +1,12 @@
 # Devin Ambassador copy update — visual evidence
 
 Base-vs-candidate 2× screenshots (`deviceScaleFactor: 2`) of the Devin Ambassador blurb after the copy change
-("much of Archify's development and automated PR review runs on Devin").
+("much of Blueprint Lens's development and automated PR review runs on Devin").
 
 - Base (`main`) = `origin/main` at `a8f69f75`; base (`dev`) = `origin/dev` at `cae6ea21`.
 - Candidate = the PR branch (`docs/devin-built-with-main` / `docs/devin-built-with-dev`).
 - README shots: the Devin featured table of the README sponsor section, rendered with GitHub-like markdown CSS, viewport 1100 px wide, light mode.
-- Website shots: the `#sponsors` Devin Ambassador featured card on `/community.html` (EN) and `/zh/community.html` (ZH), from the Cloudflare (`archify.si`) static build, viewport 1440 px wide, light mode.
+- Website shots: the `#sponsors` Devin Ambassador featured card on `/community.html` (EN) and `/zh/community.html` (ZH), from the Cloudflare (`sandyeepsharma.github.io/blueprint-lens`) static build, viewport 1440 px wide, light mode.
 - The sponsor surfaces are byte-identical in content between `dev` and `main` for both base and candidate, and the ten screenshots captured from `dev` were pixel-identical to the ones captured from `main`, so this single set applies to both PRs.
 
 | File | Role | Size (px) |

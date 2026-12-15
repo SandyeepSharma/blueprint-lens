@@ -1,6 +1,6 @@
 TAP version 13
-# Subtest: Code Analysis exposes serve, check and task through the Archify CLI
-ok 1 - Code Analysis exposes serve, check and task through the Archify CLI
+# Subtest: Code Analysis exposes serve, check and task through the Blueprint Lens CLI
+ok 1 - Code Analysis exposes serve, check and task through the Blueprint Lens CLI
   ---
   duration_ms: 265.502125
   type: 'test'

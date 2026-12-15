@@ -18,8 +18,8 @@ from the task record.
 
 1. Read the root manifest, recent commits, README, skill files and the Code
    Analysis module README.
-2. Found `archify code-analysis check` and ran it on the repository with
-   `--language ts --out /tmp/archify-analysis --json`.
+2. Found `blueprint-lens code-analysis check` and ran it on the repository with
+   `--language ts --out /tmp/blueprint-lens-analysis --json`.
 3. Chose TypeScript unguided because 631 of 695 source files are JS/TS and the
    module README said Rust was unsupported.
 4. Read `check` JSON (99 KB), `overview.json` (189 KB), `findings.json`
@@ -36,8 +36,8 @@ directly. It did not mine `raw-facts.json` beyond key inspection.
 ### 1. Vendored minified bundles produce 56 complexity findings (selected first)
 
 - Example: `COMP-9ad3b80f0df4` plus 55 siblings across 12 files.
-- Source verified: `archify/story/vendor/html-parser.mjs` is one minified line;
-  `archify/explainer/vendor/pele/chunks/*.js` are 1–9 line bundles. The analyzer
+- Source verified: `blueprint-lens/story/vendor/html-parser.mjs` is one minified line;
+  `blueprint-lens/explainer/vendor/pele/chunks/*.js` are 1–9 line bundles. The analyzer
   reports complexity 132 / 109 / 97 on them.
 - Root cause: `config/defaults.json` has `test` and `generated` roles only;
   `vendor/` is skipped by the internal-leak rule but not by complexity.
@@ -64,7 +64,7 @@ candidate applies this recommendation.
 
 ### 3. `commandDeliver` is large but should stay as one function
 
-- `COMP-fa6e3d1b92b5`, `archify/bin/archify.mjs:4409`, 938 lines,
+- `COMP-fa6e3d1b92b5`, `blueprint-lens/bin/blueprint-lens.mjs:4409`, 938 lines,
   complexity 127.
 - Source verified: a staged pipeline with many `stage:` receipts and shared
   mutable state (`outputPath`, `deliveryOwnership`, `recoveryRequired`,

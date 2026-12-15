@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
 test('unified start documents standalone output and rejects a map without architecture input', () => {
   const help = spawnSync(process.execPath, [cli, 'start', '--help'], { encoding: 'utf8' });
   assert.equal(help.status, 0);
-  assert.match(help.stdout, /archify start/);
+  assert.match(help.stdout, /blueprint-lens start/);
   assert.match(help.stdout, /\[--out/);
   const invalid = spawnSync(process.execPath, [cli, 'start', '.', '--map', 'map.json'], { encoding: 'utf8' });
   assert.equal(invalid.status, 2);
@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 test('concurrent starts isolate default artifacts for the same project', { timeout: 30000 }, async t => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-start-test-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-start-test-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const repo = path.join(scratch, 'repo'); fs.mkdirSync(repo);
   fs.writeFileSync(path.join(repo, 'main.py'), 'x = 1');
@@ -37,7 +37,7 @@ test('concurrent starts isolate default artifacts for the same project', { timeo
       child.once('exit', code => reject(new Error(`startup exited ${code}: ${errors}`)));
       child.stdout.on('data', b => { text += b; if (text.includes('Press Ctrl+C')) resolve(text); });
     });
-    const url = output.match(/Archify: (http:\/\/[^\s]+)/)[1];
+    const url = output.match(/Blueprint Lens: (http:\/\/[^\s]+)/)[1];
     const artifact = output.match(withDiagram ? /Diagram: ([^\r\n]+)/ : /Analysis: ([^\r\n]+)/)[1];
     t.after(() => fs.rmSync(withDiagram ? path.dirname(artifact) : path.dirname(path.dirname(artifact)), { recursive: true, force: true }));
     return { url, artifact, withDiagram };

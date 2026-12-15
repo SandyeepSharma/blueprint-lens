@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const helper = fileURLToPath(new URL('../scripts/integrate-pr-zip.mjs', import.meta.url));
 function fixture(t, { sourceConflict = false, buildFailure = false, corruptSource = false } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-zip-integration-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-zip-integration-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const repo = path.join(dir, 'repo');
   const work = path.join(dir, 'isolated');
@@ -23,27 +23,27 @@ function fixture(t, { sourceConflict = false, buildFailure = false, corruptSourc
   git(['config', 'user.email', 'fixture@example.invalid']);
   git(['config', 'commit.gpgsign', 'false']);
   fs.mkdirSync(path.join(repo, 'scripts'));
-  fs.writeFileSync(path.join(repo, 'scripts/build-zip.sh'), buildFailure ? '#!/bin/bash\necho fixture-build-failure >&2\nexit 7\n' : `#!/bin/bash\nset -eu\n${corruptSource ? 'echo lost > head.txt\n' : ''}cat head.txt base.txt > archify.zip\n`);
+  fs.writeFileSync(path.join(repo, 'scripts/build-zip.sh'), buildFailure ? '#!/bin/bash\necho fixture-build-failure >&2\nexit 7\n' : `#!/bin/bash\nset -eu\n${corruptSource ? 'echo lost > head.txt\n' : ''}cat head.txt base.txt > blueprint-lens.zip\n`);
   fs.writeFileSync(path.join(repo, 'source.txt'), 'original\n');
-  fs.writeFileSync(path.join(repo, 'archify.zip'), Buffer.from([0, 1, 2, 3]));
+  fs.writeFileSync(path.join(repo, 'blueprint-lens.zip'), Buffer.from([0, 1, 2, 3]));
   git(['add', '.']);
   git(['commit', '-m', 'common ancestor']);
   git(['branch', 'candidate']);
   fs.writeFileSync(path.join(repo, 'base.txt'), 'base contribution\n');
-  fs.writeFileSync(path.join(repo, 'archify.zip'), Buffer.from([0, 2, 3, 4]));
+  fs.writeFileSync(path.join(repo, 'blueprint-lens.zip'), Buffer.from([0, 2, 3, 4]));
   if (sourceConflict) fs.writeFileSync(path.join(repo, 'source.txt'), 'base edit\n');
   git(['add', '.']);
   git(['commit', '-m', 'base work']);
   const base = git(['rev-parse', 'HEAD']);
   git(['worktree', 'add', work, 'candidate']);
   fs.writeFileSync(path.join(work, 'head.txt'), 'head contribution\n');
-  fs.writeFileSync(path.join(work, 'archify.zip'), Buffer.from([0, 4, 5, 6]));
+  fs.writeFileSync(path.join(work, 'blueprint-lens.zip'), Buffer.from([0, 4, 5, 6]));
   if (sourceConflict) fs.writeFileSync(path.join(work, 'source.txt'), 'candidate edit\n');
   git(['add', '.'], work);
   git(['commit', '-m', 'candidate work'], work);
   const head = git(['rev-parse', 'HEAD'], work);
   const invoke = (extra = [], overrides = {}) => spawnSync(process.execPath, [helper, '--base', 'base', '--expect-head', overrides.head || head, '--expect-base', overrides.base || base, ...extra], { cwd: overrides.cwd || work, encoding: 'utf8' });
-  const snapshot = () => ({ head: git(['rev-parse', 'HEAD'], work), status: git(['status', '--porcelain=v1', '-uall'], work), index: git(['ls-files', '--stage'], work), files: Object.fromEntries(['archify.zip', 'source.txt', 'head.txt', 'base.txt', 'dirty.txt'].filter(name => fs.existsSync(path.join(work, name))).map(name => [name, fs.readFileSync(path.join(work, name)).toString('base64')])) });
+  const snapshot = () => ({ head: git(['rev-parse', 'HEAD'], work), status: git(['status', '--porcelain=v1', '-uall'], work), index: git(['ls-files', '--stage'], work), files: Object.fromEntries(['blueprint-lens.zip', 'source.txt', 'head.txt', 'base.txt', 'dirty.txt'].filter(name => fs.existsSync(path.join(work, name))).map(name => [name, fs.readFileSync(path.join(work, name)).toString('base64')])) });
   return { repo, work, git, invoke, snapshot, head, base };
 }
 
@@ -54,7 +54,7 @@ test('plan leaves checkout unchanged; apply combines source, rebuilds ZIP and re
   assert.equal(plan.status, 0, plan.stderr);
   const receipt = JSON.parse(plan.stdout);
   assert.equal(receipt.mode, 'plan');
-  assert.deepEqual(receipt.conflicts, ['archify.zip']);
+  assert.deepEqual(receipt.conflicts, ['blueprint-lens.zip']);
   assert.deepEqual(f.snapshot(), before);
   assert.equal(f.git(['rev-parse', '--verify', 'HEAD'], f.work), f.head);
   const apply = f.invoke(['--apply']);
@@ -67,7 +67,7 @@ test('plan leaves checkout unchanged; apply combines source, rebuilds ZIP and re
   assert.equal(f.git(['write-tree'], f.work), result.resultTree);
   assert.equal(f.git(['diff', '--name-only', '--diff-filter=U'], f.work), '');
   assert.equal(f.git(['diff', '--name-only'], f.work), '');
-  assert.equal(fs.readFileSync(path.join(f.work, 'archify.zip'), 'utf8'), 'head contribution\nbase contribution\n');
+  assert.equal(fs.readFileSync(path.join(f.work, 'blueprint-lens.zip'), 'utf8'), 'head contribution\nbase contribution\n');
   assert.equal(fs.readFileSync(path.join(f.work, 'head.txt'), 'utf8'), 'head contribution\n');
   assert.equal(fs.readFileSync(path.join(f.work, 'base.txt'), 'utf8'), 'base contribution\n');
   assert.match(result.required, /CI including ZIP freshness/);
@@ -118,7 +118,7 @@ for (const failure of ['build failure', 'builder source mutation']) {
 
 test('a conflict-free merge is refused without creating a merge state', t => {
   const f = fixture(t);
-  f.git(['checkout', 'base', '--', 'archify.zip'], f.work);
+  f.git(['checkout', 'base', '--', 'blueprint-lens.zip'], f.work);
   f.git(['commit', '-m', 'already matching ZIP'], f.work);
   const head = f.git(['rev-parse', 'HEAD'], f.work);
   const before = f.snapshot();

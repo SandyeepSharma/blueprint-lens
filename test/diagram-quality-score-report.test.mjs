@@ -79,7 +79,7 @@ test('blind review rejects non-PNG and noncanonical image paths rather than fall
   {hash:hash('f'),path:`../${hash('f')}.png`},
   {hash:hash('f'),path:`artifacts/${hash('e')}.png`},
   {hash:hash('f'),path:`artifacts/${hash('f')}.html`},
-  {hash:hash('f'),path:`artifacts/${hash('f')}-Archify.png`},
+  {hash:hash('f'),path:`artifacts/${hash('f')}-BlueprintLens.png`},
   {hash:hash('f'),path:`https://example.com/${hash('f')}.png`},
   {hash:'not-a-sha256',path:'artifacts/not-a-sha256.png'},
  ]) assert.throws(()=>renderReviewForm({...input,receipts:[{...receipt,reviewImage}]}),/reviewImage|image|PNG/i);
@@ -89,7 +89,7 @@ test('blind review rejects non-PNG and noncanonical image paths rather than fall
 const comparisonFixture=()=>{
  const row={revision:'before-rev',model:'model-one',status:'complete',receipt:{delivery:{status:'delivered'}},repairCount:1,scores:{content:90,layout:70,speed:50,cost:60,human:null},raw:{durationMs:41000,deliveryDurationMs:32000,totalTokens:1200,costUsd:.03},semanticDefects:['缺少 API → DB 关系'],layoutDetails:{edgeCrossings:2},evidence:{sourcePath:`evidence/${hash('a')}.json`,artifactPath:`artifacts/${hash('b')}.html`,previewPath:`artifacts/${hash('c')}.png`,sessionPath:`evidence/${hash('d')}.jsonl`,historyComplete:true,candidates:[{sourcePath:`evidence/${hash('e')}.json`,artifactPath:`artifacts/${hash('f')}.html`},{artifactPath:`artifacts/${hash('b')}.html`}]}};
  const after={...row,revision:'after-rev',scores:{...row.scores,layout:85},repairCount:null};
- return {schemaVersion:1,kind:'archify-before-after',metricsVersion:'metrics-v1',baseRevision:'before-rev',candidateRevision:'after-rev',summary:{base:{planned:2,recorded:1,delivered:1,failed:0,missing:1,...row},candidate:{planned:2,recorded:2,delivered:1,failed:1,missing:0,...after}},pairs:[{taskId:'task-one',model:'model-one',repeat:1,base:row,candidate:after,delta:{content:0,layout:15,speed:0,cost:0,human:null}},{taskId:'task-two',model:'model-one',repeat:1,base:null,candidate:{...after,status:'failed',receipt:{delivery:{status:'failed'}},scores:{content:0,layout:null},raw:{}},delta:{}}]};
+ return {schemaVersion:1,kind:'blueprint-lens-before-after',metricsVersion:'metrics-v1',baseRevision:'before-rev',candidateRevision:'after-rev',summary:{base:{planned:2,recorded:1,delivered:1,failed:0,missing:1,...row},candidate:{planned:2,recorded:2,delivered:1,failed:1,missing:0,...after}},pairs:[{taskId:'task-one',model:'model-one',repeat:1,base:row,candidate:after,delta:{content:0,layout:15,speed:0,cost:0,human:null}},{taskId:'task-two',model:'model-one',repeat:1,base:null,candidate:{...after,status:'failed',receipt:{delivery:{status:'failed'}},scores:{content:0,layout:null},raw:{}},delta:{}}]};
 };
 
 test('comparison preserves independent metrics, missing runs, failures, timings, repairs and linked candidate evidence',()=>{

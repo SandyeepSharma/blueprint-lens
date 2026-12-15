@@ -5,15 +5,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { compositionImbalance } from '../archify/renderers/architecture/automatic-placement-candidates.mjs';
-import { createArchitectureRouter } from '../archify/renderers/architecture/routing.mjs';
-import { normalizeRoutePoints, routeBudgetMetrics, routeHonorsEndpointSides } from '../archify/renderers/shared/geometry.mjs';
-import { layoutReportFromSvg } from '../archify/renderers/shared/layout-report.mjs';
-import { extractCanonicalSvg } from '../archify/renderers/shared/svg-bake.mjs';
+import { compositionImbalance } from '../blueprint-lens/renderers/architecture/automatic-placement-candidates.mjs';
+import { createArchitectureRouter } from '../blueprint-lens/renderers/architecture/routing.mjs';
+import { normalizeRoutePoints, routeBudgetMetrics, routeHonorsEndpointSides } from '../blueprint-lens/renderers/shared/geometry.mjs';
+import { layoutReportFromSvg } from '../blueprint-lens/renderers/shared/layout-report.mjs';
+import { extractCanonicalSvg } from '../blueprint-lens/renderers/shared/svg-bake.mjs';
 import { denseArchitecture } from './helpers/dense-architecture.mjs';
 
-const renderer = fileURLToPath(new URL('../archify/renderers/architecture/render-architecture.mjs', import.meta.url));
-const checker = fileURLToPath(new URL('../archify/scripts/check-render-output.mjs', import.meta.url));
+const renderer = fileURLToPath(new URL('../blueprint-lens/renderers/architecture/render-architecture.mjs', import.meta.url));
+const checker = fileURLToPath(new URL('../blueprint-lens/scripts/check-render-output.mjs', import.meta.url));
 
 function run(script, args, env = process.env) {
   const result = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', env });
@@ -36,7 +36,7 @@ const cases = [
 
 for (const { cards, seed, previous, improved } of cases) {
   test(`automatic layout with ${cards} cards (seed ${seed}) keeps or reduces rendered crossings`, t => {
-    const directory = mkdtempSync(join(tmpdir(), 'archify-dense-'));
+    const directory = mkdtempSync(join(tmpdir(), 'blueprint-lens-dense-'));
     t.after(() => rmSync(directory, { recursive: true, force: true }));
     const input = join(directory, 'input.json');
     const output = join(directory, 'chart.html');
@@ -266,7 +266,7 @@ test('a nine-card fan-out keeps the entry above the bottom band and fills the le
 });
 
 test('a crossed framed scene with an unknown boundary member still emits its layout diagnostic', t => {
-  const directory = mkdtempSync(join(tmpdir(), 'archify-dense-'));
+  const directory = mkdtempSync(join(tmpdir(), 'blueprint-lens-dense-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const input = join(directory, 'input.json');
   writeFileSync(input, JSON.stringify({
@@ -718,7 +718,7 @@ test('removing a crossing leaves a pinned label and fixed diagram coordinates in
 });
 
 function renderDense(t, spec) {
-  const directory = mkdtempSync(join(tmpdir(), 'archify-dense-'));
+  const directory = mkdtempSync(join(tmpdir(), 'blueprint-lens-dense-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const input = join(directory, 'input.json');
   const output = join(directory, 'chart.html');
@@ -729,7 +729,7 @@ function renderDense(t, spec) {
     if (rendered) return;
     // Use the same report sidecar as public validate --with-layout so the
     // artifact and placement assertions examine a single routing pass.
-    run(renderer, [input, output], { ...process.env, ARCHIFY_LAYOUT_REPORT_PATH: report });
+    run(renderer, [input, output], { ...process.env, BLUEPRINT_LENS_LAYOUT_REPORT_PATH: report });
     rendered = true;
   };
   return {

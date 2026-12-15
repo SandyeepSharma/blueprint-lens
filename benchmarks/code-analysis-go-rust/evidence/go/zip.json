@@ -4,7 +4,7 @@
       "label": "cobra-check",
       "command": [
         "node",
-        "<workspace>/work/go-final-package/archify/bin/archify.mjs",
+        "<workspace>/work/go-final-package/blueprint-lens/bin/blueprint-lens.mjs",
         "code-analysis",
         "check",
         "<workspace>/work/samples/cobra",
@@ -23,7 +23,7 @@
       "label": "cobra-base-check",
       "command": [
         "node",
-        "<workspace>/work/go-final-package/archify/bin/archify.mjs",
+        "<workspace>/work/go-final-package/blueprint-lens/bin/blueprint-lens.mjs",
         "code-analysis",
         "check",
         "<workspace>/work/samples/cobra-base",
@@ -42,7 +42,7 @@
       "label": "chi-check",
       "command": [
         "node",
-        "<workspace>/work/go-final-package/archify/bin/archify.mjs",
+        "<workspace>/work/go-final-package/blueprint-lens/bin/blueprint-lens.mjs",
         "code-analysis",
         "check",
         "<workspace>/work/samples/chi",
@@ -61,7 +61,7 @@
       "label": "grpc-go-check",
       "command": [
         "node",
-        "<workspace>/work/go-final-package/archify/bin/archify.mjs",
+        "<workspace>/work/go-final-package/blueprint-lens/bin/blueprint-lens.mjs",
         "code-analysis",
         "check",
         "<workspace>/work/samples/grpc-go",
@@ -80,7 +80,7 @@
       "label": "cobra-question",
       "command": [
         "node",
-        "<workspace>/work/go-final-package/archify/bin/archify.mjs",
+        "<workspace>/work/go-final-package/blueprint-lens/bin/blueprint-lens.mjs",
         "code-analysis",
         "task",
         "<workspace>/work/go-verified-zip/cobra",
@@ -105,7 +105,7 @@
       "label": "cobra-paired",
       "command": [
         "node",
-        "<workspace>/work/go-final-package/archify/bin/archify.mjs",
+        "<workspace>/work/go-final-package/blueprint-lens/bin/blueprint-lens.mjs",
         "code-analysis",
         "task",
         "--root",

@@ -349,26 +349,26 @@ ok 40 - distributed ZIP carries the same valid Skill frontmatter as source
   type: 'test'
   ...
 # Subtest: real Skills CLI keeps source and ZIP installs scoped to the requested Skill
-    # Subtest: source: default and full-depth discovery expose only archify
-    ok 1 - source: default and full-depth discovery expose only archify
+    # Subtest: source: default and full-depth discovery expose only blueprint-lens
+    ok 1 - source: default and full-depth discovery expose only blueprint-lens
       ---
       duration_ms: 134.997666
       type: 'test'
       ...
-    # Subtest: source: explicit and unfiltered --yes installs copy only archify
-    ok 2 - source: explicit and unfiltered --yes installs copy only archify
+    # Subtest: source: explicit and unfiltered --yes installs copy only blueprint-lens
+    ok 2 - source: explicit and unfiltered --yes installs copy only blueprint-lens
       ---
       duration_ms: 716.36175
       type: 'test'
       ...
-    # Subtest: ZIP: default and full-depth discovery expose only archify
-    ok 3 - ZIP: default and full-depth discovery expose only archify
+    # Subtest: ZIP: default and full-depth discovery expose only blueprint-lens
+    ok 3 - ZIP: default and full-depth discovery expose only blueprint-lens
       ---
       duration_ms: 126.868292
       type: 'test'
       ...
-    # Subtest: ZIP: explicit and unfiltered --yes installs copy only archify
-    ok 4 - ZIP: explicit and unfiltered --yes installs copy only archify
+    # Subtest: ZIP: explicit and unfiltered --yes installs copy only blueprint-lens
+    ok 4 - ZIP: explicit and unfiltered --yes installs copy only blueprint-lens
       ---
       duration_ms: 606.058709
       type: 'test'

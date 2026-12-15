@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "c2d09fe0-1539-40a5-8bd0-a0ea51c7572b",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "/home/user/blueprint-lens/docs/cases/explainer/first-rental.blueprint-lens.md",
+  "output": "/home/user/blueprint-lens/docs/cases/explainer/first-rental.html",
+  "specification": {
+    "sha256": "8c9dd2938943bb0d94a0c27552ae31a16f073461d450770cc11c132ea633f9ec",
+    "bytes": 4589
+  },
+  "artifact": {
+    "sha256": "6ffd9d13a15a99014867a6366fe6d9ac2c6054ca275207e097e21a2b59e8f682",
+    "bytes": 652676
+  },
+  "explainer": {
+    "preparedSha256": "0c0aacf16aea64fd3cb28e3219e964379ed8aae5fe951bc50b7dc101193ff6dd",
+    "dependencies": [
+      {
+        "kind": "diagram-spec",
+        "id": "rent-flow",
+        "inline": true,
+        "sha256": "dda519bf0fcb5b316b87537eb66c792db708ab8a3436eedc36efa9af9698c4aa",
+        "bytes": 1711
+      }
+    ]
+  }
+}

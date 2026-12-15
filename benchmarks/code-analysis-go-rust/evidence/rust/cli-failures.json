@@ -12,7 +12,7 @@
           "severity": "error",
           "message": "Rust source tooling could not complete. Cargo/rustc 1.71+ and the locked helper dependencies are required.",
           "subject": {
-            "command": "/archify-missing-rustc"
+            "command": "/blueprint-lens-missing-rustc"
           },
           "evidence": {
             "exit": null,
@@ -20,7 +20,7 @@
           },
           "supportedFixes": [
             "install a compatible Rust toolchain with Cargo",
-            "set ARCHIFY_CARGO / ARCHIFY_RUSTC to the installed tools",
+            "set BLUEPRINT_LENS_CARGO / BLUEPRINT_LENS_RUSTC to the installed tools",
             "inspect the captured manifest/profile error; no project build is attempted"
           ]
         }

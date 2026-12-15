@@ -6,16 +6,16 @@ import path from 'node:path';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import vm from 'node:vm';
-import {scanStory,buildStory,draftStory} from '../archify/story/tool.mjs';
-import {compileBrief,draftBrief} from '../archify/story/story-plan.mjs';
-import {writeStoryOutput,rollbackStoryOutput} from '../archify/story/output.mjs';
+import {scanStory,buildStory,draftStory} from '../blueprint-lens/story/tool.mjs';
+import {compileBrief,draftBrief} from '../blueprint-lens/story/story-plan.mjs';
+import {writeStoryOutput,rollbackStoryOutput} from '../blueprint-lens/story/output.mjs';
 import {fixture as repositoryFixture} from './helpers/repository-evidence-fixture.mjs';
 import {createScratchDirectory} from './helpers/scratch-directory.mjs';
 
-const root=fileURLToPath(new URL('../',import.meta.url)),skill=path.join(root,'archify'),cli=path.join(skill,'bin/archify.mjs');
+const root=fileURLToPath(new URL('../',import.meta.url)),skill=path.join(root,'blueprint-lens'),cli=path.join(skill,'bin/blueprint-lens.mjs');
 const cases={architecture:'web-app-rendered.html',workflow:'workflow-agent-tool-call-rendered.html',sequence:'sequence-cache-miss-request.html',dataflow:'dataflow-product-analytics.html',lifecycle:'lifecycle-agent-run.html',erd:'erd-orders-rendered.html',class:'class-payments-rendered.html',tree:'tree-payment-platform-rendered.html',timeline:'timeline-payment-incident-rendered.html',waterfall:'waterfall-checkout-request-rendered.html'};
 const native=path.join(root,'examples',cases.workflow);
-function workspace(){return createScratchDirectory(path.join(os.tmpdir(),'archify-story-'));}
+function workspace(){return createScratchDirectory(path.join(os.tmpdir(),'blueprint-lens-story-'));}
 function withFsFaults(run) {
   const originals = new Map();
   const replace = (name, fault) => {
@@ -39,9 +39,9 @@ function fileSymlink(t,target,file){
     t.skip('File symlinks unavailable: '+error.code);return false;
   }
 }
-function run(args,cwd,entry=cli){return spawnSync(process.execPath,[entry,'story',...args,'--json'],{cwd,encoding:'utf8',env:{...process.env,NODE_PATH:'',ARCHIFY_UPDATE_CHECK_DISABLED:'1'},maxBuffer:8*1024*1024});}
+function run(args,cwd,entry=cli){return spawnSync(process.execPath,[entry,'story',...args,'--json'],{cwd,encoding:'utf8',env:{...process.env,NODE_PATH:'',BLUEPRINT_LENS_UPDATE_CHECK_DISABLED:'1'},maxBuffer:8*1024*1024});}
 function brief(facts){const edge=facts.edges[0];return {version:2,title:'Explain the native handoff',intro:'Establish the complete diagram.',outro:'Return to its original context.',scenes:[{title:'Read this relationship',points:[{anchor:edge?.to||facts.nodes[0].id,...(edge?{via:edge.id}:{}),title:'Explain the selected point',text:'Describe the responsibility shown by this source relationship.'}]}]};}
-function embedded(html){return Buffer.from(JSON.parse(/id="archify-story-payload" type="application\/json">([\s\S]*?)<\/script>/.exec(html)[1]).html,'base64').toString('utf8');}
+function embedded(html){return Buffer.from(JSON.parse(/id="blueprint-lens-story-payload" type="application\/json">([\s\S]*?)<\/script>/.exec(html)[1]).html,'base64').toString('utf8');}
 
 test('public story draft returns source identities and attach preserves the entire native document',()=>{
   const dir=workspace(),plan=path.join(dir,'讲解 brief.json'),output=path.join(dir,'enhanced.html');
@@ -50,12 +50,12 @@ test('public story draft returns source identities and attach preserves the enti
   assert.equal(receipt.ok,true);assert.ok(facts.nodes.length);assert.ok(facts.edges.every(edge=>facts.nodes.some(node=>node.id===edge.from)&&facts.nodes.some(node=>node.id===edge.to)));
   fs.writeFileSync(plan,JSON.stringify(brief(facts)));
   const attached=run(['attach',native,plan,output],dir);assert.equal(attached.status,0,attached.stderr+attached.stdout);assert.equal(JSON.parse(attached.stdout).ok,true);
-  const html=fs.readFileSync(output,'utf8'),start=html.indexOf('<style id="archify-story-attachment-style">');
+  const html=fs.readFileSync(output,'utf8'),start=html.indexOf('<style id="blueprint-lens-story-attachment-style">');
   assert.equal(html.slice(0,start)+html.slice(html.lastIndexOf('</body>')),source);
   assert.equal(fs.readFileSync(native,'utf8'),source);
   const payload=JSON.parse(/id="story-data">([\s\S]*?)<\/script>/.exec(embedded(html))[1]);
   assert.match(embedded(html),/<html lang="en"/);
-  assert.match(embedded(html), /id="archify-software-notices"/);
+  assert.match(embedded(html), /id="blueprint-lens-software-notices"/);
   assert.ok(Buffer.byteLength(embedded(html).slice(0, embedded(html).indexOf('<meta charset='))) < 1024);
   assert.deepEqual(payload.facts.nodes.map(node=>node.id),facts.nodes.map(node=>node.id));
   assert.deepEqual(payload.facts.edges.map(edge=>[edge.id,edge.from,edge.to]),facts.edges.map(edge=>[edge.id,edge.from,edge.to]));
@@ -94,7 +94,7 @@ test('attachment uses the HTML body boundary instead of script or comment litera
   const after=original.slice(closing)+'<!-- A trailing example: </body> -->';
   fs.writeFileSync(input,before+after);fs.writeFileSync(file,JSON.stringify(brief(scanStory(input))));
   const result=run(['attach',input,file,output],dir);assert.equal(result.status,0,result.stdout+result.stderr);
-  const html=fs.readFileSync(output,'utf8'),at=html.indexOf('<style id="archify-story-attachment-style">');
+  const html=fs.readFileSync(output,'utf8'),at=html.indexOf('<style id="blueprint-lens-story-attachment-style">');
   assert.ok(html.slice(0,at)===before,'the addon starts after the complete native body content');assert.ok(html.endsWith(after));
   assert.match(embedded(html),/<html lang="fr"/);
   assert.equal(scanStory(output).nodes.length,scanStory(input).nodes.length);
@@ -169,7 +169,7 @@ test('draft failure retains its publication error when releasing the rollback ha
 test('a failed candidate close preserves the original error and removes the temporary file',()=>withFsFaults(replace=>{
   const dir=workspace(),file=path.join(dir,'story.html');fs.writeFileSync(file,'previous artifact');
   const open=fs.openSync.bind(fs),close=fs.closeSync.bind(fs);let candidate,failed=false;
-  replace('openSync',(name,...args)=>{const descriptor=open(name,...args);if(args[0]==='wx'&&path.basename(String(name)).startsWith('.archify-story-'))candidate=descriptor;return descriptor;});
+  replace('openSync',(name,...args)=>{const descriptor=open(name,...args);if(args[0]==='wx'&&path.basename(String(name)).startsWith('.blueprint-lens-story-'))candidate=descriptor;return descriptor;});
   replace('closeSync',descriptor=>{close(descriptor);if(descriptor===candidate&&!failed){failed=true;throw Object.assign(Error('Candidate close failed'),{code:'EIO'});}});
   assert.throws(()=>writeStoryOutput(file,'new artifact'),error=>error.code==='EIO'&&error.message==='Candidate close failed');
   assert.equal(failed,true);assert.equal(fs.readFileSync(file,'utf8'),'previous artifact');assert.deepEqual(fs.readdirSync(dir),['story.html']);
@@ -179,9 +179,9 @@ test('draft rollback includes either file committed before a handle release fail
   for(const name of ['brief.source.json','brief.json'])await t.test(name,()=>withFsFaults((replace,restore)=>{
     const dir=workspace(),file=path.join(dir,'brief.json'),map=path.join(dir,'brief.source.json'),published=path.join(dir,name);
     const open=fs.openSync.bind(fs),close=fs.closeSync.bind(fs);let binding,failed=false;
-    replace('openSync',(name,...args)=>{const descriptor=open(name,...args);if(args[0]!=='wx'&&path.basename(String(name)).startsWith('.archify-story-'))binding=descriptor;return descriptor;});
+    replace('openSync',(name,...args)=>{const descriptor=open(name,...args);if(args[0]!=='wx'&&path.basename(String(name)).startsWith('.blueprint-lens-story-'))binding=descriptor;return descriptor;});
     replace('closeSync',descriptor=>{close(descriptor);if(descriptor===binding&&fs.existsSync(published)&&!failed){failed=true;throw Object.assign(Error('Published handle close failed'),{code:'EIO'});}});
-    assert.throws(()=>draftStory(native,file),error=>/was published but cleanup failed/.test(error.message)&&error.archifyDiagnostics[0].evidence.publication==='committed');
+    assert.throws(()=>draftStory(native,file),error=>/was published but cleanup failed/.test(error.message)&&error.blueprintLensDiagnostics[0].evidence.publication==='committed');
     assert.equal(failed,true);assert.deepEqual(fs.readdirSync(dir),[],'the failed draft leaves neither owned output nor staging files');
     restore();draftStory(native,file);assert.ok(fs.existsSync(file));assert.ok(fs.existsSync(map));
   }));
@@ -215,7 +215,7 @@ test('committed publication warnings retain the new output and report cleanup an
     let failure;try{writeStoryOutput(file,'next',()=>{},{committed});}catch(error){failure=error;}
     assert.equal(injected,true);assert.ok(failure,'a committed cleanup warning must reach the caller');
     assert.match(failure.message,/was published but cleanup failed/);
-    const diagnostic=failure.archifyDiagnostics[0];assert.equal(diagnostic.code,'story/output-publication');
+    const diagnostic=failure.blueprintLensDiagnostics[0];assert.equal(diagnostic.code,'story/output-publication');
     assert.equal(diagnostic.evidence.publication,'committed');assert.equal(diagnostic.evidence.cleanupState.systemCode,'EIO');
     assert.equal(committed.length,1,'ownership is retained before reporting a post-commit failure');assert.equal(fs.readFileSync(file,'utf8'),'next');
     if(fault==='backup'){
@@ -277,7 +277,7 @@ test('a package-only copy runs the full story chain outside the repository witho
       part==='node_modules'||part==='test'||part.startsWith('.validator-check-')||part.startsWith('.package-negative-')),
   });
   assert.equal(fs.existsSync(path.join(pack,'node_modules')),false);
-  const entry=path.join(pack,'bin/archify.mjs'),input=path.join(root,'examples',cases.workflow),plan=path.join(outside,'brief.json'),output=path.join(outside,'story.html');
+  const entry=path.join(pack,'bin/blueprint-lens.mjs'),input=path.join(root,'examples',cases.workflow),plan=path.join(outside,'brief.json'),output=path.join(outside,'story.html');
   const draft=run(['draft',input,plan],outside,entry);assert.equal(draft.status,0,draft.stderr+draft.stdout);
   const facts=JSON.parse(fs.readFileSync(JSON.parse(draft.stdout).sourceMap,'utf8'));fs.writeFileSync(plan,JSON.stringify(brief(facts)));
   const attached=run(['attach',input,plan,output],outside,entry);assert.equal(attached.status,0,attached.stderr+attached.stdout);assert.ok(embedded(fs.readFileSync(output,'utf8')).includes(facts.nodes[0].label));

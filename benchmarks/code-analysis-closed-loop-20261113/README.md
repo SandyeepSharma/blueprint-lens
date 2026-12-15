@@ -37,7 +37,7 @@ From a checkout with Node, Go and Rust installed, run this at repository root.
 Parser dependencies use the normal Code Analysis first-use setup.
 
 ```sh
-node benchmarks/code-analysis-closed-loop-20261113/verify.mjs --out /tmp/archify-closed-loop-evidence
+node benchmarks/code-analysis-closed-loop-20261113/verify.mjs --out /tmp/blueprint-lens-closed-loop-evidence
 ```
 
 To compare the original local candidate, create a separate checkout at
@@ -45,18 +45,18 @@ To compare the original local candidate, create a separate checkout at
 
 ```sh
 node benchmarks/code-analysis-closed-loop-20261113/verify.mjs \
-  --baseline-cli /path/to/original/archify/bin/archify.mjs \
-  --out /tmp/archify-closed-loop-paired
+  --baseline-cli /path/to/original/blueprint-lens/bin/blueprint-lens.mjs \
+  --out /tmp/blueprint-lens-closed-loop-paired
 ```
 
-Use `--cli /path/to/unpacked/archify/bin/archify.mjs` to exercise the distribution.
-Use `--root /path/to/the/same/archify` so source and ZIP analyze identical source.
+Use `--cli /path/to/unpacked/blueprint-lens/bin/blueprint-lens.mjs` to exercise the distribution.
+Use `--root /path/to/the/same/blueprint-lens` so source and ZIP analyze identical source.
 The runner saves fixture source, IR, commands, exit codes, receipts, stderr and a
 summary. The Go case disables standard-library typing and uses only local source.
 The Rust fixture has no dependencies. Neither analyzed fixture is built by the
 analyzer. The runner's source answers and expected mappings are fixed in its code.
 
-The [self architecture input](archify-self.architecture.json) is an unpinned
+The [self architecture input](blueprint-lens-self.architecture.json) is an unpinned
 working-tree association input for headless `check --ir`. It is deliberately
 incomplete, so captured imports absent from its single declared connection are
 available to inspect. Rendering a source-linked, committed architecture artifact
@@ -64,7 +64,7 @@ has a separate repository-evidence contract.
 
 ## Real repository maintenance decision
 
-On the same Archify renderer package, the new brief exposes 20 modules, 27 edges
+On the same Blueprint Lens renderer package, the new brief exposes 20 modules, 27 edges
 and `renderers/shared` with fan-in 17. The `coupling/internal-leak` task reports
 17 modules importing 24 of its 26 files directly. The generated task passes
 working-tree evidence verification.

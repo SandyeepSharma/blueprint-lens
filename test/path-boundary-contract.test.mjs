@@ -7,12 +7,12 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(here, '..');
 const productionSourceRoots = [
-  'archify/bin',
-  'archify/delta',
-  'archify/migrations',
-  'archify/recipes',
-  'archify/renderers',
-  'archify/scripts',
+  'blueprint-lens/bin',
+  'blueprint-lens/delta',
+  'blueprint-lens/migrations',
+  'blueprint-lens/recipes',
+  'blueprint-lens/renderers',
+  'blueprint-lens/scripts',
   'integrations/deepseek-harness/lib',
   'integrations/deepseek-harness/scripts',
   'scripts',

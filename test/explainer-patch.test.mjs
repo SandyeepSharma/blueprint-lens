@@ -4,19 +4,19 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { scanHtml } from '../archify/explainer/check.mjs';
+import { scanHtml } from '../blueprint-lens/explainer/check.mjs';
 import { createHash } from 'node:crypto';
-import { preparePanelPatch } from '../archify/explainer/patch.mjs';
-import { packPageBundle, unpackPageBundle } from '../archify/explainer/page-bundle.mjs';
-import { compileExplainerDiagram } from '../archify/explainer/diagrams.mjs';
-import { prepareExplainer, rebindPreparedBundle } from '../archify/explainer/prepare.mjs';
-import { renderExplainer } from '../archify/explainer/render.mjs';
-import { applyRepairChanges } from '../archify/renderers/shared/reference-repair.mjs';
-const cli=path.resolve('archify/bin/archify.mjs');
-const run=(args,env=process.env)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8',maxBuffer:64*1024*1024,env:{...env,ARCHIFY_UPDATE_CHECK_DISABLED:'1'}});
-const read=file=>unpackPageBundle(JSON.parse(scanHtml(fs.readFileSync(file,'utf8')).scripts.find(s=>s.attrs.id==='archify-explainer-prepared').text));
+import { preparePanelPatch } from '../blueprint-lens/explainer/patch.mjs';
+import { packPageBundle, unpackPageBundle } from '../blueprint-lens/explainer/page-bundle.mjs';
+import { compileExplainerDiagram } from '../blueprint-lens/explainer/diagrams.mjs';
+import { prepareExplainer, rebindPreparedBundle } from '../blueprint-lens/explainer/prepare.mjs';
+import { renderExplainer } from '../blueprint-lens/explainer/render.mjs';
+import { applyRepairChanges } from '../blueprint-lens/renderers/shared/reference-repair.mjs';
+const cli=path.resolve('blueprint-lens/bin/blueprint-lens.mjs');
+const run=(args,env=process.env)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8',maxBuffer:64*1024*1024,env:{...env,BLUEPRINT_LENS_UPDATE_CHECK_DISABLED:'1'}});
+const read=file=>unpackPageBundle(JSON.parse(scanHtml(fs.readFileSync(file,'utf8')).scripts.find(s=>s.attrs.id==='blueprint-lens-explainer-prepared').text));
 const manifest=file=>JSON.parse(scanHtml(fs.readFileSync(file,'utf8')).scripts.find(s=>s.attrs.id==='explainer-manifest').text);
-function temp(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'archify-explainer-patch-test-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return dir;}
+function temp(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'blueprint-lens-explainer-patch-test-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return dir;}
 function fixture(){return {schema_version:1,diagram_type:'explainer',meta:{id:'patch-document',title:'What can change?',locale:'en'},answer:{summary:'One stable panel can be replaced.'},panels:[{id:'first',title:'What changes?',blocks:[{id:'first-text',type:'prose',text:'This text may change.'}]},{id:'second',title:'What stays?',blocks:[{id:'second-text',type:'prose',text:'This text remains exactly the same.'}]}],sources:[]};}
 function deliver(dir,doc=fixture(),options=[],env=process.env){const input=path.join(dir,'author.json'),artifact=path.join(dir,'original.html');fs.writeFileSync(input,JSON.stringify(doc,null,2)+'\n');const result=run(['deliver','explainer',input,artifact,...options,'--json'],env);assert.equal(result.status,0,result.stdout+result.stderr);return {input,artifact};}
 
@@ -141,7 +141,7 @@ test('patch payload errors preserve their specific repair advice',async t=>{
   const dir=temp(t),artifact=path.join(dir,'original.html'),replacement=path.join(dir,'replacement.md'),output=path.join(dir,'patched.html');
   const replacementText='## Question {#question}\n\nReplacement.\n';
   fs.writeFileSync(replacement,replacementText);
-  const script=text=>`<script type="application/json" id="archify-explainer-prepared">${text}</script>`;
+  const script=text=>`<script type="application/json" id="blueprint-lens-explainer-prepared">${text}</script>`;
   const cases=[
     [fs.readFileSync('examples/lifecycle-agent-run.html','utf8'),'The artifact must contain one original draft and prepared resource payload.','Use an artifact produced by the formal explainer CLI.'],
     [script('{}')+script('{}'),'The artifact must contain one original draft and prepared resource payload.','Use an artifact produced by the formal explainer CLI.'],
@@ -151,7 +151,7 @@ test('patch payload errors preserve their specific repair advice',async t=>{
   for(const [html,message,fix] of cases) {
     fs.writeFileSync(artifact,html);
     await assert.rejects(preparePanelPatch({artifactPath:artifact,panelId:'question',replacementPath:replacement}),error=>{
-      const diagnostic=error.archifyDiagnostics[0];
+      const diagnostic=error.blueprintLensDiagnostics[0];
       assert.equal(error.message,message);
       assert.equal(diagnostic.code,'explainer/patch-payload');
       assert.equal(diagnostic.message,message);
@@ -231,7 +231,7 @@ test('restricted author draft panel patch preserves other authored text and stab
   const withTemplateScript = path.join(dir, 'with-template-script.html');
   fs.writeFileSync(withTemplateScript, fs.readFileSync(artifact, 'utf8').replace(
     '</body>',
-    '<template><script id="archify-explainer-prepared" type="application/json">{}</script></template></body>',
+    '<template><script id="blueprint-lens-explainer-prepared" type="application/json">{}</script></template></body>',
   ));
   assert.equal(run(['check', withTemplateScript, '--json']).status, 0);
   const patchedWithTemplate = run(['patch', 'explainer', withTemplateScript, 'first', replacement, output, '--json']);
@@ -248,12 +248,12 @@ test('restricted author draft panel patch preserves other authored text and stab
   assert.match(JSON.parse(patchedOverBudget.stdout).diagnostics[0].message, /16 MiB/);
   await assert.rejects(
     () => preparePanelPatch({ artifactPath: overCloneBudget, panelId: 'first', replacementPath: replacement }),
-    err => err.archifyDiagnostics?.[0]?.code === 'explainer/patch-payload' && /16 MiB/.test(err.message),
+    err => err.blueprintLensDiagnostics?.[0]?.code === 'explainer/patch-payload' && /16 MiB/.test(err.message),
   );
 
   const svgCdataPrepared = path.join(dir, 'svg-cdata-prepared.html');
   fs.writeFileSync(svgCdataPrepared, fs.readFileSync(artifact, 'utf8').replace(
-    /(<script[^>]*id="archify-explainer-prepared"[^>]*>)([\s\S]*?)(<\/script>)/,
+    /(<script[^>]*id="blueprint-lens-explainer-prepared"[^>]*>)([\s\S]*?)(<\/script>)/,
     (_, open, body, close) => `<svg width="0" height="0">${open}<![CDATA[${body}]]>${close}</svg>`,
   ));
   const cdataPreparedResult = await preparePanelPatch({ artifactPath: svgCdataPrepared, panelId: 'first', replacementPath: replacement });
@@ -467,7 +467,7 @@ test('change marks on a retained external diagram report the replacement block',
   fs.writeFileSync(replacementPath, replacement);
   const patch = () => preparePanelPatch({ artifactPath: artifact, panelId: 'second', replacementPath });
   await assert.rejects(patch(), error => {
-    const issue = error.archifyDiagnostics.find(entry => entry.code === 'explainer/diagram-change-target');
+    const issue = error.blueprintLensDiagnostics.find(entry => entry.code === 'explainer/diagram-change-target');
     assert.equal(issue?.subject.input, replacementPath);
     assert.equal(issue.subject.path, '/blocks/1');
     const idLine = replacement.split('\n').findIndex(line => line.includes('"id": "native"')) + 1;
@@ -514,7 +514,7 @@ test('showcase patch keeps retained diagrams bound to the frozen source even whe
   fs.writeFileSync(replacementPath, JSON.stringify(changed));
   let repair;
   await assert.rejects(patch(), error => {
-    repair = error.archifyDiagnostics.find(entry => entry.evidence.verifiedRepair)?.evidence.verifiedRepair;
+    repair = error.blueprintLensDiagnostics.find(entry => entry.evidence.verifiedRepair)?.evidence.verifiedRepair;
     assert.equal(repair?.kind, 'optional-vertical-schedule');
     return true;
   });
@@ -525,8 +525,8 @@ test('showcase patch keeps retained diagrams bound to the frozen source even whe
   for (const liveFileExists of [true, false]) {
     if (!liveFileExists) fs.unlinkSync(child);
     await assert.rejects(patch(), error => {
-      const d = error.archifyDiagnostics.find(entry => entry.evidence.native?.code === 'sequence/note-overlap');
-      assert.ok(d, JSON.stringify(error.archifyDiagnostics));
+      const d = error.blueprintLensDiagnostics.find(entry => entry.evidence.native?.code === 'sequence/note-overlap');
+      assert.ok(d, JSON.stringify(error.blueprintLensDiagnostics));
       assert.deepEqual(d.evidence.origin, { input: replacementPath, path: '/blocks/2/source',
         line: replacementText.split('\n').findIndex(row => row.includes('"source":')) + 1 });
       assert.equal(d.evidence.assembledPath, '/panels/1/blocks/2/source');
@@ -743,7 +743,7 @@ test('malformed Markdown directives report the replacement file and line', async
   ]) {
     fs.writeFileSync(replacementPath, '\r\n## Second? {#second}\r\n\r\n' + body);
     await assert.rejects(preparePanelPatch({ artifactPath: artifact, panelId: 'second', replacementPath }), error => {
-      const issue = error.archifyDiagnostics.find(entry => entry.code === code);
+      const issue = error.blueprintLensDiagnostics.find(entry => entry.code === code);
       assert.equal(issue?.subject.input, replacementPath);
       assert.equal(issue.subject.line, line);
       assert.equal(issue.subject.path, pointer);
@@ -764,7 +764,7 @@ test('panel patch enforces the assembled UTF-8 budget before parsing the replace
   fs.writeFileSync(replacementPath, replacement);
   const parse = t.mock.method(JSON, 'parse');
   await assert.rejects(preparePanelPatch({ artifactPath: artifact, panelId: 'second', replacementPath }), error =>
-    error.archifyDiagnostics?.[0]?.code === 'explainer/source-limit');
+    error.blueprintLensDiagnostics?.[0]?.code === 'explainer/source-limit');
   assert.ok(!parse.mock.calls.some(call => call.arguments[0] === replacement), 'The over-budget replacement was parsed');
 });
 
@@ -776,9 +776,9 @@ test('showcase failure in an untouched inline panel points to its original draft
   const replacementPath = path.join(dir, 'replacement.json');
   fs.writeFileSync(replacementPath, JSON.stringify(doc.panels[0]));
   await assert.rejects(preparePanelPatch({ artifactPath: artifact, panelId: 'first', replacementPath, quality: 'showcase' }), error => {
-    const d = error.archifyDiagnostics.find(entry => entry.evidence.native?.code === 'sequence/note-overlap');
+    const d = error.blueprintLensDiagnostics.find(entry => entry.evidence.native?.code === 'sequence/note-overlap');
     const pointer = '/panels/1/blocks/1/spec/messages/5/note';
-    assert.ok(d, JSON.stringify(error.archifyDiagnostics));
+    assert.ok(d, JSON.stringify(error.blueprintLensDiagnostics));
     assert.equal(d.subject.input, input);
     assert.equal(d.subject.path, pointer);
     assert.equal(d.subject.line, read(artifact).sourceMap[pointer].line);
@@ -798,14 +798,14 @@ test('successive patches report an untouched diagram against the embedded panel 
   for (const draftExists of [true, false]) {
     if (!draftExists) fs.unlinkSync(input);
     await assert.rejects(preparePanelPatch({ artifactPath, panelId: 'first', replacementPath, quality: 'showcase' }), error => {
-      const issue = error.archifyDiagnostics.find(entry => entry.evidence.native?.code === 'sequence/note-overlap');
+      const issue = error.blueprintLensDiagnostics.find(entry => entry.evidence.native?.code === 'sequence/note-overlap');
       assert.deepEqual(issue?.subject, { component: 'diagram', panelId: 'second', input: artifactPath,
         path: '/panels/1/blocks/1/spec/messages/5/note' });
       assert.deepEqual(issue.evidence.frozenPanel, { artifact: artifactPath, panelId: 'second' });
       assert.equal(issue.evidence.verifiedRepair, undefined);
       assert.equal(issue.evidence.native.evidence.verifiedRepair, undefined);
       assert.deepEqual(issue.evidence.native.supportedFixes, []);
-      assert.match(issue.supportedFixes.join(' '), /panel "second".*archify patch explainer.*rebuild/i);
+      assert.match(issue.supportedFixes.join(' '), /panel "second".*blueprint-lens patch explainer.*rebuild/i);
       return true;
     });
   }
@@ -818,7 +818,7 @@ test('successive patches report an untouched diagram against the embedded panel 
   assert.equal(run(['patch', 'explainer', artifact, 'second', replacementPath, extPatched, '--json']).status, 0);
   fs.writeFileSync(replacementPath, JSON.stringify(fixture().panels[0]));
   await assert.rejects(preparePanelPatch({ artifactPath: extPatched, panelId: 'first', replacementPath, quality: 'showcase' }), error => {
-    const issue = error.archifyDiagnostics.find(entry => entry.evidence.native?.code === 'sequence/note-overlap');
+    const issue = error.blueprintLensDiagnostics.find(entry => entry.evidence.native?.code === 'sequence/note-overlap');
     assert.equal(issue?.subject.path, '/panels/1/blocks/0/source');
     assert.equal(issue?.subject.input, extPatched);
     return true;
@@ -831,7 +831,7 @@ test('successive patches report an untouched diagram against the embedded panel 
   assert.equal(run(['deliver', 'explainer', minInput, minArtifact, '--writing', 'off', '--json']).status, 0);
   fs.writeFileSync(replacementPath, JSON.stringify(minified.panels[1]));
   await assert.rejects(preparePanelPatch({ artifactPath: minArtifact, panelId: 'second', replacementPath, writingMode: 'strict' }), error => {
-    const writing = error.archifyDiagnostics.find(entry => entry.code.startsWith('explainer/writing-'));
+    const writing = error.blueprintLensDiagnostics.find(entry => entry.code.startsWith('explainer/writing-'));
     assert.equal(writing?.subject.panelId, 'first');
     assert.equal(writing?.subject.input, minInput);
     return true;
@@ -839,8 +839,8 @@ test('successive patches report an untouched diagram against the embedded panel 
 
   fs.writeFileSync(replacementPath, '{\n  "id": "second",\n  "title": "Missing brace"');
   await assert.rejects(preparePanelPatch({ artifactPath: minArtifact, panelId: 'second', replacementPath }), error => {
-    assert.equal(error.archifyDiagnostics[0]?.subject.input, replacementPath);
-    assert.equal(error.archifyDiagnostics[0]?.subject.line, 3);
+    assert.equal(error.blueprintLensDiagnostics[0]?.subject.input, replacementPath);
+    assert.equal(error.blueprintLensDiagnostics[0]?.subject.line, 3);
     return true;
   });
 });
@@ -874,7 +874,7 @@ test('a page without its source directory can patch prose but cannot read unrela
   const dir=temp(t),{artifact}=deliver(dir),bundle=read(artifact),replacementPath=path.join(dir,'replacement.json');
   bundle.sourcePath=null;bundle.baseDir=null;
   bundle.digest=createHash('sha256').update(JSON.stringify({...bundle,digest:undefined})).digest('hex');
-  fs.writeFileSync(artifact,fs.readFileSync(artifact,'utf8').replace(/(<script type="application\/json" id="archify-explainer-prepared">)[\s\S]*?(<\/script>)/,(_,open,close)=>open+JSON.stringify(packPageBundle(bundle))+close));
+  fs.writeFileSync(artifact,fs.readFileSync(artifact,'utf8').replace(/(<script type="application\/json" id="blueprint-lens-explainer-prepared">)[\s\S]*?(<\/script>)/,(_,open,close)=>open+JSON.stringify(packPageBundle(bundle))+close));
   const panel={...fixture().panels[0],title:'Updated prose'};fs.writeFileSync(replacementPath,JSON.stringify(panel));
   const result=await preparePanelPatch({artifactPath:artifact,panelId:'first',replacementPath});assert.equal(result.bundle.baseDir,null);
   fs.writeFileSync(path.join(dir,'asset.png'),'An unrelated file beside the HTML');
@@ -896,7 +896,7 @@ test('patch output excludes temporary execution paths and is reproducible (#1085
     const bundle = read(output), bytes = fs.readFileSync(output);
     assert.equal(Object.hasOwn(bundle, 'inputPath'), false);
     assert.equal(path.resolve(path.dirname(output), bundle.sourcePath), input);
-    assert.doesNotMatch(JSON.stringify(bundle), /archify-explainer-patch-[^/\\]*[/\\]patched-draft\.json/);
+    assert.doesNotMatch(JSON.stringify(bundle), /blueprint-lens-explainer-patch-[^/\\]*[/\\]patched-draft\.json/);
     assert.equal(bundle.digest, createHash('sha256').update(JSON.stringify({...bundle,digest:undefined})).digest('hex'));
     if (previous) assert.deepEqual(bytes, previous, 'equivalent output directories give identical HTML despite separate patch temporaries');
     previous = bytes;
@@ -928,14 +928,14 @@ test('reader serialization omits private bindings for Windows paths and missing 
     const bundle = rebindPreparedBundle({...prepared,
       sourcePath:origin ? 'C:\\project\\draft.json' : null,
       baseDir:origin ? 'C:\\project' : null,
-      inputPath:'C:\\Users\\FixtureUser\\AppData\\Local\\Temp\\archify-explainer-patch-random\\patched-draft.json'}, {sourceText:prepared.sourceText,document:prepared.document,sourceMap:prepared.sourceMap,format:prepared.format,diagnostics:prepared.diagnostics});
+      inputPath:'C:\\Users\\FixtureUser\\AppData\\Local\\Temp\\blueprint-lens-explainer-patch-random\\patched-draft.json'}, {sourceText:prepared.sourceText,document:prepared.document,sourceMap:prepared.sourceMap,format:prepared.format,diagnostics:prepared.diagnostics});
     const before = JSON.stringify(bundle);
     const html = renderExplainer(bundle.document, {preparedBundle:bundle, sourceText:bundle.sourceText,
       sourceMap:bundle.sourceMap, preparedSources:bundle.preparedSources, preparedDiagrams:bundle.preparedDiagrams,
       ...(origin ? {pageDirectory:'C:\\project\\output'} : {})});
-    const page = unpackPageBundle(JSON.parse(scanHtml(html).scripts.find(s=>s.attrs.id==='archify-explainer-prepared').text));
+    const page = unpackPageBundle(JSON.parse(scanHtml(html).scripts.find(s=>s.attrs.id==='blueprint-lens-explainer-prepared').text));
     assert.equal(Object.hasOwn(page, 'inputPath'), false);
-    assert.doesNotMatch(JSON.stringify(page), /FixtureUser|patched-draft|archify-explainer-patch-random/);
+    assert.doesNotMatch(JSON.stringify(page), /FixtureUser|patched-draft|blueprint-lens-explainer-patch-random/);
     assert.equal(page.sourcePath, origin ? '..\\draft.json' : null);
     assert.equal(page.digest, createHash('sha256').update(JSON.stringify({...page,digest:undefined})).digest('hex'));
     assert.equal(JSON.stringify(bundle), before, 'private validated bundle must stay unchanged');
@@ -989,7 +989,7 @@ test('patch reads the active DOM payload when selectedcontent replaces an initia
   assert.equal(run(['deliver', 'explainer', input, artifact, '--quality', 'standard', '--json']).status, 0);
   const withReplacedInitScript = fs.readFileSync(artifact, 'utf8').replace(
     '</main>',
-    '<select><selectedcontent><script id="archify-explainer-prepared" type="application/json">{}</script></selectedcontent><option><span>Active</span></option></select></main>',
+    '<select><selectedcontent><script id="blueprint-lens-explainer-prepared" type="application/json">{}</script></selectedcontent><option><span>Active</span></option></select></main>',
   );
   fs.writeFileSync(standalone, withReplacedInitScript);
   const checked = run(['check', standalone, '--json']);

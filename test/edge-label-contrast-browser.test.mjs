@@ -5,10 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs';
+import { ChromeVisualBrowser, findChrome } from '../blueprint-lens/bin/visual-check.mjs';
 
-const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
+const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
 const PRESETS = ['classic', 'signal-flow', 'blueprint', 'editorial'];
 const VARIANTS = ['default', 'emphasis', 'security', 'dashed'];
 const EDGES = ['calls', 'writes', 'checks', 'queues'];
@@ -17,9 +17,9 @@ const EDGES = ['calls', 'writes', 'checks', 'queues'];
 // readable muted ink while the connector keeps its quiet --arrow stroke; dark
 // palettes keep --arrow for both. Colored variants keep their connector color.
 test('default relationship labels are readable on their mask in every preset and state', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run real-browser contrast checks.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run real-browser contrast checks.',
 }, async (t) => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-edge-label-contrast-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-edge-label-contrast-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const input = path.join(scratch, 'architecture.json');
   const artifact = path.join(scratch, 'architecture.html');
@@ -52,11 +52,11 @@ test('default relationship labels are readable on their mask in every preset and
   await send('Page.navigate', { url: pathToFileURL(artifact).href });
   await loaded;
   await run('document.fonts.ready');
-  await run(`document.documentElement.setAttribute('data-motion', 'still'); Archify.readerLayout.whenStable()`);
+  await run(`document.documentElement.setAttribute('data-motion', 'still'); BlueprintLens.readerLayout.whenStable()`);
 
   const measure = `(async () => {
     const panel = document.querySelector('.diagram-container');
-    Archify.view.reveal([...document.querySelectorAll('[data-node-id]')].map(node => node.dataset.nodeId), { instant: true, maxScale: 1 });
+    BlueprintLens.view.reveal([...document.querySelectorAll('[data-node-id]')].map(node => node.dataset.nodeId), { instant: true, maxScale: 1 });
     await Promise.all(panel.getAnimations({ subtree: true }).map(animation => animation.finished.catch(() => {})));
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const rgba = value => {
@@ -134,12 +134,12 @@ test('default relationship labels are readable on their mask in every preset and
         await t.test(`${preset} ${theme} ${state}`, async () => {
           await run(`(() => {
             document.documentElement.setAttribute('data-theme', ${JSON.stringify(theme)});
-            Archify.preset.apply(${JSON.stringify(preset)});
-            Archify.focus.clear();
-            if (Archify.presentation.active()) Archify.presentation.exit();
-            if (${JSON.stringify(state)} === 'presentation') Archify.presentation.enter();
-            if (${JSON.stringify(state)} === 'focused') Archify.focus.set('a', { updateUrl: false });
-            return Archify.readerLayout.whenStable();
+            BlueprintLens.preset.apply(${JSON.stringify(preset)});
+            BlueprintLens.focus.clear();
+            if (BlueprintLens.presentation.active()) BlueprintLens.presentation.exit();
+            if (${JSON.stringify(state)} === 'presentation') BlueprintLens.presentation.enter();
+            if (${JSON.stringify(state)} === 'focused') BlueprintLens.focus.set('a', { updateUrl: false });
+            return BlueprintLens.readerLayout.whenStable();
           })()`);
           check(await run(measure), { theme, preset, state });
         });
@@ -148,11 +148,11 @@ test('default relationship labels are readable on their mask in every preset and
   }
 
   await t.test('classic print uses light label ink from either theme', async () => {
-    await run(`Archify.focus.clear(); if (Archify.presentation.active()) Archify.presentation.exit(); Archify.preset.apply('classic')`);
+    await run(`BlueprintLens.focus.clear(); if (BlueprintLens.presentation.active()) BlueprintLens.presentation.exit(); BlueprintLens.preset.apply('classic')`);
     await send('Emulation.setEmulatedMedia', { media: 'print' });
     try {
       for (const theme of ['light', 'dark']) {
-        await run(`document.documentElement.setAttribute('data-theme', ${JSON.stringify(theme)}); Archify.readerLayout.whenStable()`);
+        await run(`document.documentElement.setAttribute('data-theme', ${JSON.stringify(theme)}); BlueprintLens.readerLayout.whenStable()`);
         check(await run(measure), { theme, preset: 'classic', state: 'normal', print: true });
       }
     } finally {

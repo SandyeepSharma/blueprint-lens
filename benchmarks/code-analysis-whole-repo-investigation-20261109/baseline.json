@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
-  "kind": "archify-code-analysis-whole-repo-first-contact-baseline",
+  "kind": "blueprint-lens-code-analysis-whole-repo-first-contact-baseline",
   "revision": "2877c1576610fe171c562f37cc53c5d6bb77e91a",
   "node": "v22.23.3",
-  "analyzer": "@archify/code-analysis@0.1.0-dev.1",
+  "analyzer": "@blueprint-lens/code-analysis@0.1.0-dev.1",
   "adapter": "typescript@5.9.3",
   "commands": [
     {
-      "command": "node archify/bin/archify.mjs code-analysis check . --out /tmp/archify-self-baseline --json",
+      "command": "node blueprint-lens/bin/blueprint-lens.mjs code-analysis check . --out /tmp/blueprint-lens-self-baseline --json",
       "exit_code": 2,
       "diagnostic": "extract/adapter-ambiguous",
       "detected": ["ts", "py", "go", "rust"],
       "supported_fixes": ["pass --language ts", "pass --language py", "pass --language go", "pass --language rust", "exclude the other language in the config"]
     },
     {
-      "command": "node archify/bin/archify.mjs code-analysis check . --language ts --out /tmp/archify-self-baseline --json",
+      "command": "node blueprint-lens/bin/blueprint-lens.mjs code-analysis check . --language ts --out /tmp/blueprint-lens-self-baseline --json",
       "exit_code": 1,
       "duration_seconds": 13.7
     }
@@ -53,7 +53,7 @@
       "id": "COMP-2a6dc21b585e",
       "task_id": "TASK-23c0552fd721",
       "symbol": "compileDataflow.<locals>.build",
-      "file": "archify/renderers/dataflow/dataflow-compiler.mjs",
+      "file": "blueprint-lens/renderers/dataflow/dataflow-compiler.mjs",
       "lines": [63, 1579],
       "length": 1517,
       "complexity": 227,
@@ -67,7 +67,7 @@
       "id": "COMP-a130c939bd0a",
       "task_id": "TASK-556e697ea137",
       "symbol": "semanticErrors",
-      "file": "archify/modules/code-analysis/extract/shared/semantics.mjs",
+      "file": "blueprint-lens/modules/code-analysis/extract/shared/semantics.mjs",
       "lines": [5, 211],
       "length": 207,
       "complexity": 223,
@@ -81,7 +81,7 @@
       "id": "COMP-b7239cec9f19",
       "task_id": "TASK-c860406c81fe",
       "symbol": "createReadableLayout",
-      "file": "archify/renderers/workflow/workflow-compiler.mjs",
+      "file": "blueprint-lens/renderers/workflow/workflow-compiler.mjs",
       "lines": [236, 664],
       "length": 429,
       "complexity": 166,

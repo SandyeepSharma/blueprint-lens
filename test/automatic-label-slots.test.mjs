@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { placeAutomaticLabels } from '../archify/renderers/shared/automatic-labels.mjs';
-import { arrowheadTriangle, maskCoversArrowhead } from '../archify/renderers/shared/arrowhead.mjs';
-import { rectsOverlap, segmentRectClearanceWithin } from '../archify/renderers/shared/geometry.mjs';
+import { placeAutomaticLabels } from '../blueprint-lens/renderers/shared/automatic-labels.mjs';
+import { arrowheadTriangle, maskCoversArrowhead } from '../blueprint-lens/renderers/shared/arrowhead.mjs';
+import { rectsOverlap, segmentRectClearanceWithin } from '../blueprint-lens/renderers/shared/geometry.mjs';
 
 function narrowSlot(vertical = false) {
   const rotatePoint = ([x, y]) => vertical ? [y, x] : [x, y];

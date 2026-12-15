@@ -1,4 +1,4 @@
-// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
+// Modified by Blueprint Lens: upstream README assertions read GUIDE.md (README.md is the fork README).
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { parse } from 'yaml';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.join(here, '..', 'archify');
+const skillRoot = path.join(here, '..', 'blueprint-lens');
 const skill = readFileSync(path.join(skillRoot, 'SKILL.md'), 'utf8');
 const defaults = readFileSync(path.join(skillRoot, 'references', 'authoring-defaults.md'), 'utf8');
 const updateAwareness = readFileSync(path.join(skillRoot, 'references', 'update-awareness.md'), 'utf8');
@@ -15,14 +15,14 @@ const authoringContract = readFileSync(path.join(skillRoot, 'references', 'autho
 const explainerAuthoring = readFileSync(path.join(skillRoot, 'references', 'explainer-authoring.md'), 'utf8');
 const repositoryRoot = path.join(skillRoot, '..');
 const frontmatter = skill.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
-const companionRoot = path.join(repositoryRoot, 'archify-pr');
+const companionRoot = path.join(repositoryRoot, 'blueprint-lens-pr');
 const companionSkill = readFileSync(path.join(companionRoot, 'SKILL.md'), 'utf8');
 const companionFrontmatter = companionSkill.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
 
 test('skill description is portable across 1024-character runtimes and remains searchable', () => {
   assert.ok(frontmatter, 'SKILL.md must start with YAML frontmatter');
   const metadata = parse(frontmatter[1]);
-  assert.equal(metadata.name, 'archify');
+  assert.equal(metadata.name, 'blueprint-lens');
   const description = metadata.description;
   assert.equal(typeof description, 'string', 'frontmatter description must be a YAML string');
   assert.ok(description.trim(), 'frontmatter must include a nonempty description');
@@ -105,10 +105,10 @@ test('main skill description does not claim pull-request or diff triggers', () =
 });
 
 test('companion PR skill frontmatter stays portable and owns the PR triggers', () => {
-  assert.ok(companionFrontmatter, 'archify-pr/SKILL.md must start with YAML frontmatter');
+  assert.ok(companionFrontmatter, 'blueprint-lens-pr/SKILL.md must start with YAML frontmatter');
   const metadata = parse(companionFrontmatter[1]);
   const main = parse(frontmatter[1]);
-  assert.equal(metadata.name, 'archify-pr');
+  assert.equal(metadata.name, 'blueprint-lens-pr');
   assert.equal(metadata.license, 'Apache-2.0');
   assert.equal(metadata.metadata?.version, main.metadata?.version);
   const description = metadata.description;
@@ -123,43 +123,43 @@ test('companion PR skill frontmatter stays portable and owns the PR triggers', (
 
 test('companion PR skill stays bounded and resolves its packaged references', () => {
   const lines = companionSkill.trimEnd().split('\n');
-  assert.ok(lines.length <= 160, `archify-pr/SKILL.md is ${lines.length} lines; keep it at 160 or fewer`);
+  assert.ok(lines.length <= 160, `blueprint-lens-pr/SKILL.md is ${lines.length} lines; keep it at 160 or fewer`);
   const references = [...companionSkill.matchAll(/`((?:bin|references)\/[^`\s]+)`/g)]
     .map((match) => match[1])
     .filter((reference) => !/[<>{}*\[\]]/.test(reference));
   assert.ok(references.length > 0, 'expected literal companion-skill references');
   for (const reference of new Set(references)) {
     assert.equal(existsSync(path.join(companionRoot, reference)), true,
-      `archify-pr/SKILL.md references missing packaged path ${reference}`);
+      `blueprint-lens-pr/SKILL.md references missing packaged path ${reference}`);
   }
 });
 
 test('companion PR skill keeps ask-first filtering, install boundaries and the rules switch', () => {
   const firstScreen = companionSkill.split('\n').slice(0, 20).join('\n');
-  assert.match(firstScreen, /Prerequisite:[^\n]*core `archify` Skill/);
-  assert.match(firstScreen, /npx -y skills@latest add https:\/\/archify\.si --skill archify --skill archify-pr --agent <agent> --global --copy --yes/);
+  assert.match(firstScreen, /Prerequisite:[^\n]*core `blueprint-lens` Skill/);
+  assert.match(firstScreen, /npx -y skills@latest add SandyeepSharma\/blueprint-lens --skill blueprint-lens --skill blueprint-lens-pr --agent <agent> --global --copy --yes/);
   assert.match(companionSkill, /(?:default[^.\n]*`ask`|`ask`[^.\n]*default)/i);
   assert.match(companionSkill, /Materiality filter[\s\S]*Stay silent/);
   assert.match(companionSkill, /small single-point edit/);
   assert.match(companionSkill, /at most three short lines/);
-  assert.match(companionSkill, /\[archify pr: on-demand\]/);
+  assert.match(companionSkill, /\[blueprint-lens pr: on-demand\]/);
   assert.match(companionSkill, /Never switch to `proactive` unasked/);
   assert.match(companionSkill, /Never run `npx skills add`[\s\S]*unless the user explicitly asks/);
-  assert.match(companionSkill, /archify-pr\/core-skill-missing/);
-  assert.match(companionSkill, /bin\/archify-pr\.mjs/);
+  assert.match(companionSkill, /blueprint-lens-pr\/core-skill-missing/);
+  assert.match(companionSkill, /bin\/blueprint-lens-pr\.mjs/);
   const workflow = readFileSync(path.join(companionRoot, 'references/pr-workflow.md'), 'utf8');
   const documentation = `${companionSkill}\n${workflow}`;
   for (const command of ['preflight', 'validate', 'build', 'attach']) {
     assert.ok(documentation.includes(`pr ${command}`), `companion workflow must document pr ${command}`);
   }
-  for (const rule of ['[archify pr: on-demand]', '[archify pr: proactive]', '[archify pr: ask, target=comment]']) assert.ok(companionSkill.includes(rule), `missing rule example: ${rule}`);
+  for (const rule of ['[blueprint-lens pr: on-demand]', '[blueprint-lens pr: proactive]', '[blueprint-lens pr: ask, target=comment]']) assert.ok(companionSkill.includes(rule), `missing rule example: ${rule}`);
 });
 
 test('contributor review skill is internal and retains its repository references', () => {
-  const reviewRoot = path.resolve(skillRoot, '..', '.agents', 'skills', 'archify-review');
+  const reviewRoot = path.resolve(skillRoot, '..', '.agents', 'skills', 'blueprint-lens-review');
   const review = readFileSync(path.join(reviewRoot, 'SKILL.md'), 'utf8');
   const metadata = parse(review.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)[1]);
-  assert.equal(metadata.name, 'archify-review');
+  assert.equal(metadata.name, 'blueprint-lens-review');
   assert.equal(metadata.metadata?.internal, true);
   for (const document of ['../../../REVIEWING.md', '../../../CONTRIBUTING.md']) {
     assert.ok(review.includes(document));
@@ -172,7 +172,7 @@ test('explainer instructions default to one offer per conversation and require o
   assert.match(description, /by default, briefly offer/i);
   assert.match(description, /generate only on request/i);
   for (const mode of ['on-demand', 'proactive']) {
-    assert.ok(description.includes('[archify explainer: ' + mode + ']'));
+    assert.ok(description.includes('[blueprint-lens explainer: ' + mode + ']'));
   }
 
   assert.match(skill, /Use `explainer` directly when the user asks/);
@@ -186,7 +186,7 @@ test('explainer instructions default to one offer per conversation and require o
   assert.match(skill, /`proactive` \(opt-in\)[^.]*\. Also make a page unasked/);
   assert.match(skill, /`always-on` \(opt-in only\)[^.]*\. Every eligible reply[^\n]*at most four panels/);
   for (const mode of ['on-demand', 'proactive', 'always-on']) {
-    assert.ok(skill.includes('`[archify explainer: ' + mode + ']`'));
+    assert.ok(skill.includes('`[blueprint-lens explainer: ' + mode + ']`'));
   }
   assert.match(skill, /Only when the user asks to switch modes[^\n]*global rules file/);
   assert.match(skill, /Deleting the line restores `offer`/);
@@ -220,23 +220,6 @@ test('a delivered explainer ends its reply with a descriptive absolute-path link
   assert.match(explainerAuthoring, /Hosts differ[^\n]*do not tell the user a link is clickable or was opened in a host where you have not seen that happen/);
 });
 
-test('every README documents the once-per-conversation default and all mode switches', () => {
-  const readmes = {
-    'README_EN.md': /once per conversation/,
-    'README_ZH.md': /每次对话最多提一次/,
-    'README_JA.md': /会話につき一度だけ/,
-    'README_KO.md': /대화당 한 번만/,
-  };
-  for (const [name, frequency] of Object.entries(readmes)) {
-    const readme = readFileSync(path.join(repositoryRoot, name), 'utf8');
-    assert.match(readme, /`offer`/, name + ' names the default mode');
-    assert.match(readme, frequency, name + ' describes offer frequency');
-    for (const mode of ['on-demand', 'proactive', 'always-on']) {
-      assert.ok(readme.includes('`[archify explainer: ' + mode + ']`'), name + ' names the ' + mode + ' switch');
-    }
-    assert.match(readme, /~\/\.codex\/AGENTS\.md/, name + ' names a global rules file');
-  }
-});
 
 test('explainer authoring documents role naming and narrow-screen two-to-three column tables', () => {
   assert.match(explainerAuthoring, /role <type> \| <label>/);

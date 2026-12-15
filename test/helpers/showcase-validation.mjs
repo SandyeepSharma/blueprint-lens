@@ -5,15 +5,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseFragment } from 'parse5';
-import { arrowheadForPath, fixedArrowheadScales, maskCoversArrowhead } from '../../archify/renderers/shared/arrowhead.mjs';
-import { loadDiagram, renderDiagramHtml } from '../../archify/renderers/shared/cli.mjs';
-import { withIsolatedDiagnosticRecording } from '../../archify/renderers/shared/diagnostics.mjs';
-import { localeDiagnostics, withScopedLocale } from '../../archify/renderers/shared/i18n.mjs';
-import { analyzeSvgPath } from '../../archify/renderers/shared/svg-path-analysis.mjs';
+import { arrowheadForPath, fixedArrowheadScales, maskCoversArrowhead } from '../../blueprint-lens/renderers/shared/arrowhead.mjs';
+import { loadDiagram, renderDiagramHtml } from '../../blueprint-lens/renderers/shared/cli.mjs';
+import { withIsolatedDiagnosticRecording } from '../../blueprint-lens/renderers/shared/diagnostics.mjs';
+import { localeDiagnostics, withScopedLocale } from '../../blueprint-lens/renderers/shared/i18n.mjs';
+import { analyzeSvgPath } from '../../blueprint-lens/renderers/shared/svg-path-analysis.mjs';
 import { createScratchDirectory } from './scratch-directory.mjs';
-import { checkRenderOutputHtml } from '../../archify/scripts/check-render-output.mjs';
+import { checkRenderOutputHtml } from '../../blueprint-lens/scripts/check-render-output.mjs';
 
-const cli = fileURLToPath(new URL('../../archify/bin/archify.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
 
 export function validateWithCli(type, input, directory, quality) {
   const result = spawnSync(process.execPath,
@@ -28,8 +28,8 @@ export function validateWithCli(type, input, directory, quality) {
 
 export function showcase(t, type, validateInput = validateWithCli) {
   const directory = typeof t?.after === 'function'
-    ? fs.mkdtempSync(path.join(os.tmpdir(), 'archify-showcase-'))
-    : createScratchDirectory(path.join(os.tmpdir(), 'archify-showcase-'));
+    ? fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-showcase-'))
+    : createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-showcase-'));
   if (typeof t?.after === 'function') t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const input = path.join(directory, 'input.json');
   return (diagram, quality = 'showcase') => {
@@ -70,8 +70,8 @@ export function axisShowcase(t, type, rendererPath, compile) {
           ...(diagnostics.length ? { diagnostics } : {}),
         };
       } catch (error) {
-        if (!error.archifyDiagnostics?.length) throw error;
-        return { ok: false, error: error.message, diagnostics: error.archifyDiagnostics };
+        if (!error.blueprintLensDiagnostics?.length) throw error;
+        return { ok: false, error: error.message, diagnostics: error.blueprintLensDiagnostics };
       }
     }, { capture: true }))
   ));

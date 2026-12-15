@@ -4,7 +4,7 @@
     "build",
     "--locked",
     "--manifest-path",
-    "<WORKSPACE>/work/archify/archify/modules/code-analysis/extract/rust/Cargo.toml"
+    "<WORKSPACE>/work/blueprint-lens/blueprint-lens/modules/code-analysis/extract/rust/Cargo.toml"
   ],
   "exit": 0,
   "seconds": 9.896793582942337,

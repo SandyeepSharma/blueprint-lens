@@ -6,10 +6,10 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
 
 test('automatic architecture placement honors explicit straight directions on a chain', (t) => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-auto-directed-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-auto-directed-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const input = path.join(directory, 'diagram.json');
   const pin = [680, 440];

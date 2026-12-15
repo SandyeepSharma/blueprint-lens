@@ -4,10 +4,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { assessPrMateriality, classifyPrFile, preflightPrPack, resolvePrPolicy } from '../archify/pr/preflight.mjs';
+import { assessPrMateriality, classifyPrFile, preflightPrPack, resolvePrPolicy } from '../blueprint-lens/pr/preflight.mjs';
 
 function scratch(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-preflight-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-preflight-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
@@ -111,11 +111,11 @@ test('preflight: deterministic classification and materiality thresholds', () =>
 test('preflight: policy sources obey explicit field overrides and repository proactive cap', (t) => {
   const root = scratch(t);
   const global = path.join(scratch(t), 'AGENTS.md');
-  fs.writeFileSync(path.join(root, 'CONTRIBUTING.md'), '[archify pr: on-demand, target=comment]\n');
+  fs.writeFileSync(path.join(root, 'CONTRIBUTING.md'), '[blueprint-lens pr: on-demand, target=comment]\n');
   const repoAgents = path.join(root, 'AGENTS.md');
-  fs.writeFileSync(repoAgents, '[archify pr: proactive]\n');
+  fs.writeFileSync(repoAgents, '[blueprint-lens pr: proactive]\n');
   assert.deepEqual(resolvePrPolicy({ repoRoot: root, ...isolated }), { mode: 'ask', target: 'comment', source: repoAgents });
-  fs.writeFileSync(global, '[archify pr: proactive, target=body]\n');
+  fs.writeFileSync(global, '[blueprint-lens pr: proactive, target=body]\n');
   assert.deepEqual(resolvePrPolicy({ repoRoot: root, globalRulesFile: global }), { mode: 'proactive', target: 'body', source: global });
   assert.deepEqual(resolvePrPolicy({ repoRoot: root, globalRulesFile: global, target: 'comment' }), { mode: 'proactive', target: 'comment', source: 'cli' });
   assert.deepEqual(resolvePrPolicy({ repoRoot: root, globalRulesFile: global, mode: 'on-demand' }), { mode: 'on-demand', target: 'body', source: 'cli' });
@@ -147,21 +147,21 @@ test('preflight: policy examples cannot grant proactive consent', (t) => {
   const root = scratch(t);
   const global = path.join(scratch(t), 'personal.md');
   fs.writeFileSync(global, [
-    'Example: [archify pr: proactive]',
-    '```md', '[archify pr: proactive]', '```',
-    '~~~', '[archify pr: proactive, target=comment]', '~~~',
-    '`[archify pr: proactive]`',
-    '<!--', '[archify pr: proactive]', '-->',
-    '    [archify pr: proactive]', '\t[archify pr: proactive]',
+    'Example: [blueprint-lens pr: proactive]',
+    '```md', '[blueprint-lens pr: proactive]', '```',
+    '~~~', '[blueprint-lens pr: proactive, target=comment]', '~~~',
+    '`[blueprint-lens pr: proactive]`',
+    '<!--', '[blueprint-lens pr: proactive]', '-->',
+    '    [blueprint-lens pr: proactive]', '\t[blueprint-lens pr: proactive]',
     '<!--', '```', '-->',
-    '```', '<!--', '[archify pr: proactive]', '```',
+    '```', '<!--', '[blueprint-lens pr: proactive]', '```',
     '<!-- hidden ``` -->',
     '~~~', '<!--', '~~~',
-    '```<!-- example info', '[archify pr: proactive]', '```',
-    '<!-- unclosed comment', '[archify pr: proactive]', '-->',
+    '```<!-- example info', '[blueprint-lens pr: proactive]', '```',
+    '<!-- unclosed comment', '[blueprint-lens pr: proactive]', '-->',
   ].join('\n'));
   assert.deepEqual(resolvePrPolicy({ repoRoot: root, globalRulesFile: global }), { mode: 'ask', target: 'body', source: 'default' });
-  fs.appendFileSync(global, '\n[archify pr: on-demand, target=comment]\n');
+  fs.appendFileSync(global, '\n[blueprint-lens pr: on-demand, target=comment]\n');
   assert.deepEqual(resolvePrPolicy({ repoRoot: root, globalRulesFile: global }), { mode: 'on-demand', target: 'comment', source: global });
   assert.equal(classifyPrFile('db/schema.sql'), 'schema');
   assert.equal(classifyPrFile('db/migrations/001.sql'), 'schema');
@@ -177,9 +177,9 @@ test('preflight: discovers personal rules for each host and HOME or USERPROFILE'
   for (const [host, parts] of Object.entries(locations)) {
     const file = path.join(home, ...parts);
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, '[archify pr: proactive, target=comment]\n');
+    fs.writeFileSync(file, '[blueprint-lens pr: proactive, target=comment]\n');
     for (const homeVariable of ['HOME', 'USERPROFILE']) {
-      const policy = resolvePrPolicy({ repoRoot: root, env: { [homeVariable]: home, ARCHIFY_AGENT: host } });
+      const policy = resolvePrPolicy({ repoRoot: root, env: { [homeVariable]: home, BLUEPRINT_LENS_AGENT: host } });
       assert.deepEqual(policy, { mode: 'proactive', target: 'comment', source: file });
     }
   }
@@ -196,18 +196,18 @@ test('preflight: selected host wins conflicts; missing host policy respects othe
   const claude = path.join(home, '.claude', 'CLAUDE.md');
   fs.mkdirSync(path.dirname(codex), { recursive: true });
   fs.mkdirSync(path.dirname(claude), { recursive: true });
-  fs.writeFileSync(codex, '[archify pr: proactive, target=body]\n');
-  fs.writeFileSync(claude, '[archify pr: on-demand, target=comment]\n');
-  assert.equal(resolvePrPolicy({ repoRoot: root, env: { HOME: home, ARCHIFY_AGENT: 'codex' } }).mode, 'proactive');
+  fs.writeFileSync(codex, '[blueprint-lens pr: proactive, target=body]\n');
+  fs.writeFileSync(claude, '[blueprint-lens pr: on-demand, target=comment]\n');
+  assert.equal(resolvePrPolicy({ repoRoot: root, env: { HOME: home, BLUEPRINT_LENS_AGENT: 'codex' } }).mode, 'proactive');
   assert.equal(resolvePrPolicy({ repoRoot: root, env: { HOME: home } }).mode, 'on-demand');
-  assert.equal(resolvePrPolicy({ repoRoot: root, env: { HOME: home, ARCHIFY_AGENT: 'cursor' } }).mode, 'on-demand');
-  assert.deepEqual(resolvePrPolicy({ repoRoot: root, globalRulesFile: claude, env: { HOME: home, ARCHIFY_AGENT: 'codex' } }), { mode: 'on-demand', target: 'comment', source: claude });
+  assert.equal(resolvePrPolicy({ repoRoot: root, env: { HOME: home, BLUEPRINT_LENS_AGENT: 'cursor' } }).mode, 'on-demand');
+  assert.deepEqual(resolvePrPolicy({ repoRoot: root, globalRulesFile: claude, env: { HOME: home, BLUEPRINT_LENS_AGENT: 'codex' } }), { mode: 'on-demand', target: 'comment', source: claude });
   assert.equal(resolvePrPolicy({ repoRoot: root, mode: 'ask', env: { HOME: home } }).mode, 'ask');
-  fs.writeFileSync(claude, '[archify pr: ask, target=comment]\n');
+  fs.writeFileSync(claude, '[blueprint-lens pr: ask, target=comment]\n');
   assert.deepEqual(resolvePrPolicy({ repoRoot: root, env: { HOME: home } }), { mode: 'ask', target: 'body', source: 'global-conflict' });
   fs.writeFileSync(codex, 'No PR policy here.\n');
-  fs.writeFileSync(claude, '[archify pr: on-demand]\n');
-  assert.equal(resolvePrPolicy({ repoRoot: root, env: { HOME: home, ARCHIFY_AGENT: 'codex' } }).mode, 'on-demand');
+  fs.writeFileSync(claude, '[blueprint-lens pr: on-demand]\n');
+  assert.equal(resolvePrPolicy({ repoRoot: root, env: { HOME: home, BLUEPRINT_LENS_AGENT: 'codex' } }).mode, 'on-demand');
 });
 
 test('preflight: custom agent configuration directories are honored', (t) => {
@@ -221,8 +221,8 @@ test('preflight: custom agent configuration directories are honored', (t) => {
     const directory = scratch(t);
     const file = path.join(directory, ...parts);
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, '[archify pr: on-demand]\n');
-    assert.equal(resolvePrPolicy({ repoRoot: root, env: { HOME: home, ARCHIFY_AGENT: host, [variable]: directory } }).source, file);
+    fs.writeFileSync(file, '[blueprint-lens pr: on-demand]\n');
+    assert.equal(resolvePrPolicy({ repoRoot: root, env: { HOME: home, BLUEPRINT_LENS_AGENT: host, [variable]: directory } }).source, file);
   }
 });
 
@@ -233,20 +233,20 @@ test('preflight: fallback targets resolve within the winning mode after proactiv
   const claude = path.join(home, '.claude', 'CLAUDE.md');
   fs.mkdirSync(path.dirname(codex), { recursive: true });
   fs.mkdirSync(path.dirname(claude), { recursive: true });
-  fs.writeFileSync(path.join(root, 'AGENTS.md'), '[archify pr: ask, target=comment]\n');
+  fs.writeFileSync(path.join(root, 'AGENTS.md'), '[blueprint-lens pr: ask, target=comment]\n');
   const resolve = () => resolvePrPolicy({ repoRoot: root, env: { HOME: home } });
-  fs.writeFileSync(codex, '[archify pr: proactive, target=comment]\n');
-  fs.writeFileSync(claude, '[archify pr: ask, target=comment]\n');
+  fs.writeFileSync(codex, '[blueprint-lens pr: proactive, target=comment]\n');
+  fs.writeFileSync(claude, '[blueprint-lens pr: ask, target=comment]\n');
   assert.deepEqual(resolve(), { mode: 'ask', target: 'comment', source: codex });
-  fs.writeFileSync(codex, '[archify pr: proactive, target=body]\n');
+  fs.writeFileSync(codex, '[blueprint-lens pr: proactive, target=body]\n');
   assert.deepEqual(resolve(), { mode: 'ask', target: 'body', source: 'global-conflict' });
-  fs.writeFileSync(codex, '[archify pr: on-demand]\n');
+  fs.writeFileSync(codex, '[blueprint-lens pr: on-demand]\n');
   assert.deepEqual(resolve(), { mode: 'on-demand', target: 'comment', source: codex }, 'losing ask target must not override inherited repository target');
-  fs.writeFileSync(claude, '[archify pr: on-demand, target=body]\n');
+  fs.writeFileSync(claude, '[blueprint-lens pr: on-demand, target=body]\n');
   assert.deepEqual(resolve(), { mode: 'on-demand', target: 'body', source: codex }, 'explicit target wins over an unspecified target');
-  fs.writeFileSync(codex, '[archify pr: on-demand, target=comment]\n');
+  fs.writeFileSync(codex, '[blueprint-lens pr: on-demand, target=comment]\n');
   assert.deepEqual(resolve(), { mode: 'on-demand', target: 'body', source: 'global-conflict' });
-  fs.writeFileSync(codex, '[archify pr: ask]\n');
-  fs.writeFileSync(claude, '[archify pr: proactive]\n');
+  fs.writeFileSync(codex, '[blueprint-lens pr: ask]\n');
+  fs.writeFileSync(claude, '[blueprint-lens pr: proactive]\n');
   assert.deepEqual(resolve(), { mode: 'ask', target: 'comment', source: codex });
 });

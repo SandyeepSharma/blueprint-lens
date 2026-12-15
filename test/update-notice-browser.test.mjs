@@ -6,21 +6,21 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs';
-import { injectUpdateNotice } from '../archify/bin/update-notice.mjs';
-import { inspectPublicHtml } from '../archify/explainer/browser-check.mjs';
+import { ChromeVisualBrowser, findChrome } from '../blueprint-lens/bin/visual-check.mjs';
+import { injectUpdateNotice } from '../blueprint-lens/bin/update-notice.mjs';
+import { inspectPublicHtml } from '../blueprint-lens/explainer/browser-check.mjs';
 
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
-const chromeConfigured = Object.prototype.hasOwnProperty.call(process.env, 'ARCHIFY_CHROME');
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
+const chromeConfigured = Object.prototype.hasOwnProperty.call(process.env, 'BLUEPRINT_LENS_CHROME');
 const chromePath = chromeConfigured ? findChrome() : null;
 if (chromeConfigured && !chromePath) {
-  throw new Error(`ARCHIFY_CHROME does not resolve to an executable browser: ${process.env.ARCHIFY_CHROME}`);
+  throw new Error(`BLUEPRINT_LENS_CHROME does not resolve to an executable browser: ${process.env.BLUEPRINT_LENS_CHROME}`);
 }
 
 test('the Viewer notice docks without moving the diagram, copies offline, and suppresses in other modes', {
-  skip: chromePath ? false : 'Set ARCHIFY_CHROME to run the real browser regression.',
+  skip: chromePath ? false : 'Set BLUEPRINT_LENS_CHROME to run the real browser regression.',
 }, async (t) => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-update-notice-browser-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-update-notice-browser-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const plain = path.join(scratch, 'plain.html');
   execFileSync(process.execPath, [
@@ -31,7 +31,7 @@ test('the Viewer notice docks without moving the diagram, copies offline, and su
   const noticed = path.join(scratch, 'noticed.html');
   const injected = injectUpdateNotice(fs.readFileSync(plain, 'utf8'), {
     installedVersion: '2.15.0', availableVersion: '2.16.0', severity: 'normal',
-    releaseNotes: 'https://github.com/tt-a1i/archify/releases/tag/v2.16.0',
+    releaseNotes: 'https://github.com/SandyeepSharma/blueprint-lens/releases/tag/v2.16.0',
   });
   assert.equal(injected.embedded, true);
   fs.writeFileSync(noticed, injected.html);
@@ -53,10 +53,10 @@ test('the Viewer notice docks without moving the diagram, copies offline, and su
     return result.result.value;
   };
   const state = () => evaluate(`(async () => {
-    await Archify.layoutStability.whenStable();
+    await BlueprintLens.layoutStability.whenStable();
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const rect = el => el?.getBoundingClientRect().toJSON();
-    const notice = document.querySelector('[data-archify-update-notice]');
+    const notice = document.querySelector('[data-blueprint-lens-update-notice]');
     return {
       diagram: rect(document.querySelector('.diagram-container')),
       svg: rect(document.querySelector('.diagram-container svg')),
@@ -115,9 +115,9 @@ test('the Viewer notice docks without moving the diagram, copies offline, and su
   await evaluate("document.querySelector('.toolbar').style.minWidth = ''");
   assertHeader(await state());
 
-  const prompt = 'Update my installed Archify skill to 2.16.0 (confirm my current install method and scope first, then follow https://archify.si/llms.txt).';
+  const prompt = 'Update my installed Blueprint Lens skill to 2.16.0 (confirm my current install method and scope first, then follow https://raw.githubusercontent.com/SandyeepSharma/blueprint-lens/main/INSTALL.md).';
   const copyState = await evaluate(`(async () => {
-    const button = document.querySelector('.archify-update-notice__copy');
+    const button = document.querySelector('.blueprint-lens-update-notice__copy');
     const initial = button.textContent;
     let copied;
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { copied = text; } } });
@@ -136,7 +136,7 @@ test('the Viewer notice docks without moving the diagram, copies offline, and su
   });
   // Exercise the real file:// fallback without writing to the host clipboard.
   const { x, y } = await evaluate(`(() => {
-    const button = document.querySelector('.archify-update-notice__copy');
+    const button = document.querySelector('.blueprint-lens-update-notice__copy');
     Object.defineProperty(navigator, 'clipboard', { value: undefined });
     document.addEventListener('copy', event => {
       event.preventDefault();
@@ -153,7 +153,7 @@ test('the Viewer notice docks without moving the diagram, copies offline, and su
   }
   assert.deepEqual(await evaluate(`({
     selected: window.selectedPrompt,
-    copied: document.querySelector('.archify-update-notice__copy').dataset.copied,
+    copied: document.querySelector('.blueprint-lens-update-notice__copy').dataset.copied,
   })`), { selected: prompt, copied: 'true' });
   assert.deepEqual(requests, [], 'page load and copy send no HTTP requests');
 
@@ -162,40 +162,40 @@ test('the Viewer notice docks without moving the diagram, copies offline, and su
     assert.equal(await evaluate(`(() => {
       const root = document.documentElement;
       const attr = 'data-${mode}';
-      const notice = document.querySelector('[data-archify-update-notice]');
+      const notice = document.querySelector('[data-blueprint-lens-update-notice]');
       root.setAttribute(attr, 'true');
       const hidden = notice.getBoundingClientRect().height === 0;
       root.removeAttribute(attr);
       return hidden;
     })()`), true, mode);
   }
-  await evaluate("document.querySelector('.archify-update-notice__close').click()");
+  await evaluate("document.querySelector('.blueprint-lens-update-notice__close').click()");
   assert.equal((await state()).shown, false);
   assert.equal((await load(noticed, { media: 'print' })).shown, false);
   await load(noticed);
   await resize(760);
   assertFooter(await state());
-  await evaluate("document.querySelector('.archify-update-notice__close').click()");
+  await evaluate("document.querySelector('.blueprint-lens-update-notice__close').click()");
   assert.equal((await state()).shown, false);
 
   await browser.inspect({ artifactPath: noticed, width: 1440, height: 900, theme: 'light' });
-  assert.equal(await evaluate("document.querySelector('[data-archify-update-notice]') === null"), true);
+  assert.equal(await evaluate("document.querySelector('[data-blueprint-lens-update-notice]') === null"), true);
 });
 
 // Explainer image export clones the whole page and captures 48px below the
 // shell; the notice must not reach PNG/WebP/JPG downloads.
 test('Explainer image export is unchanged by a visible update notice', {
-  skip: chromePath ? false : 'Set ARCHIFY_CHROME to run the real browser regression.',
+  skip: chromePath ? false : 'Set BLUEPRINT_LENS_CHROME to run the real browser regression.',
 }, async () => {
-  const { renderExplainer } = await import('../archify/explainer/render.mjs');
+  const { renderExplainer } = await import('../blueprint-lens/explainer/render.mjs');
   const document = { schema_version: 1, diagram_type: 'explainer', meta: { id: 'notice-export', title: 'Notice export', locale: 'en' }, answer: { summary: 'Read the cache first.', reasons: ['Fewer database queries'], scope: 'Illustrative request path' }, panels: [{ id: 'why', title: 'Why does it work?', blocks: [{ id: 'claim', type: 'prose', text: 'A cached read is fast.' }] }], sources: [{ id: 'example', title: 'Example' }] };
   const plainHtml = renderExplainer(document, { preparedSources: { sources: { example: { id: 'example', title: 'Example' } } }, sourceText: JSON.stringify(document) });
   const injected = injectUpdateNotice(plainHtml, {
     installedVersion: '2.15.0', availableVersion: '2.16.0', severity: 'normal',
-    releaseNotes: 'https://github.com/tt-a1i/archify/releases/tag/v2.16.0',
+    releaseNotes: 'https://github.com/SandyeepSharma/blueprint-lens/releases/tag/v2.16.0',
   });
   assert.equal(injected.embedded, true);
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-update-notice-explainer-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-update-notice-explainer-'));
   const plain = path.join(scratch, 'plain.html');
   const noticed = path.join(scratch, 'noticed.html');
   fs.writeFileSync(plain, plainHtml);
@@ -213,8 +213,8 @@ test('Explainer image export is unchanged by a visible update notice', {
         awaitPromise: true,
         returnByValue: true,
         expression: `document.fonts.ready.then(async function () {
-          var notice = document.querySelector('[data-archify-update-notice]');
-          var blob = await window.ArchifyExplainer.pageImage();
+          var notice = document.querySelector('[data-blueprint-lens-update-notice]');
+          var blob = await window.BlueprintLensExplainer.pageImage();
           var bitmap = await createImageBitmap(blob), canvas = document.createElement('canvas');
           canvas.width = bitmap.width; canvas.height = bitmap.height;
           var context = canvas.getContext('2d'); context.drawImage(bitmap, 0, 0);
@@ -237,7 +237,7 @@ test('Explainer image export is unchanged by a visible update notice', {
       { width: base.width, height: base.height, hash: base.hash },
     );
     const checked = await inspectPublicHtml(browser, { artifactPath: noticed, keyboard: false });
-    assert.doesNotMatch(checked.bodyText, /Archify 2\.16\.0 available/);
+    assert.doesNotMatch(checked.bodyText, /Blueprint Lens 2\.16\.0 available/);
     assert.deepEqual(checked.consoleErrors, []);
   } finally {
     await browser.close();

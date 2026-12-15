@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compileWorkflow } from '../archify/renderers/workflow/workflow-compiler.mjs';
+import { compileWorkflow } from '../blueprint-lens/renderers/workflow/workflow-compiler.mjs';
 
 // Historical first draft: a constrained long rejection branch crosses a drop
 // branch under the default port ordering. All source constraints must survive.

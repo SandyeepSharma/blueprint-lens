@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { applyExactFix, applyVerifiedRepair, diagramCheck } from './helpers/scene-repairs.mjs';
 import { failedDiagnostic, showcase } from './helpers/showcase-validation.mjs';
-import { applyRepairChanges } from '../archify/renderers/shared/reference-repair.mjs';
+import { applyRepairChanges } from '../blueprint-lens/renderers/shared/reference-repair.mjs';
 
 const stages = [{ label: 'Sources' }, { label: 'Processing' }];
 function flowNode(id, stage, row, extra = {}) {

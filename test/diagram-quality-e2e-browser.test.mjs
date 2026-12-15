@@ -7,13 +7,13 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {verifyFiles,sha256} from '../benchmarks/diagram-quality/benchmark.mjs';
 import {compareFromFiles} from '../benchmarks/diagram-quality/comparison.mjs';
-import {ChromeVisualBrowser} from '../archify/bin/visual-check.mjs';
+import {ChromeVisualBrowser} from '../blueprint-lens/bin/visual-check.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const write=(file,value)=>fs.writeFileSync(file,JSON.stringify(value,null,2));
 
 test('offline native render → independent observation → paired report and numeric review form',async t=>{
- if(!process.env.ARCHIFY_CHROME)return t.skip('Set ARCHIFY_CHROME for browser E2E');
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'archify-comparison-e2e-'));
+ if(!process.env.BLUEPRINT_LENS_CHROME)return t.skip('Set BLUEPRINT_LENS_CHROME for browser E2E');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'blueprint-lens-comparison-e2e-'));
  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const corpusPath=path.join(root,'benchmarks/diagram-quality/corpus.json');
  const plan={baseRevision:'a'.repeat(40),candidateRevision:'b'.repeat(40),corpus:corpusPath,plannedRuns:[{taskId:'workflow-01',model:'none-offline-fixture',repeat:1}],runs:[]};
@@ -23,12 +23,12 @@ test('offline native render → independent observation → paired report and nu
   // Hand-authored fixture regression: no model generation or performance measurement.
   if(arm==='candidate')source.nodes[0].label='Wrong';
   write(sourceFile,source);
-  const render=spawnSync(process.execPath,[path.join(root,'archify/bin/archify.mjs'),'render','workflow',sourceFile,artifact],{cwd:dir,encoding:'utf8',timeout:30000});
+  const render=spawnSync(process.execPath,[path.join(root,'blueprint-lens/bin/blueprint-lens.mjs'),'render','workflow',sourceFile,artifact],{cwd:dir,encoding:'utf8',timeout:30000});
   assert.equal(render.status,0,render.stdout+render.stderr);
   const artifactHash=sha256(fs.readFileSync(artifact)),sourceHash=sha256(fs.readFileSync(sourceFile));
   const run={runId:arm+'-offline',taskId:'workflow-01',arm,model:'none-offline-fixture',repeat:1,status:'completed',startedAt:'2026-10-23T00:00:00Z',completedAt:'2026-10-23T00:00:01Z',environment:{measurementMode:'offline-render'},sourceEvidence:'Hand-authored offline harness fixture; no model calls',candidates:[{artifactHash,sourceHash,submittedAt:'2026-10-23T00:00:01Z'}]};
   const runFile=path.join(dir,arm+'-run.json');write(runFile,run);
-  const receipt=await verifyFiles({manifest:corpusPath,task:run.taskId,source:sourceFile,format:'archify',artifact,run:runFile,chrome:process.env.ARCHIFY_CHROME});
+  const receipt=await verifyFiles({manifest:corpusPath,task:run.taskId,source:sourceFile,format:'blueprint-lens',artifact,run:runFile,chrome:process.env.BLUEPRINT_LENS_CHROME});
   assert.equal(receipt.objective.semantic.passed,arm==='base');
   assert.equal(receipt.editability.status,'verified',JSON.stringify(receipt.editability));
   assert.equal(receipt.grader.browserProfileCleaned,true);
@@ -43,7 +43,7 @@ test('offline native render → independent observation → paired report and nu
   assert.equal(comparison.pairs[0][arm].raw.costUsd,null);
   assert.equal(comparison.pairs[0][arm].repairCount,null);
  }
- const browser=new ChromeVisualBrowser(process.env.ARCHIFY_CHROME);
+ const browser=new ChromeVisualBrowser(process.env.BLUEPRINT_LENS_CHROME);
  try{
   const session=await browser.sessionPromise;
   for(const name of ['index.html','review.html']){
@@ -58,9 +58,9 @@ test('offline native render → independent observation → paired report and nu
 });
 
 test('transparent, covered, clipped text and invalid arrows cannot establish visible facts', async t => {
-  if (!process.env.ARCHIFY_CHROME) return t.skip('Set ARCHIFY_CHROME for browser E2E');
+  if (!process.env.BLUEPRINT_LENS_CHROME) return t.skip('Set BLUEPRINT_LENS_CHROME for browser E2E');
   const { observeArtifact } = await import('../benchmarks/diagram-quality/browser.mjs');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-quality-paint-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-quality-paint-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const graph = { status: 'verified', nodes: [{ id: 'a', label: 'Client' }, { id: 'b', label: 'Server' }], edges: [{ from: 'a', to: 'b', label: 'secret' }] };
   const variants = [
@@ -78,7 +78,7 @@ test('transparent, covered, clipped text and invalid arrows cannot establish vis
   for (const v of variants) {
     const file = path.join(dir, v.name + '.html');
     fs.writeFileSync(file, `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="240" viewBox="0 0 600 240"><defs><marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="black"/></marker><marker id="empty"/><marker id="transparent"><polygon points="0 0, 10 3.5, 0 7" fill="transparent"/></marker><marker id="zero" markerWidth="0" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7"/></marker><marker id="hidden" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" visibility="hidden"/></marker></defs><g data-node-id="a"><rect x="20" y="60" width="130" height="60"/><text x="40" y="95" font-size="20" fill="white" style="${v.textStyle || ''}">Client</text></g><g data-node-id="b"><rect x="400" y="60" width="130" height="60"/><text x="420" y="95" font-size="20" fill="white">Server</text></g><path data-edge-from="a" data-edge-to="b" d="M150 90L400 90" fill="none" stroke="black" marker-start="${v.startMarker || 'none'}" marker-end="url(#${v.marker || 'arrow'})"/><g data-edge-from="a" data-edge-to="b" style="${v.edgeLabelStyle || ''}"><text x="240" y="80" font-size="20">secret</text></g>${v.overlay || ''}</svg>`);
-    const o = await observeArtifact({ artifactPath: file, graph, chromePath: process.env.ARCHIFY_CHROME });
+    const o = await observeArtifact({ artifactPath: file, graph, chromePath: process.env.BLUEPRINT_LENS_CHROME });
     if (v.badNode) assert.ok(o.status === 'unverified' || !o.nodes.find(n => n.id === 'a').visible, v.name);
     if (v.badEdge) assert.ok(o.status === 'unverified' || !o.edges[0].visible, v.name);
     if (v.badLabel) assert.ok(o.status === 'unverified' || o.edges[0].label !== 'secret' || !o.edges[0].visible, v.name);
@@ -87,14 +87,14 @@ test('transparent, covered, clipped text and invalid arrows cannot establish vis
 });
 
 test('browser observer reads painted text and closes its temporary Chrome profile', async t => {
-  if (!process.env.ARCHIFY_CHROME) return t.skip('Set ARCHIFY_CHROME for browser E2E');
+  if (!process.env.BLUEPRINT_LENS_CHROME) return t.skip('Set BLUEPRINT_LENS_CHROME for browser E2E');
   const { observeArtifact } = await import('../benchmarks/diagram-quality/browser.mjs');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-quality-browser-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-quality-browser-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const file = path.join(dir, 'diagram.html');
   fs.writeFileSync(file, `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="240" viewBox="0 0 600 240"><g data-node-id="a" data-node-label="FAKE"><rect x="20" y="60" width="130" height="60"/><text x="40" y="95" font-size="20" fill="white">Client</text></g><g data-node-id="b" opacity="0"><rect x="400" y="60" width="130" height="60"/><text x="420" y="95" font-size="20">Server</text></g><path data-edge-from="a" data-edge-to="b" d="M150 90L400 90" stroke="black"/></svg>`);
   const graph = { nodes: [{ id: 'a', label: 'Client' }, { id: 'b', label: 'Server' }], edges: [{ from: 'a', to: 'b' }] };
-  const o = await observeArtifact({ artifactPath: file, graph, chromePath: process.env.ARCHIFY_CHROME });
+  const o = await observeArtifact({ artifactPath: file, graph, chromePath: process.env.BLUEPRINT_LENS_CHROME });
   assert.equal(o.nodes.find(n => n.id === 'a').label, 'Client');
   assert.equal(o.nodes.find(n => n.id === 'b').visible, false);
   assert.equal(o.method, 'chrome-dom-independent');

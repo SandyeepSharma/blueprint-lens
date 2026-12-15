@@ -7,10 +7,10 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { captureBrandReference } from '../archify/renderers/shared/brand-marks.mjs';
+import { captureBrandReference } from '../blueprint-lens/renderers/shared/brand-marks.mjs';
 
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
-const cli = path.join(skillRoot, 'bin/archify.mjs');
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
+const cli = path.join(skillRoot, 'bin/blueprint-lens.mjs');
 // Valid blue and red PNGs: a wrong candidate must not fall through after a 404.
 const icon = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYPj/HwADAgH/5ncLrgAAAABJRU5ErkJggg==', 'base64');
 const inactiveIcon = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==', 'base64');
@@ -24,7 +24,7 @@ function run(args) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [cli, ...args], {
       cwd: skillRoot,
-      env: { ...process.env, ARCHIFY_BRAND_ALLOW_PRIVATE: '1' },
+      env: { ...process.env, BLUEPRINT_LENS_BRAND_ALLOW_PRIVATE: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
       timeout: 15000,
     });
@@ -81,16 +81,16 @@ async function fixture(t, markup, { byteChunks = false, contentType = 'text/html
 }
 
 async function checkDiscovery(data, paths = ['/active.png'], expectedDigest = digest) {
-  const previous = process.env.ARCHIFY_BRAND_ALLOW_PRIVATE;
-  process.env.ARCHIFY_BRAND_ALLOW_PRIVATE = '1';
+  const previous = process.env.BLUEPRINT_LENS_BRAND_ALLOW_PRIVATE;
+  process.env.BLUEPRINT_LENS_BRAND_ALLOW_PRIVATE = '1';
   try {
     const { brand, resolved } = await captureBrandReference(data.url);
     assert.deepEqual(data.requests, ['/studio', ...paths]);
     assert.deepEqual(brand, { url: data.url, sha256: expectedDigest });
     assert.equal(resolved.status, 'captured');
   } finally {
-    if (previous === undefined) delete process.env.ARCHIFY_BRAND_ALLOW_PRIVATE;
-    else process.env.ARCHIFY_BRAND_ALLOW_PRIVATE = previous;
+    if (previous === undefined) delete process.env.BLUEPRINT_LENS_BRAND_ALLOW_PRIVATE;
+    else process.env.BLUEPRINT_LENS_BRAND_ALLOW_PRIVATE = previous;
   }
 }
 
@@ -187,7 +187,7 @@ for (const [name, markup] of [
 }
 
 test('old noscript pins fail closed until explicitly recaptured', { timeout: 45000 }, async (t) => {
-  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-brand-recapture-'));
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-brand-recapture-'));
   t.after(() => fs.rmSync(temporary, { recursive: true, force: true }));
   const data = await fixture(t, noscriptLink + activeLink);
   const diagram = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples/web-app.architecture.json'), 'utf8'));
@@ -258,7 +258,7 @@ for (const [type, example, collection] of [
   ['lifecycle', 'agent-run.lifecycle.json', 'states'],
 ]) {
   test(`inactive HTML changes preserve pinned ${type} validation and rendered bytes`, { timeout: 45000 }, async (t) => {
-    const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-brand-context-'));
+    const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-brand-context-'));
     t.after(() => fs.rmSync(temporary, { recursive: true, force: true }));
     const data = await fixture(t, activeLink);
     const brand = await captureWithCli(data);

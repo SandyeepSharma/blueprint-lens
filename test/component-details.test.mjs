@@ -7,10 +7,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collectExplanations, normalizeComponentDetails } from '../archify/renderers/shared/diagram-semantics.mjs';
+import { collectExplanations, normalizeComponentDetails } from '../blueprint-lens/renderers/shared/diagram-semantics.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-details-'));
 test.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
@@ -47,7 +47,7 @@ function write(mode, diagram, name) {
 }
 
 function validate(mode, input) {
-  const result = spawnSync(process.execPath, [path.join(skillRoot, 'bin/archify.mjs'), 'validate', mode, input, '--json'], { encoding: 'utf8' });
+  const result = spawnSync(process.execPath, [path.join(skillRoot, 'bin/blueprint-lens.mjs'), 'validate', mode, input, '--json'], { encoding: 'utf8' });
   return { status: result.status, receipt: JSON.parse(result.stdout || '{}') };
 }
 
@@ -58,7 +58,7 @@ function render(mode, input) {
 }
 
 function readerBlock(html) {
-  const block = html.match(/<script id="archify-explanations-data" type="application\/json">([\s\S]*?)<\/script>/);
+  const block = html.match(/<script id="blueprint-lens-explanations-data" type="application\/json">([\s\S]*?)<\/script>/);
   return block ? JSON.parse(block[1]) : null;
 }
 

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": { "title": "Blueprint Lens source investigation", "output": "blueprint-lens-self.html" },
+  "components": [
+    { "id": "cli", "type": "backend", "label": "CLI", "sources": [{ "path": "blueprint-lens/bin/" }], "pos": [40, 40], "size": [190, 70] },
+    { "id": "renderers", "type": "backend", "label": "Renderers", "sources": [{ "path": "blueprint-lens/renderers/" }], "pos": [330, 40], "size": [190, 70] },
+    { "id": "analysis", "type": "backend", "label": "Code Analysis", "sources": [{ "path": "blueprint-lens/modules/code-analysis/" }], "pos": [40, 200], "size": [190, 70] },
+    { "id": "story", "type": "backend", "label": "Explainer and story", "sources": [{ "path": "blueprint-lens/explainer/" }, { "path": "blueprint-lens/story/" }], "pos": [330, 200], "size": [190, 70] }
+  ],
+  "connections": [{ "from": "cli", "to": "renderers", "label": "delivers" }]
+}

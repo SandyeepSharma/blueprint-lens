@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { MAX_ATTACHMENTS, attachPrPack, extractAssetUrls, markdownDestination, parseGhVersion, parsePullRequest, portableAttachmentPath, supportsAttach } from '../archify/pr/attach.mjs';
-import { PACK_END, PACK_START, locatePackBlock, sha256 } from '../archify/pr/markdown.mjs';
+import { MAX_ATTACHMENTS, attachPrPack, extractAssetUrls, markdownDestination, parseGhVersion, parsePullRequest, portableAttachmentPath, supportsAttach } from '../blueprint-lens/pr/attach.mjs';
+import { PACK_END, PACK_START, locatePackBlock, sha256 } from '../blueprint-lens/pr/markdown.mjs';
 import { createScratchDirectory } from './helpers/scratch-directory.mjs';
 
 const PICTURE_LINE = /^<a href="(https:\/\/github\.com\/user-attachments\/assets\/[^"]+)"><picture><source media="\(prefers-color-scheme: dark\)" srcset="(https:\/\/github\.com\/user-attachments\/assets\/[^"]+)"><img alt="[^"]+" src="\1"><\/picture><\/a>$/;
@@ -13,8 +13,8 @@ function svg(label) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><text>${label}</text></svg>`;
 }
 
-// Writes a build receipt the way `archify pr build` lays it out.
-function receiptFixture({ views = ['topology', 'flow'], bytes, revisions, platform, repository, prefix = 'archify-pr-attach-' } = {}) {
+// Writes a build receipt the way `blueprint-lens pr build` lays it out.
+function receiptFixture({ views = ['topology', 'flow'], bytes, revisions, platform, repository, prefix = 'blueprint-lens-pr-attach-' } = {}) {
   const dir = createScratchDirectory(path.join(os.tmpdir(), prefix));
   const viewsDir = path.join(dir, 'views');
   fs.mkdirSync(viewsDir);
@@ -25,11 +25,11 @@ function receiptFixture({ views = ['topology', 'flow'], bytes, revisions, platfo
       const file = path.join(viewsDir, `${view}-${theme}.svg`);
       fs.writeFileSync(file, bytes ? Buffer.alloc(bytes, 0x20) : svg(`${view}-${theme}`));
       const content = fs.readFileSync(file);
-      assets.push({ id: `${view}-${theme}`, view, theme, path: file, bytes: content.length, sha256: sha256(content), placeholder: `{{archify:asset:${view}-${theme}}}` });
+      assets.push({ id: `${view}-${theme}`, view, theme, path: file, bytes: content.length, sha256: sha256(content), placeholder: `{{blueprint-lens:asset:${view}-${theme}}}` });
     }
     const image = platform === 'gitlab'
-      ? `![${view}]({{archify:asset:${view}-light}})`
-      : `<a href="{{archify:asset:${view}-light}}"><picture><source media="(prefers-color-scheme: dark)" srcset="{{archify:asset:${view}-dark}}"><img alt="${view}" src="{{archify:asset:${view}-light}}"></picture></a>`;
+      ? `![${view}]({{blueprint-lens:asset:${view}-light}})`
+      : `<a href="{{blueprint-lens:asset:${view}-light}}"><picture><source media="(prefers-color-scheme: dark)" srcset="{{blueprint-lens:asset:${view}-dark}}"><img alt="${view}" src="{{blueprint-lens:asset:${view}-light}}"></picture></a>`;
     lines.push(`### ${view}`, '', image, '');
   }
   lines.push(PACK_END);
@@ -117,7 +117,7 @@ test('attachment paths become CommonMark-safe destinations without losing their 
 });
 
 test('attach keeps a spaced attachment path as one reference from upload through mapping', async () => {
-  const { receiptPath, assets } = receiptFixture({ prefix: 'archify pr attach space-' });
+  const { receiptPath, assets } = receiptFixture({ prefix: 'blueprint-lens pr attach space-' });
   assert.ok(assets.every((asset) => asset.path.includes(' ')), 'fixture paths contain a space');
   const { gh, state } = fakeGh({ body: HAND_WRITTEN });
   const result = await attachPrPack({ pullRequest: '42', repo: 'acme/checkout', receipt: receiptPath, gh });
@@ -172,7 +172,7 @@ test('attach --dry-run runs the preflight only and previews the final layout wit
   assert.equal(result.repo, 'acme/checkout');
   assert.deepEqual(result.pullRequest, { number: 42, url: 'https://github.com/acme/checkout/pull/42' });
   assert.equal(result.attachments.length, 4);
-  assert.match(result.attachments[0].token, /^archify-asset-0:[a-f0-9]{16}$/);
+  assert.match(result.attachments[0].token, /^blueprint-lens-asset-0:[a-f0-9]{16}$/);
   assert.deepEqual(result.steps.map((step) => step.action), ['preflight', 'read-target', 'skipped', 'skipped']);
   assert.deepEqual(Object.values(result.assets), [null, null, null, null]);
   assert.match(result.markdown.preview, /<user-attachments:topology-dark>/);
@@ -239,7 +239,7 @@ test('a staging failure removes files already staged and leaves the PR untouched
   const writeFile = fs.writeFileSync;
   let stagingDirectory;
   fs.writeFileSync = (file, ...args) => {
-    if (String(file).includes('archify-pr-upload-')) {
+    if (String(file).includes('blueprint-lens-pr-upload-')) {
       stagingDirectory = path.dirname(path.dirname(file));
       if (path.basename(file) === 'topology-dark.svg') throw new Error('injected staging failure');
     }
@@ -333,10 +333,10 @@ test('attach --target body uploads through Markdown tokens, maps every asset and
   const upload = state.calls.find((call) => call.args.includes('--attach'));
   assert.equal(upload.args[upload.args.indexOf('--repo') + 1], 'github.com/acme/checkout');
   assert.equal(upload.args.filter((arg) => arg === '--attach').length, 4);
-  assert.match(upload.input, /!\[archify-asset-0:[a-f0-9]{16}\]\(.*topology-light\.svg\)/);
+  assert.match(upload.input, /!\[blueprint-lens-asset-0:[a-f0-9]{16}\]\(.*topology-light\.svg\)/);
   assert.ok(upload.input.startsWith(HAND_WRITTEN.trimEnd()), 'staged body keeps the hand-written text');
   assert.ok(state.body.startsWith(HAND_WRITTEN.trimEnd()));
-  assert.doesNotMatch(state.body, /archify-asset-|\{\{archify:asset/);
+  assert.doesNotMatch(state.body, /blueprint-lens-asset-|\{\{blueprint-lens:asset/);
   const block = locatePackBlock(state.body);
   const pictures = state.body.slice(block.start, block.end).split('\n').filter((line) => line.startsWith('<a href='));
   assert.equal(pictures.length, 2);
@@ -356,7 +356,7 @@ test('attach --target body uploads through Markdown tokens, maps every asset and
 test('attach restores the original body when the upload rewrites only part of the tokens', async () => {
   const { receiptPath } = receiptFixture();
   const original = `${HAND_WRITTEN}\n${PACK_START}\nprevious pack\n${PACK_END}\n\nReviewer notes below.\n`;
-  const { gh, state } = fakeGh({ body: original, rewrite: (token) => (token.startsWith('archify-asset-3:') ? null : `https://github.com/user-attachments/assets/${token.replace(/[^a-z0-9]/gi, '')}`) });
+  const { gh, state } = fakeGh({ body: original, rewrite: (token) => (token.startsWith('blueprint-lens-asset-3:') ? null : `https://github.com/user-attachments/assets/${token.replace(/[^a-z0-9]/gi, '')}`) });
   await assert.rejects(attachPrPack({ pullRequest: '42', repo: 'acme/checkout', receipt: receiptPath, gh }), (error) => {
     assert.equal(error.code, 'pr-attach/asset-mapping-incomplete');
     assert.equal(error.stage, 'map');
@@ -418,7 +418,7 @@ test('attach --target comment creates a sticky comment, then updates it in place
   assert.equal(state.comments.length, 2, 'the existing comment is updated without a temporary comment');
   assert.equal(state.calls.some((call) => call.args.includes('--attach')), false);
   assert.equal(state.comments[1].id, 901);
-  assert.doesNotMatch(state.comments[1].body, /archify-asset-/);
+  assert.doesNotMatch(state.comments[1].body, /blueprint-lens-asset-/);
   assert.deepEqual(second.steps.map((step) => step.action), ['preflight', 'read-target', 'skipped', 'write']);
 });
 
@@ -470,8 +470,8 @@ test('attach helpers parse gh versions, PR references and user-attachments token
   assert.equal(supportsAttach(null), false);
   assert.deepEqual(parsePullRequest('https://github.com/acme/checkout/pull/42/files'), { number: 42, repo: 'acme/checkout' });
   assert.deepEqual(parsePullRequest('42', 'acme/checkout'), { number: 42, repo: 'acme/checkout' });
-  const attachments = [{ id: 'a-light', token: 'archify-asset-0:0123456789abcdef' }, { id: 'a-dark', token: 'archify-asset-1:0123456789abcdef' }];
-  const body = '![archify-asset-0:0123456789abcdef](https://github.com/user-attachments/assets/aaa-111)\n![archify-asset-1:0123456789abcdef](views/a-dark.svg)\n![archify-asset-1:0123456789abcdef](https://evil.example/assets/x)';
+  const attachments = [{ id: 'a-light', token: 'blueprint-lens-asset-0:0123456789abcdef' }, { id: 'a-dark', token: 'blueprint-lens-asset-1:0123456789abcdef' }];
+  const body = '![blueprint-lens-asset-0:0123456789abcdef](https://github.com/user-attachments/assets/aaa-111)\n![blueprint-lens-asset-1:0123456789abcdef](views/a-dark.svg)\n![blueprint-lens-asset-1:0123456789abcdef](https://evil.example/assets/x)';
   assert.deepEqual(extractAssetUrls(body, attachments), { urls: { 'a-light': 'https://github.com/user-attachments/assets/aaa-111' }, missing: ['a-dark'] });
 });
 
@@ -492,7 +492,7 @@ test('attach refuses a build for another PR head before writing unless allowStal
 test('attach fills PR URLs and caches unchanged SVG bytes across metadata-only and partial updates', async () => {
   const { receiptPath, assets, dir } = receiptFixture({ revisions: { headSha: 'a'.repeat(40) } });
   const markdownPath = path.join(dir, 'pr-pack.md');
-  const draft = fs.readFileSync(markdownPath, 'utf8').trimEnd().replace('## Ledger rollout', '## Ledger rollout\n[Code]({{archify:pr-url}}/files#diff-abcR10)');
+  const draft = fs.readFileSync(markdownPath, 'utf8').trimEnd().replace('## Ledger rollout', '## Ledger rollout\n[Code]({{blueprint-lens:pr-url}}/files#diff-abcR10)');
   fs.writeFileSync(markdownPath, `${draft}\n`);
   const receipt = JSON.parse(fs.readFileSync(receiptPath));
   receipt.markdown.sha256 = sha256(draft);
@@ -500,7 +500,7 @@ test('attach fills PR URLs and caches unchanged SVG bytes across metadata-only a
   const { gh, state } = fakeGh({ body: HAND_WRITTEN });
   const first = await attachPrPack({ pullRequest: '42', repo: 'acme/checkout', receipt: receiptPath, gh });
   assert.match(state.body, /\[Code\]\(https:\/\/github.com\/acme\/checkout\/pull\/42\/files#diff-abcR10\)/);
-  assert.match(state.body, /<!-- archify-pr-pack:start -->\n<!-- archify-pr-meta: /);
+  assert.match(state.body, /<!-- blueprint-lens-pr-pack:start -->\n<!-- blueprint-lens-pr-meta: /);
   const revisedDraft = draft.replace('## Ledger rollout', '## Ledger rollout update');
   fs.writeFileSync(markdownPath, `${revisedDraft}\n`);
   receipt.markdown.sha256 = sha256(revisedDraft);
@@ -529,7 +529,7 @@ test('attach ignores malformed metadata and untrusted cached URLs', async () => 
   const { receiptPath, assets } = receiptFixture();
   const key = `${assets[0].id}:${sha256(fs.readFileSync(assets[0].path)).slice(0, 16)}`;
   for (const metadata of ['not JSON', JSON.stringify({ v: 1, assets: { [key]: 'https://evil.example/image.svg' } })]) {
-    const { gh, state } = fakeGh({ body: `${PACK_START}\n<!-- archify-pr-meta: ${metadata} -->\n${PACK_END}` });
+    const { gh, state } = fakeGh({ body: `${PACK_START}\n<!-- blueprint-lens-pr-meta: ${metadata} -->\n${PACK_END}` });
     await attachPrPack({ pullRequest: '42', repo: 'acme/checkout', receipt: receiptPath, gh });
     const upload = state.calls.find((call) => call.args.includes('--attach'));
     assert.equal(upload.args.filter((arg) => arg === '--attach').length, 4);
@@ -559,9 +559,9 @@ test('an unchanged-asset refresh restores its original body when the final write
 });
 
 test('a generic story pack built with --platform github passes attach preflight and pins gh lookups to github.com', async () => {
-  const { buildPrPack } = await import('../archify/pr/build.mjs');
-  const dir = createScratchDirectory(path.join(os.tmpdir(), 'archify-pr-story-platform-'));
-  fs.copyFileSync(path.resolve('archify/examples/payment-platform.tree.json'), path.join(dir, 'tree.json'));
+  const { buildPrPack } = await import('../blueprint-lens/pr/build.mjs');
+  const dir = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-pr-story-platform-'));
+  fs.copyFileSync(path.resolve('blueprint-lens/examples/payment-platform.tree.json'), path.join(dir, 'tree.json'));
   const manifestPath = path.join(dir, 'pack.json');
   fs.writeFileSync(manifestPath, JSON.stringify({
     schema_version: 1, kind: 'pr-pack', platform: 'generic', repository: 'acme/checkout',

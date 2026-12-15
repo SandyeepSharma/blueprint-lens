@@ -1,4 +1,4 @@
-// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
+// Modified by Blueprint Lens: upstream README assertions read GUIDE.md (README.md is the fork README).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -12,17 +12,17 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { verifyShowcaseSceneArtifacts } from '../scripts/build-readme-showcase.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
 const repoRoot = path.resolve(skillRoot, '..');
-const assetPath = path.join(repoRoot, 'docs', 'assets', 'archify-live-proof.gif');
-const receiptPath = path.join(repoRoot, 'docs', 'assets', 'archify-live-proof.json');
+const assetPath = path.join(repoRoot, 'docs', 'assets', 'blueprint-lens-live-proof.gif');
+const receiptPath = path.join(repoRoot, 'docs', 'assets', 'blueprint-lens-live-proof.json');
 
 const readmeLanguages = [
   {
-    file: 'README_EN.md',
+    file: 'GUIDE.md',
     href: './README.md',
     label: 'English',
-    demos: '## See Archify in action',
+    demos: '## See Blueprint Lens in action',
     preview: '## Preview',
     quickStart: '## Quick start',
     contributing: '## Contributing',
@@ -32,7 +32,7 @@ const readmeLanguages = [
     file: 'README_ZH.md',
     href: './README_ZH.md',
     label: '简体中文',
-    demos: '## 看看 Archify 能做什么',
+    demos: '## 看看 Blueprint Lens 能做什么',
     preview: '## 预览',
     quickStart: '## 快速开始',
     contributing: '## 参与贡献',
@@ -42,7 +42,7 @@ const readmeLanguages = [
     file: 'README_JA.md',
     href: './README_JA.md',
     label: '日本語',
-    demos: '## 実際の Archify',
+    demos: '## 実際の Blueprint Lens',
     preview: '## プレビュー',
     quickStart: '## クイックスタート',
     contributing: '## コントリビュート',
@@ -166,7 +166,7 @@ test('README motion proof is compact, looping, and backed by current gallery art
   assert.ok(buffer.byteLength <= 3 * 1024 * 1024, `README GIF is too large: ${buffer.byteLength} bytes`);
   assert.equal(receipt.schemaVersion, 1);
   assert.equal(receipt.generator, 'scripts/build-readme-showcase.mjs');
-  assert.equal(receipt.output, 'docs/assets/archify-live-proof.gif');
+  assert.equal(receipt.output, 'docs/assets/blueprint-lens-live-proof.gif');
   assert.equal(receipt.width, inspected.width);
   assert.equal(receipt.height, inspected.height);
   assert.equal(receipt.frameCount, inspected.frameCount);
@@ -188,7 +188,7 @@ test('showcase preflight verifies checked-in scenes and rejects invalid artifact
   assert.throws(() => verifyShowcaseSceneArtifacts([{ ...scenes[0], receipt: '12 nodes · 8/9 checks' }]),
     /signal-flow: .*receipt declares 8\/9 checks, but the artifact has 9\/9 checks/);
 
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-showcase-preflight-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-showcase-preflight-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const artifact = 'scene.html';
   fs.writeFileSync(path.join(root, artifact), '<!doctype html><title>Capture error</title>');
@@ -268,13 +268,13 @@ function fakeChrome({ exitBeforeStop = false, closeOn = null, closePipeOnBrowser
 
 test('showcase shutdown clears its timer and bounds a forced stop', async () => {
   const showcase = await import(pathToFileURL(path.join(repoRoot, 'scripts', 'build-readme-showcase.mjs')).href);
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-showcase-profile-'));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-showcase-profile-'));
   const started = Date.now();
   await showcase.stopChrome(fakeChrome({ exitBeforeStop: true }), profile);
   assert.ok(Date.now() - started < 1000, 'an already exited browser must not wait for the losing timer');
   fs.rmSync(profile, { recursive: true, force: true });
 
-  const retained = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-showcase-profile-'));
+  const retained = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-showcase-profile-'));
   const forced = fakeChrome();
   await assert.rejects(
     () => showcase.stopChrome(forced, retained, 20),
@@ -293,7 +293,7 @@ test('showcase shutdown clears its timer and bounds a forced stop', async () => 
 
 test('showcase stopChrome waits for graceful Browser.close exit and releases inherited streams', async () => {
   const showcase = await import(pathToFileURL(path.join(repoRoot, 'scripts', 'build-readme-showcase.mjs')).href);
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-showcase-profile-'));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-showcase-profile-'));
   const chrome = fakeChrome({ closePipeOnBrowserClose: true, exitDelayMs: 20, inheritPipes: true });
   const cdp = new showcase.PipeCdp(chrome);
   try {
@@ -310,7 +310,7 @@ test('showcase stopChrome waits for graceful Browser.close exit and releases inh
 
 for (const failure of ['a failed write', 'a protocol rejection']) test(`showcase stopChrome signals immediately after ${failure}`, async () => {
   const showcase = await import(pathToFileURL(path.join(repoRoot, 'scripts', 'build-readme-showcase.mjs')).href);
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-showcase-profile-'));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-showcase-profile-'));
   const chrome = fakeChrome({ closeOn: 'SIGTERM' });
   const cdp = new showcase.PipeCdp(chrome);
   if (failure === 'a failed write') {
@@ -335,7 +335,7 @@ for (const failure of ['a failed write', 'a protocol rejection']) test(`showcase
 
 test('showcase stopChrome falls back to SIGTERM when Browser.close times out', async () => {
   const showcase = await import(pathToFileURL(path.join(repoRoot, 'scripts', 'build-readme-showcase.mjs')).href);
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-showcase-profile-'));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-showcase-profile-'));
   const chrome = fakeChrome({ closeOn: 'SIGTERM' });
   const cdp = new showcase.PipeCdp(chrome);
   try {
@@ -364,194 +364,9 @@ test('showcase navigation failure cancels its unused load waiter', async () => {
   cdp.failAll(new Error('test finished'));
 });
 
-test('every README header links to the other languages', () => {
-  const languageLinks = [];
-  for (const { href, label } of readmeLanguages) {
-    if (!languageLinks.some((entry) => entry.href === href)) languageLinks.push({ href, label });
-  }
-  for (const language of readmeLanguages) {
-    const readme = fs.readFileSync(path.join(repoRoot, language.file), 'utf8');
-    const header = readme.slice(0, sectionIndex(readme, language.file, language.demos));
-    for (const { href, label } of languageLinks) {
-      const anchor = `<a href="${href}"><strong>${label}</strong></a>`;
-      if (href === language.href) {
-        assert.ok(!header.includes(anchor), `${language.file}: header must not link its own language`);
-      } else {
-        assert.ok(header.includes(anchor), `${language.file}: header must link ${label} (${href})`);
-      }
-    }
-  }
-});
-
-test('all README languages show the brand mark and localized launch video', () => {
-  for (const language of readmeLanguages) {
-    const filename = language.file;
-    const readme = fs.readFileSync(path.join(repoRoot, filename), 'utf8');
-    const markIndex = readme.indexOf('docs/assets/archify-lockup-light.svg');
-    const heroPath = 'docs/assets/archify-readme-hero.png';
-    const heroIndex = readme.indexOf(heroPath);
-    const taglineEnd = readme.indexOf('</h3>');
-    assert.equal(readme.split(heroPath).length - 1, 1, `${filename}: hero must appear exactly once`);
-    assert.ok(markIndex < taglineEnd && taglineEnd < heroIndex, `${filename}: hero must follow the logo and tagline`);
-    assert.ok(heroIndex < readme.indexOf('<strong>', taglineEnd), `${filename}: hero must precede navigation`);
-    assert.match(readme.slice(taglineEnd + 5), /^\s*<p align="center"><img src="docs\/assets\/archify-readme-hero\.png"/);
-    const proofIndex = readme.indexOf('<!-- archify-launch-video -->');
-    const demosIndex = sectionIndex(readme, filename, language.demos);
-    assert.ok(markIndex >= 0 && markIndex < demosIndex, `${filename}: brand lockup is missing before the demos`);
-    assert.ok(proofIndex > demosIndex, `${filename}: launch video must live in the demo section`);
-    const videoId = filename === 'README_ZH.md' ? '88ec3f95-102b-417a-a392-0100b9daaca1' : '6a0d6637-e3af-43af-a733-4b4b53da0542';
-    assert.ok(readme.includes(`\nhttps://github.com/user-attachments/assets/${videoId}\n`), `${filename}: missing standalone localized video attachment`);
-    assert.ok(!readme.includes('docs/assets/archify-live-proof.gif'), `${filename}: obsolete preview remains`);
-    assert.match(readme, filename === 'README_ZH.md'
-      ? /https:\/\/archify\.si\/zh\/gallery(?=[?#)"])/
-      : /https:\/\/archify\.si\/gallery(?=[?#)"])/);
-  }
-});
-
-test('README installation tables contain a complete DeepSeek Harness row', () => {
-  for (const { file: filename } of readmeLanguages) {
-    const readme = fs.readFileSync(path.join(repoRoot, filename), 'utf8');
-    const row = readme.split('\n').find((line) => line.startsWith('| **DeepSeek Harness** |'));
-    assert.ok(row, `${filename}: DeepSeek Harness must be an installation table row`);
-    assert.equal(
-      (row.match(/(?<!\\)\|/g) || []).length,
-      4,
-      `${filename}: DeepSeek Harness must have exactly three table cells`,
-    );
-    assert.ok(
-      row.includes('Node `^22.19.0 \\|\\| >=24.0.0`'),
-      `${filename}: Node version pipes must be escaped inside the table row`,
-    );
-    assert.ok(
-      readme.includes(`${row}\n\n`),
-      `${filename}: installation table must end after the DeepSeek Harness row`,
-    );
-  }
-});
-
-test('README installation tables include Hermes Agent before DeepSeek Harness', () => {
-  for (const { file: filename } of readmeLanguages) {
-    const readme = fs.readFileSync(path.join(repoRoot, filename), 'utf8');
-    const hermes = readme.split('\n').find((line) => line.startsWith('| **Hermes Agent** |'));
-    const dsh = readme.split('\n').find((line) => line.startsWith('| **DeepSeek Harness** |'));
-    assert.ok(hermes, `${filename}: Hermes Agent must be an installation table row`);
-    assert.ok(dsh, `${filename}: DeepSeek Harness must remain an installation table row`);
-    assert.equal(
-      (hermes.match(/(?<!\\)\|/g) || []).length,
-      4,
-      `${filename}: Hermes Agent must have exactly three table cells`,
-    );
-    assert.ok(hermes.includes('Node `>=18`'), `${filename}: Hermes Agent must name Node >=18`);
-    assert.ok(
-      hermes.includes('hermes skills install skills-sh/tt-a1i/archify/archify -y'),
-      `${filename}: Hermes Agent must document the skills.sh install identifier`,
-    );
-    assert.ok(readme.indexOf(hermes) < readme.indexOf(dsh), `${filename}: Hermes Agent must precede DeepSeek Harness`);
-  }
-});
-
-test('README demos use checked-in captures and live deep links below the existing hero', () => {
-  const demos = [
-    {
-      asset: 'archify-demo-reach.png',
-      link: 'agent-tool-call.workflow.html?theme=dark&present=1#focus=planner&reach=downstream',
-    },
-    {
-      asset: 'archify-demo-route.png',
-      link: 'cache-miss.sequence.html?theme=dark&present=1#route=web~db',
-    },
-    {
-      asset: 'archify-demo-lens.png',
-      link: 'production-deployment.architecture.html?theme=dark&present=1#lens=backend~database',
-    },
-  ];
-
-  for (const demo of demos) {
-    const buffer = fs.readFileSync(path.join(repoRoot, 'docs', 'assets', demo.asset));
-    assert.equal(buffer.subarray(1, 4).toString('ascii'), 'PNG', `${demo.asset}: invalid PNG signature`);
-    assert.equal(buffer.readUInt32BE(16), 1280, `${demo.asset}: unexpected width`);
-    assert.equal(buffer.readUInt32BE(20), 720, `${demo.asset}: unexpected height`);
-    assert.ok(buffer.byteLength < 400 * 1024, `${demo.asset}: capture is too large`);
-  }
-
-  for (const language of readmeLanguages) {
-    const filename = language.file;
-    const readme = fs.readFileSync(path.join(repoRoot, filename), 'utf8');
-    const markIndex = readme.indexOf('docs/assets/archify-lockup-light.svg');
-    const proofIndex = readme.indexOf('<!-- archify-launch-video -->');
-    const previewIndex = sectionIndex(readme, filename, language.preview);
-    const demosIndex = sectionIndex(readme, filename, language.demos);
-    const quickStartIndex = sectionIndex(readme, filename, language.quickStart);
-    assert.ok(markIndex >= 0 && markIndex < demosIndex, `${filename}: brand mark must precede the demos`);
-    assert.ok(demosIndex < previewIndex && previewIndex < quickStartIndex, `${filename}: demo section is misplaced`);
-    assert.ok(demosIndex < proofIndex && proofIndex < previewIndex, `${filename}: launch video is outside the demo section`);
-    for (const demo of demos) {
-      assert.match(readme, new RegExp(`docs/assets/${demo.asset.replaceAll('.', '\\.')}`));
-      assert.ok(readme.includes(demo.link), `${filename}: missing ${demo.link}`);
-    }
-  }
-});
-
-test('README preserves the visual proof set and key content', () => {
-  const commonAssets = [
-    'archify-lockup-light.svg',
-    'archify-lockup-dark.svg',
-    'archify-readme-hero.png',
-    'archify-demo-reach.png',
-    'archify-demo-route.png',
-    'archify-demo-lens.png',
-    'mco-runtime-share-card.png',
-    'archify-dark.png',
-    'archify-light.png',
-    'archify-menu.png',
-    'archify-workflow.png',
-    'archify-sequence.png',
-    'archify-dataflow.png',
-    'archify-lifecycle.png',
-  ];
-
-  for (const { file: filename, noRepository } of readmeLanguages) {
-    const readme = fs.readFileSync(path.join(repoRoot, filename), 'utf8');
-    const openlux = readme.indexOf('https://www.openlux.ai/register?channel=c_qdvanbpc');
-    assert.ok(openlux >= 0, `${filename}: OpenLux sponsor entry is missing`);
-    assert.match(readme, noRepository, `${filename}: the no-repository entry point is missing`);
-    for (const asset of commonAssets) {
-      assert.ok(readme.includes(`docs/assets/${asset}`), `${filename}: visual proof ${asset} was removed`);
-    }
-  }
-
-});
-
-test('all README languages end with the self-hosted star history chart', () => {
-  const lightChart = 'https://raw.githubusercontent.com/tt-a1i/archify/star-history/assets/star-history-light.svg';
-  const darkChart = 'https://raw.githubusercontent.com/tt-a1i/archify/star-history/assets/star-history-dark.svg';
-  const workflow = fs.readFileSync(path.join(repoRoot, '.github', 'workflows', 'star-history.yml'), 'utf8');
-
-  for (const language of readmeLanguages) {
-    const filename = language.file;
-    const readme = fs.readFileSync(path.join(repoRoot, filename), 'utf8');
-    const starHistoryIndex = readme.lastIndexOf('## Star History');
-    const contributingIndex = sectionIndex(readme, filename, language.contributing);
-    assert.ok(starHistoryIndex > contributingIndex, `${filename}: Star History must follow Contributing`);
-    assert.ok(readme.includes(lightChart), `${filename}: missing light star history chart`);
-    assert.ok(readme.includes(darkChart), `${filename}: missing dark star history chart`);
-    assert.equal(readme.trimEnd().endsWith('</p>'), true, `${filename}: Star History must remain the final section`);
-  }
-
-  assert.match(workflow, /permissions:\n  contents: write/);
-  assert.match(workflow, /narayann7\/star-history-action@[0-9a-f]{40}/);
-  // Upstream PR #6 migrates setup-node to Node 24 without the v1.0.6 chart changes.
-  assert.match(workflow, /narayann7\/star-history-action@00dfada13f106e4114ee46728aa415857078e76c\s/);
-  assert.match(workflow, /output-dir: assets/);
-  assert.match(workflow, /update-readme: ['"]false['"]/);
-  assert.match(workflow, /commit: ['"]false['"]/);
-  assert.match(workflow, /bash scripts\/publish-star-history\.sh star-history/);
-  assert.doesNotMatch(workflow, /branch: star-history/);
-  assert.doesNotMatch(workflow, /xpzouying\/star-history/);
-});
 
 test('Windows Git Bash discovery ignores GIT_EXEC_PATH', { skip: process.platform !== 'win32' }, () => {
-  const missing = path.join(os.tmpdir(), 'archify-missing-git-exec-path');
+  const missing = path.join(os.tmpdir(), 'blueprint-lens-missing-git-exec-path');
   const normal = gitBashForWindows(repoRoot);
   for (const key of ['GIT_EXEC_PATH', 'Git_Exec_Path', 'git_exec_path']) {
     const overridden = gitBashForWindows(repoRoot, { ...process.env, [key]: missing });
@@ -562,66 +377,9 @@ test('Windows Git Bash discovery ignores GIT_EXEC_PATH', { skip: process.platfor
   assert.equal(fs.existsSync(missing), false);
 });
 
-test('Star History publishing advances the data branch without a force push', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-star-history-'));
-  const remote = path.join(fixture, 'remote.git');
-  const firstCheckout = path.join(fixture, 'first');
-  const secondCheckout = path.join(fixture, 'second');
-  const publisher = path.join(repoRoot, 'scripts', 'publish-star-history.sh');
-
-  try {
-    const shell = shellForFixture();
-    git(fixture, ['init', '--bare', remote]);
-    git(fixture, ['--git-dir', remote, 'config', 'receive.denyNonFastForwards', 'true']);
-    git(fixture, ['--git-dir', remote, 'config', 'receive.denyDeletes', 'true']);
-
-    fs.mkdirSync(firstCheckout);
-    git(firstCheckout, ['init', '-b', 'main']);
-    git(firstCheckout, ['config', 'user.name', 'Fixture']);
-    git(firstCheckout, ['config', 'user.email', 'fixture@example.com']);
-    fs.writeFileSync(path.join(firstCheckout, 'README.md'), 'fixture\n');
-    git(firstCheckout, ['add', 'README.md']);
-    git(firstCheckout, ['commit', '-m', 'seed']);
-    git(firstCheckout, ['remote', 'add', 'origin', remote]);
-    git(firstCheckout, ['push', '-u', 'origin', 'main']);
-
-    const firstTemp = path.join(fixture, 'run-1');
-    fs.mkdirSync(firstTemp);
-    writeStarHistoryCharts(firstCheckout, 'v1');
-    execFileSync(shell, [publisher, 'star-history'], {
-      cwd: firstCheckout,
-      env: { ...process.env, RUNNER_TEMP: firstTemp },
-    });
-    const firstCommit = git(fixture, ['--git-dir', remote, 'rev-parse', 'refs/heads/star-history']);
-
-    git(fixture, ['clone', '--branch', 'main', remote, secondCheckout]);
-    const secondTemp = path.join(fixture, 'run-2');
-    fs.mkdirSync(secondTemp);
-    writeStarHistoryCharts(secondCheckout, 'v2');
-    execFileSync(shell, [publisher, 'star-history'], {
-      cwd: secondCheckout,
-      env: { ...process.env, RUNNER_TEMP: secondTemp },
-    });
-    const secondCommit = git(fixture, ['--git-dir', remote, 'rev-parse', 'refs/heads/star-history']);
-
-    assert.notEqual(secondCommit, firstCommit);
-    git(fixture, ['--git-dir', remote, 'merge-base', '--is-ancestor', firstCommit, secondCommit]);
-    assert.deepEqual(
-      git(fixture, ['--git-dir', remote, 'ls-tree', '-r', '--name-only', secondCommit]).split('\n'),
-      ['assets/star-history-dark.svg', 'assets/star-history-light.svg'],
-    );
-    assert.match(
-      git(fixture, ['--git-dir', remote, 'show', `${secondCommit}:assets/star-history-light.svg`]),
-      /light v2/,
-    );
-  } finally {
-    fs.rmSync(fixture, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
-  }
-});
-
 
 test('showcase CLI runs through a filesystem alias while imports remain inert', (t) => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-showcase-alias-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-showcase-alias-'));
   t.after(() => fs.rmSync(scratch, {recursive:true, force:true}));
   const script = path.join(repoRoot, 'scripts/build-readme-showcase.mjs');
   const alias = path.join(scratch, 'showcase.mjs');

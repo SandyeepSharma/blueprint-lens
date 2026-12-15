@@ -5,12 +5,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { compileTimeline } from '../archify/renderers/timeline/render-timeline.mjs';
-import { registerLocale, withScopedLocale } from '../archify/renderers/shared/i18n.mjs';
+import { compileTimeline } from '../blueprint-lens/renderers/timeline/render-timeline.mjs';
+import { registerLocale, withScopedLocale } from '../blueprint-lens/renderers/shared/i18n.mjs';
 import { createScratchDirectory } from './helpers/scratch-directory.mjs';
 
-const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
-const renderer = fileURLToPath(new URL('../archify/renderers/timeline/render-timeline.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
+const renderer = fileURLToPath(new URL('../blueprint-lens/renderers/timeline/render-timeline.mjs', import.meta.url));
 const hour = 60 * 60 * 1000;
 
 function cardMarkup(svg, id) {
@@ -51,7 +51,7 @@ function showcaseFixture(timezone, first, last) {
 }
 
 function run(document) {
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-timeline-dst-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-timeline-dst-'));
   const input = path.join(directory, 'input.timeline.json');
   const output = path.join(directory, 'output.html');
   const original = JSON.stringify(document);
@@ -59,7 +59,7 @@ function run(document) {
   const command = (args) => {
     const result = spawnSync(process.execPath, args, {
       encoding: 'utf8', timeout: 15_000,
-      env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' },
+      env: { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' },
     });
     assert.equal(result.status, 0, `${result.error || ''}\n${result.stdout}\n${result.stderr}`);
     return result.stdout;
@@ -301,7 +301,7 @@ test('timeline: a 500-year fixed-width header overflow fails before the offset s
   const document = fixture('America/New_York', '1500-01-01T00:00:00Z', '2000-01-01T00:00:00Z');
   document.meta.locale = 'zh-TW';
   document.meta.translations = { 'timeline.axis': '事件發生與服務恢復時間'.repeat(4) };
-  const template = fs.readFileSync(new URL('../archify/assets/template.html', import.meta.url), 'utf8');
+  const template = fs.readFileSync(new URL('../blueprint-lens/assets/template.html', import.meta.url), 'utf8');
   withScopedLocale(document.meta.locale, () => {
     registerLocale(document.meta.locale, document.meta.translations);
     const dateFormat = Intl.DateTimeFormat.prototype;
@@ -314,7 +314,7 @@ test('timeline: a 500-year fixed-width header overflow fails before the offset s
     };
     try {
       assert.throws(() => compileTimeline(document, { template, qualityProfile: 'showcase' }),
-        error => error.archifyDiagnostics?.some(diagnostic => diagnostic.code === 'timeline/header-overflow'));
+        error => error.blueprintLensDiagnostics?.some(diagnostic => diagnostic.code === 'timeline/header-overflow'));
     } finally {
       dateFormat.formatToParts = formatToParts;
     }

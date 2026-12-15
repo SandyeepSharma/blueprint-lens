@@ -7,10 +7,10 @@
 - 项目：本机 `C:/Users/hhu63/OneDrive/桌面/ai-voice-assistant`。
 - 源码提交：`591f6bcaf188d54a685e7b5fc01dba021abbf1c6`，通过 `git archive HEAD` 创建独立副本。
 - 副本：`out/batch1-ai-voice-validation/project/`。未复制未跟踪的 `.env`、原工作树修改或原项目的 venv；测试仅复用现有 Python 环境。
-- 原项目源码未修改。未安装、更新 live Archify，未启动语音主程序或向外部项目提交修改。
-- 分析器：Archify `3c4c4766` 加当前 Claude C1–C5 未提交工作树。执行重构的 AI 是本聊天 Codex，本次未调用 Claude 模型。
+- 原项目源码未修改。未安装、更新 live Blueprint Lens，未启动语音主程序或向外部项目提交修改。
+- 分析器：Blueprint Lens `3c4c4766` 加当前 Claude C1–C5 未提交工作树。执行重构的 AI 是本聊天 Codex，本次未调用 Claude 模型。
 
-与 CodeBoarding 案例相同，副本位于 Archify 工作树内，任务的 Git 背景信息继承外层 Archify；真正的 AI Voice 来源以上述 archive 提交为准，不把任务中的 Git HEAD 当作 AI Voice 提交。实际源码与证据哈希仍来自副本。
+与 CodeBoarding 案例相同，副本位于 Blueprint Lens 工作树内，任务的 Git 背景信息继承外层 Blueprint Lens；真正的 AI Voice 来源以上述 archive 提交为准，不把任务中的 Git HEAD 当作 AI Voice 提交。实际源码与证据哈希仍来自副本。
 
 ## 选择的问题与修改
 
@@ -51,18 +51,18 @@ python -m tests.run asr llm tools utils voice_lock test_main
 
 ## 复现与证据
 
-在 Archify 仓库根目录，原始副本状态下执行：
+在 Blueprint Lens 仓库根目录，原始副本状态下执行：
 
 ```powershell
-node archify/modules/code-analysis/bin/check.mjs out/batch1-ai-voice-validation/project --language py --out out/batch1-ai-voice-validation/before --fail-on never --json
-node archify/modules/code-analysis/bin/task.mjs out/batch1-ai-voice-validation/before --finding COMP-b9ebcd902b66 --root out/batch1-ai-voice-validation/project --command 'python -m tests.run' --format json --out out/batch1-ai-voice-validation/task.json --require-valid --json
+node blueprint-lens/modules/code-analysis/bin/check.mjs out/batch1-ai-voice-validation/project --language py --out out/batch1-ai-voice-validation/before --fail-on never --json
+node blueprint-lens/modules/code-analysis/bin/task.mjs out/batch1-ai-voice-validation/before --finding COMP-b9ebcd902b66 --root out/batch1-ai-voice-validation/project --command 'python -m tests.run' --format json --out out/batch1-ai-voice-validation/task.json --require-valid --json
 ```
 
 应用已保存的修改后：
 
 ```powershell
-node archify/modules/code-analysis/bin/task.mjs --verify out/batch1-ai-voice-validation/task.json --root out/batch1-ai-voice-validation/project --format json --out out/batch1-ai-voice-validation/task.after.json --require-valid --json
-node archify/modules/code-analysis/bin/check.mjs out/batch1-ai-voice-validation/project --language py --out out/batch1-ai-voice-validation/after --compare out/batch1-ai-voice-validation/before/findings.json --fail-on never --json
+node blueprint-lens/modules/code-analysis/bin/task.mjs --verify out/batch1-ai-voice-validation/task.json --root out/batch1-ai-voice-validation/project --format json --out out/batch1-ai-voice-validation/task.after.json --require-valid --json
+node blueprint-lens/modules/code-analysis/bin/check.mjs out/batch1-ai-voice-validation/project --language py --out out/batch1-ai-voice-validation/after --compare out/batch1-ai-voice-validation/before/findings.json --fail-on never --json
 ```
 
 `--fail-on never` 仅用于记录已有问题并完成对比，退出码 0 不代表无问题；需同时核对 comparison 和行为证据。

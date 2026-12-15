@@ -5,13 +5,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { minimumNodeTextWidth } from '../archify/renderers/shared/text-fit.mjs';
-import { checkRenderOutputHtml } from '../archify/scripts/check-render-output.mjs';
+import { minimumNodeTextWidth } from '../blueprint-lens/renderers/shared/text-fit.mjs';
+import { checkRenderOutputHtml } from '../blueprint-lens/scripts/check-render-output.mjs';
 
 // Sequence message notes wrap inside one gap between neighbouring lifelines and
 // keep every character (#676).
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
-const cli = path.join(skillRoot, 'bin/archify.mjs');
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
+const cli = path.join(skillRoot, 'bin/blueprint-lens.mjs');
 const LONG_NOTE = 'this note explains the whole retry and backoff policy in a lot of detail so it is very long';
 const URL_NOTE = 'see https://api.example.com/v2/users/profile/settings/notifications/email-preferences';
 
@@ -27,7 +27,7 @@ function sequence({ messages, participants = ['client', 'api', 'db'], quality = 
 }
 
 function run(t, command, spec) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-sequence-note-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-sequence-note-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const input = path.join(dir, 'candidate.json');
   const output = path.join(dir, 'note.html');

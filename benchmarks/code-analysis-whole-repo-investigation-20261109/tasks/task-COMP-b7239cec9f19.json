@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "kind": "archify-code-analysis-task",
+  "kind": "blueprint-lens-code-analysis-task",
   "taskId": "TASK-c860406c81fe",
-  "title": "Reduce the complexity of createReadableLayout (archify/renderers/workflow/workflow-compiler.mjs)",
+  "title": "Reduce the complexity of createReadableLayout (blueprint-lens/renderers/workflow/workflow-compiler.mjs)",
   "findings": [
     {
       "id": "COMP-b7239cec9f19",
@@ -15,7 +15,7 @@
       },
       "evidenceDigest": {
         "files": [
-          "archify/renderers/workflow/workflow-compiler.mjs"
+          "blueprint-lens/renderers/workflow/workflow-compiler.mjs"
         ],
         "lines": [
           236,
@@ -33,7 +33,7 @@
     "snapshotId": "ecc0623e61f6bd5a080263ca29cea7ac22dd8df1d41f6eb8686f0a9c0614186c",
     "configDigest": "fd3e5ab83e4d18741e14010e2de72625c065ca5bb7c9182dec40e39991fa9417",
     "analyzer": {
-      "name": "@archify/code-analysis",
+      "name": "@blueprint-lens/code-analysis",
       "version": "0.1.0-dev.1"
     },
     "gitHead": "2877c1576610fe171c562f37cc53c5d6bb77e91a"
@@ -41,7 +41,7 @@
   "locations": [
     {
       "findingId": "COMP-b7239cec9f19",
-      "file": "archify/renderers/workflow/workflow-compiler.mjs",
+      "file": "blueprint-lens/renderers/workflow/workflow-compiler.mjs",
       "startLine": 236,
       "endLine": 664,
       "kind": "function",
@@ -117,7 +117,7 @@
   "facts": [
     {
       "findingId": "COMP-b7239cec9f19",
-      "statement": "createReadableLayout in archify/renderers/workflow/workflow-compiler.mjs has cyclomatic complexity 166 (429 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "statement": "createReadableLayout in blueprint-lens/renderers/workflow/workflow-compiler.mjs has cyclomatic complexity 166 (429 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
       "evidence": {
         "complexity": 166,
         "nesting": 5,
@@ -166,7 +166,7 @@
   ],
   "scope": {
     "modify": [
-      "archify/renderers/workflow/workflow-compiler.mjs"
+      "blueprint-lens/renderers/workflow/workflow-compiler.mjs"
     ],
     "read": [],
     "note": "Change the files under \"modify\"; \"read\" lists files the finding was computed from, for context. Before changing any other file, say which and why."
@@ -182,7 +182,7 @@
   ],
   "verification": {
     "reanalyze": {
-      "command": "archify code-analysis check <repo-root> --language ts --config <same config> --compare <this run's findings.json>",
+      "command": "blueprint-lens code-analysis check <repo-root> --language ts --config <same config> --compare <this run's findings.json>",
       "purpose": "Re-run the same analysis and compare: the finding should be no longer detected, with the comparison marked comparable."
     },
     "commands": []

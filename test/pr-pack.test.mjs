@@ -5,10 +5,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { assertCamoSafeSvg } from '../archify/renderers/shared/svg-bake.mjs';
-import { attachPrPack } from '../archify/pr/attach.mjs';
-import { RISK_VERDICTS, fillAssets, findRiskVerdict, renderPackMarkdown, replacePackBlock, themedPicture } from '../archify/pr/markdown.mjs';
-import { resolveStorySteps } from '../archify/pr/story-svg.mjs';
+import { assertCamoSafeSvg } from '../blueprint-lens/renderers/shared/svg-bake.mjs';
+import { attachPrPack } from '../blueprint-lens/pr/attach.mjs';
+import { RISK_VERDICTS, fillAssets, findRiskVerdict, renderPackMarkdown, replacePackBlock, themedPicture } from '../blueprint-lens/pr/markdown.mjs';
+import { resolveStorySteps } from '../blueprint-lens/pr/story-svg.mjs';
 import { createScratchDirectory } from './helpers/scratch-directory.mjs';
 import { cli, git, skillRoot } from './helpers/repository-evidence-fixture.mjs';
 import { parseXml } from './helpers/xml.mjs';
@@ -84,7 +84,7 @@ function writePack(dir, { manifest: data = manifest(), topology = architecture()
 }
 
 function scratch() {
-  return createScratchDirectory(path.join(os.tmpdir(), 'archify-pr-pack-'));
+  return createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-pr-pack-'));
 }
 
 test('pr validate and build reserve SVG paths and Markdown asset IDs before writing', () => {
@@ -214,26 +214,26 @@ test('pr build renders offline HTML, Camo-safe dual-theme SVGs, an anchored Mark
     assert.equal(camo.ok, true, JSON.stringify(camo.problems));
     assert.equal(camo.bytes, asset.bytes);
     assert.match(svg, new RegExp(`data-theme="${asset.theme}"`));
-    assert.doesNotMatch(svg, /archify-payloads-data|<script/);
-    assert.equal(asset.placeholder, `{{archify:asset:${asset.id}}}`);
+    assert.doesNotMatch(svg, /blueprint-lens-payloads-data|<script/);
+    assert.equal(asset.placeholder, `{{blueprint-lens:asset:${asset.id}}}`);
   }
   for (const view of receipt.views) {
     assert.equal(fs.existsSync(view.html), true);
     assert.equal(fs.existsSync(view.snapshot), true);
   }
   const flowHtml = fs.readFileSync(receipt.views[1].html, 'utf8');
-  assert.match(flowHtml, /id="archify-payloads-data"/);
+  assert.match(flowHtml, /id="blueprint-lens-payloads-data"/);
   assert.equal(receipt.views[1].payloads, true);
   assert.equal(receipt.views[0].payloads, false);
 
   const markdown = fs.readFileSync(receipt.markdown.path, 'utf8');
   const lines = markdown.split('\n');
-  assert.equal(lines[0], '<!-- archify-pr-pack:start -->');
-  assert.equal(lines.at(-2), '<!-- archify-pr-pack:end -->');
+  assert.equal(lines[0], '<!-- blueprint-lens-pr-pack:start -->');
+  assert.equal(lines.at(-2), '<!-- blueprint-lens-pr-pack:end -->');
   const pictures = lines.filter((line) => line.startsWith('<a href='));
   assert.equal(pictures.length, 2);
   for (const line of pictures) assert.match(line, PICTURE_LINE);
-  assert.match(pictures[0], /\{\{archify:asset:topology-light\}\}.*\{\{archify:asset:topology-dark\}\}/);
+  assert.match(pictures[0], /\{\{blueprint-lens:asset:topology-light\}\}.*\{\{blueprint-lens:asset:topology-dark\}\}/);
   assert.match(markdown, /<details><summary><b>Checkout sequence<\/b><\/summary>/);
   assert.match(markdown, /<code>filesChanged: 3<\/code> · <code>additions: 40<\/code>/);
   assert.match(markdown, /### Changes \(3\)/);
@@ -288,7 +288,7 @@ test('pr build honours --no-html, --platform gitlab single images, and --animate
   }
   const markdown = fs.readFileSync(receipt.markdown.path, 'utf8');
   assert.doesNotMatch(markdown, /<picture>/);
-  assert.match(markdown, /^!\[Service topology \(architecture diagram\)\]\(\{\{archify:asset:topology-light\}\}\)$/m);
+  assert.match(markdown, /^!\[Service topology \(architecture diagram\)\]\(\{\{blueprint-lens:asset:topology-light\}\}\)$/m);
 });
 
 test('pr build fails closed on schema errors, unknown change views, risk verdicts and argument mistakes', () => {
@@ -353,30 +353,30 @@ test('pr attach --dry-run through the CLI uses the injected gh binary and report
     'esac',
   ].join('\n'));
   fs.chmodSync(fakeGh, 0o755);
-  const result = run(['pr', 'attach', '42', '--repo', 'acme/checkout', '--manifest', path.join(outDir, 'pr-pack.receipt.json'), '--dry-run', '--json'], { env: { ...process.env, ARCHIFY_GH: fakeGh } });
+  const result = run(['pr', 'attach', '42', '--repo', 'acme/checkout', '--manifest', path.join(outDir, 'pr-pack.receipt.json'), '--dry-run', '--json'], { env: { ...process.env, BLUEPRINT_LENS_GH: fakeGh } });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const receipt = JSON.parse(result.stdout);
   assert.equal(receipt.dryRun, true);
   assert.equal(receipt.attachments.length, 4);
   assert.match(receipt.markdown.preview, /<user-attachments:flow-dark>/);
-  const text = run(['pr', 'attach', 'https://github.com/acme/checkout/pull/42', '--manifest', path.join(outDir, 'pr-pack.receipt.json'), '--dry-run'], { env: { ...process.env, ARCHIFY_GH: fakeGh } });
+  const text = run(['pr', 'attach', 'https://github.com/acme/checkout/pull/42', '--manifest', path.join(outDir, 'pr-pack.receipt.json'), '--dry-run'], { env: { ...process.env, BLUEPRINT_LENS_GH: fakeGh } });
   assert.equal(text.status, 0, text.stderr);
   assert.match(text.stdout, /\(dry-run\).*pull\/42 target=body/);
-  const missingGh = run(['pr', 'attach', '42', '--repo', 'acme/checkout', '--manifest', path.join(outDir, 'pr-pack.receipt.json'), '--dry-run', '--json'], { env: { ...process.env, ARCHIFY_GH: path.join(dir, 'missing-gh') } });
+  const missingGh = run(['pr', 'attach', '42', '--repo', 'acme/checkout', '--manifest', path.join(outDir, 'pr-pack.receipt.json'), '--dry-run', '--json'], { env: { ...process.env, BLUEPRINT_LENS_GH: path.join(dir, 'missing-gh') } });
   assert.equal(missingGh.status, 1);
   assert.equal(JSON.parse(missingGh.stdout).diagnostics[0].code, 'pr-attach/gh-unavailable');
 });
 
 function changeRepository() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-pr-repo-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-pr-repo-'));
   fs.mkdirSync(path.join(root, 'src'));
   fs.writeFileSync(path.join(root, 'README.md'), 'Unchanged context.\n');
   fs.writeFileSync(path.join(root, 'src', 'old-name.mjs'), 'export const oldName = 1;\nexport const retained = 2;\n');
   fs.writeFileSync(path.join(root, 'src', 'api.mjs'), 'export function checkout() {\n  return audit();\n}\n');
   fs.writeFileSync(path.join(root, 'src', 'legacy.mjs'), 'export function audit() {\n  return true;\n}\n');
   git(root, 'init', '-b', 'main');
-  git(root, 'config', 'user.name', 'Archify Tests');
-  git(root, 'config', 'user.email', 'archify@example.test');
+  git(root, 'config', 'user.name', 'Blueprint Lens Tests');
+  git(root, 'config', 'user.email', 'blueprint-lens@example.test');
   git(root, 'remote', 'add', 'origin', 'https://github.com/acme/checkout.git');
   git(root, 'add', '.');
   git(root, 'commit', '-q', '-m', 'base');
@@ -424,7 +424,7 @@ test('pr build with --repo-root verifies the three-dot merge-base and checks rem
   const snapshot = JSON.parse(fs.readFileSync(receipt.views[0].snapshot, 'utf8'));
   assert.equal(snapshot.meta.repository.base_revision, repo.baseSha);
   const html = fs.readFileSync(receipt.views[0].html, 'utf8');
-  const evidence = JSON.parse(/<script id="archify-source-evidence-data" type="application\/json">([\s\S]*?)<\/script>/.exec(html)[1]);
+  const evidence = JSON.parse(/<script id="blueprint-lens-source-evidence-data" type="application\/json">([\s\S]*?)<\/script>/.exec(html)[1]);
   assert.equal(evidence.verified, true);
   assert.equal(evidence.repository.baseRevision, repo.baseSha);
   assert.equal(evidence.nodes.legacy[0].revision, repo.baseSha);
@@ -482,15 +482,15 @@ test('markdown helpers keep the picture on one line, replace only the anchored b
   assert.doesNotMatch(picture, /\n/);
   assert.match(picture, /alt="Topology &quot;quoted&quot; next"/);
 
-  const body = 'Hand-written intro.\n\n- [x] checklist\n\n<!-- archify-pr-pack:start -->\nold block\n<!-- archify-pr-pack:end -->\n\nReview replies stay.\n';
-  const replaced = replacePackBlock(body, '<!-- archify-pr-pack:start -->\nnew block\n<!-- archify-pr-pack:end -->');
-  assert.equal(replaced, 'Hand-written intro.\n\n- [x] checklist\n\n<!-- archify-pr-pack:start -->\nnew block\n<!-- archify-pr-pack:end -->\n\nReview replies stay.\n');
-  assert.equal(replacePackBlock(replaced, '<!-- archify-pr-pack:start -->\nthird\n<!-- archify-pr-pack:end -->').split('archify-pr-pack:start').length, 2);
+  const body = 'Hand-written intro.\n\n- [x] checklist\n\n<!-- blueprint-lens-pr-pack:start -->\nold block\n<!-- blueprint-lens-pr-pack:end -->\n\nReview replies stay.\n';
+  const replaced = replacePackBlock(body, '<!-- blueprint-lens-pr-pack:start -->\nnew block\n<!-- blueprint-lens-pr-pack:end -->');
+  assert.equal(replaced, 'Hand-written intro.\n\n- [x] checklist\n\n<!-- blueprint-lens-pr-pack:start -->\nnew block\n<!-- blueprint-lens-pr-pack:end -->\n\nReview replies stay.\n');
+  assert.equal(replacePackBlock(replaced, '<!-- blueprint-lens-pr-pack:start -->\nthird\n<!-- blueprint-lens-pr-pack:end -->').split('blueprint-lens-pr-pack:start').length, 2);
   assert.equal(replacePackBlock('Plain description', 'BLOCK'), 'Plain description\n\nBLOCK\n');
   assert.equal(replacePackBlock('', 'BLOCK'), 'BLOCK\n');
 
-  const filled = fillAssets('x {{archify:asset:a-light}} y {{archify:asset:a-dark}}', { 'a-light': 'https://github.com/user-attachments/assets/1' });
-  assert.equal(filled.markdown, 'x https://github.com/user-attachments/assets/1 y {{archify:asset:a-dark}}');
+  const filled = fillAssets('x {{blueprint-lens:asset:a-light}} y {{blueprint-lens:asset:a-dark}}', { 'a-light': 'https://github.com/user-attachments/assets/1' });
+  assert.equal(filled.markdown, 'x https://github.com/user-attachments/assets/1 y {{blueprint-lens:asset:a-dark}}');
   assert.deepEqual(filled.missing, ['a-dark']);
 
   assert.equal(findRiskVerdict('No impact on billing'), 'NO IMPACT');
@@ -642,7 +642,7 @@ test('pr validate/build/attach support hero infinite story walkthroughs with sto
     const svg = fs.readFileSync(receipt.story.svgs[theme], 'utf8');
     assert.equal(assertCamoSafeSvg(svg, { assert: false }).ok, true);
     assert.match(svg, /width="960" height="560" viewBox="0 0 960 560"/);
-    assert.match(svg, /data-archify-bake="story"/);
+    assert.match(svg, /data-blueprint-lens-bake="story"/);
     assert.match(svg, /18s linear infinite/);
     assert.match(svg, /offset-path:path\(/);
     assert.match(svg, /return append\(\);/);
@@ -656,10 +656,10 @@ test('pr validate/build/attach support hero infinite story walkthroughs with sto
   }
 
   const markdown = fs.readFileSync(receipt.markdown.path, 'utf8');
-  assert.match(markdown, /\{\{archify:asset:walkthrough-light\}\}/);
+  assert.match(markdown, /\{\{blueprint-lens:asset:walkthrough-light\}\}/);
   assert.doesNotMatch(markdown, /before-light/);
   assert.match(markdown, /<details><summary><b>Async ledger topology<\/b><\/summary>/);
-  assert.match(markdown, /\{\{archify:asset:after-light\}\}/);
+  assert.match(markdown, /\{\{blueprint-lens:asset:after-light\}\}/);
 
   let prBody = 'Initial summary.';
   const uploadedUrls = {};
@@ -671,7 +671,7 @@ test('pr validate/build/attach support hero infinite story walkthroughs with sto
       const idx = args.indexOf('--body-file');
       const targetFile = args[idx + 1];
       const nextBody = targetFile === '-' ? input : fs.readFileSync(targetFile, 'utf8');
-      prBody = nextBody.replace(/!\[(archify-asset-\d+:[a-f0-9]+)\]\(([^)]+)\)/g, (_, tok) => {
+      prBody = nextBody.replace(/!\[(blueprint-lens-asset-\d+:[a-f0-9]+)\]\(([^)]+)\)/g, (_, tok) => {
         const u = `https://github.com/user-attachments/assets/${tok.replace(':', '-')}`;
         uploadedUrls[tok] = u;
         return `![${tok}](${u})`;
@@ -688,9 +688,9 @@ test('pr validate/build/attach support hero infinite story walkthroughs with sto
     gh: mockGh,
   });
   assert.equal(attachReceipt.attachments.length, 4);
-  assert.doesNotMatch(prBody, /\{\{archify:asset:/);
-  assert.match(prBody, /https:\/\/github\.com\/user-attachments\/assets\/archify-asset-0-/);
-  assert.match(prBody, /https:\/\/github\.com\/user-attachments\/assets\/archify-asset-3-/);
+  assert.doesNotMatch(prBody, /\{\{blueprint-lens:asset:/);
+  assert.match(prBody, /https:\/\/github\.com\/user-attachments\/assets\/blueprint-lens-asset-0-/);
+  assert.match(prBody, /https:\/\/github\.com\/user-attachments\/assets\/blueprint-lens-asset-3-/);
 });
 
 test('pr story validation fails closed on unknown views, bad timings, out-of-range code lines, risk verdicts, and hidden packs', (t) => {
@@ -897,13 +897,13 @@ test('pr source anchors render GitHub diff links and story navigation with reada
   // These digests come from GitHub's documented path hash convention, rather
   // than the implementation helper, so changing the hashed field fails here.
   const hash = (value) => createHash('sha256').update(value).digest('hex');
-  assert.ok(markdown.includes(`{{archify:pr-url}}/files#diff-${hash('src/current.mjs')}L2`));
-  assert.ok(markdown.includes(`{{archify:pr-url}}/files#diff-${hash('src/api.mjs')}R3`));
+  assert.ok(markdown.includes(`{{blueprint-lens:pr-url}}/files#diff-${hash('src/current.mjs')}L2`));
+  assert.ok(markdown.includes(`{{blueprint-lens:pr-url}}/files#diff-${hash('src/api.mjs')}R3`));
   assert.match(markdown, /1\. Read checkout \(src\/api\.mjs:3\)/);
   assert.ok(markdown.indexOf('1. Read checkout') > markdown.indexOf('</picture>'));
   for (const platform of ['gitlab', 'generic']) {
     const fallback = renderPackMarkdown({ ...pack, platform }, { 'walkthrough-light': 'light.svg' });
-    assert.ok(!fallback.includes('{{archify:pr-url}}'));
+    assert.ok(!fallback.includes('{{blueprint-lens:pr-url}}'));
     assert.match(fallback, /<code>src\/old\.mjs:2<\/code>/);
     assert.match(fallback, /1\. Read checkout \(src\/api\.mjs:3\)/);
   }

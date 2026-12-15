@@ -5,19 +5,19 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs';
+import { ChromeVisualBrowser, findChrome } from '../blueprint-lens/bin/visual-check.mjs';
 
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
-const chromeConfigured = Object.prototype.hasOwnProperty.call(process.env, 'ARCHIFY_CHROME');
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
+const chromeConfigured = Object.prototype.hasOwnProperty.call(process.env, 'BLUEPRINT_LENS_CHROME');
 const chrome = chromeConfigured ? findChrome() : null;
 if (chromeConfigured && !chrome) {
-  throw new Error(`ARCHIFY_CHROME does not resolve to an executable browser: ${process.env.ARCHIFY_CHROME}`);
+  throw new Error(`BLUEPRINT_LENS_CHROME does not resolve to an executable browser: ${process.env.BLUEPRINT_LENS_CHROME}`);
 }
 
 test('Viewer menus preserve modified navigation keys', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run real-browser menu checks.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run real-browser menu checks.',
 }, async (t) => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-menu-modifier-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-menu-modifier-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const source = path.join(skillRoot, 'examples', 'web-app.architecture.json');
   const output = path.join(scratch, 'viewer.html');
@@ -60,8 +60,8 @@ test('Viewer menus preserve modified navigation keys', {
       return { triggerEvents, openState, items };
     };
     return {
-      export: inspect(Archify.exportMenu.open, Archify.exportMenu.close, Archify.exportMenu.isOpen, document.getElementById('export-menu'), document.getElementById('btn-export')),
-      preset: inspect(Archify.preset.open, Archify.preset.close, Archify.preset.isOpen, document.getElementById('preset-menu'), document.getElementById('btn-preset')),
+      export: inspect(BlueprintLens.exportMenu.open, BlueprintLens.exportMenu.close, BlueprintLens.exportMenu.isOpen, document.getElementById('export-menu'), document.getElementById('btn-export')),
+      preset: inspect(BlueprintLens.preset.open, BlueprintLens.preset.close, BlueprintLens.preset.isOpen, document.getElementById('preset-menu'), document.getElementById('btn-preset')),
     };
   })()`);
   for (const [name, value] of Object.entries(state)) {
@@ -77,7 +77,7 @@ test('Viewer menus preserve modified navigation keys', {
   const helpShortcut = await run(`(() => {
     const event = new KeyboardEvent('keydown', { key: '?', bubbles: true, cancelable: true, shiftKey: true });
     document.dispatchEvent(event);
-    return { prevented: event.defaultPrevented, open: Archify.guide.isOpen() };
+    return { prevented: event.defaultPrevented, open: BlueprintLens.guide.isOpen() };
   })()`);
   assert.deepEqual(helpShortcut, { prevented: true, open: true }, 'Shift+? retains the help shortcut');
 });

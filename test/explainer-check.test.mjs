@@ -6,27 +6,27 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import { parse } from 'parse5';
-import {checkExplainerHtml,findExplainerMarkup,isExplainerHtml,scanHtml} from '../archify/explainer/check.mjs';
-import {checkRenderOutputHtml} from '../archify/scripts/check-render-output.mjs';
-import {computeExplainerRevision} from '../archify/explainer/revision.mjs';
-import {packPageBundle, unpackPageBundle} from '../archify/explainer/page-bundle.mjs';
-import {prepareExplainer} from '../archify/explainer/prepare.mjs';
-import {renderExplainer} from '../archify/explainer/render.mjs';
+import {checkExplainerHtml,findExplainerMarkup,isExplainerHtml,scanHtml} from '../blueprint-lens/explainer/check.mjs';
+import {checkRenderOutputHtml} from '../blueprint-lens/scripts/check-render-output.mjs';
+import {computeExplainerRevision} from '../blueprint-lens/explainer/revision.mjs';
+import {packPageBundle, unpackPageBundle} from '../blueprint-lens/explainer/page-bundle.mjs';
+import {prepareExplainer} from '../blueprint-lens/explainer/prepare.mjs';
+import {renderExplainer} from '../blueprint-lens/explainer/render.mjs';
 const hash=text=>createHash('sha256').update(text).digest('hex');
 const json=value=>JSON.stringify(value).replace(/[<>&]/g,c=>`\\u${c.charCodeAt(0).toString(16).padStart(4,'0')}`);
 function fixture({children={},dependencies=[],asset,quality=Object.keys(children).length?'showcase':'standard',sources=[],excerpts={}}={}) {
  const document={schema_version:1,diagram_type:'explainer',meta:{id:'case',title:'Case'},answer:{summary:'Answer'},panels:[{id:'question',title:'Why?',blocks:[{id:'explanation',type:'prose',text:'Explanation'},...Object.keys(children).map(id=>({id,type:'diagram'}))]}],sources};
  const source={text:JSON.stringify(document)};
  const manifest={version:1,artifactId:'case',revision:hash(source.text),sourceSha256:hash(source.text),documentSha256:hash(JSON.stringify(document)),dependencies,children:Object.fromEntries(Object.entries(children).map(([id,c])=>[id,{sha256:c.sha256,bytes:c.bytes}])),assets:asset?{image:asset}:{},sources:{}};
- const bundle={schemaVersion:1,kind:'archify-explainer-prepared',document,sourceText:source.text,source:{sha256:hash(source.text),bytes:Buffer.byteLength(source.text)},dependencies,preparedSources:{sources:excerpts},preparedDiagrams:{diagrams:children},quality};bundle.digest=hash(JSON.stringify(bundle));
+ const bundle={schemaVersion:1,kind:'blueprint-lens-explainer-prepared',document,sourceText:source.text,source:{sha256:hash(source.text),bytes:Buffer.byteLength(source.text)},dependencies,preparedSources:{sources:excerpts},preparedDiagrams:{diagrams:children},quality};bundle.digest=hash(JSON.stringify(bundle));
  manifest.revision=computeExplainerRevision(bundle);
  delete manifest.dependencies;
- const payloads={'archify-explainer-prepared':bundle,'explainer-manifest':manifest};
- return `<!doctype html><html data-archify-artifact="explainer" data-revision="${manifest.revision}"><head><title>Case</title></head><body><main id="question"><p id="explanation">Explanation</p>${Object.keys(children).map(id=>`<div id="${id}">Diagram preview</div>`).join('')}${asset?`<img alt="contained" src="data:${asset.mime};base64,${dependencies[0].contentBase64}">`:''}</main>${sources.map(({id,title})=>`<p id="source-${id}">${title}</p>`).join('')}${Object.entries(payloads).map(([id,p])=>`<script id="${id}" type="application/json">${json(p)}</script>`).join('')}</body></html>`;
+ const payloads={'blueprint-lens-explainer-prepared':bundle,'explainer-manifest':manifest};
+ return `<!doctype html><html data-blueprint-lens-artifact="explainer" data-revision="${manifest.revision}"><head><title>Case</title></head><body><main id="question"><p id="explanation">Explanation</p>${Object.keys(children).map(id=>`<div id="${id}">Diagram preview</div>`).join('')}${asset?`<img alt="contained" src="data:${asset.mime};base64,${dependencies[0].contentBase64}">`:''}</main>${sources.map(({id,title})=>`<p id="source-${id}">${title}</p>`).join('')}${Object.entries(payloads).map(([id,p])=>`<script id="${id}" type="application/json">${json(p)}</script>`).join('')}</body></html>`;
 }
 test('zero native diagrams is a valid explainer family and CLI check dispatch',()=>{
  const html=fixture();assert.equal(checkExplainerHtml(html).ok,true);
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'explainer-check-test-'));try {const file=path.join(dir,'page.html');fs.writeFileSync(file,html);const run=spawnSync(process.execPath,['archify/scripts/check-render-output.mjs',file],{encoding:'utf8'});assert.equal(run.status,0,run.stdout+run.stderr);assert.equal(JSON.parse(run.stdout).family,'explainer');}finally{fs.rmSync(dir,{recursive:true,force:true});}
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'explainer-check-test-'));try {const file=path.join(dir,'page.html');fs.writeFileSync(file,html);const run=spawnSync(process.execPath,['blueprint-lens/scripts/check-render-output.mjs',file],{encoding:'utf8'});assert.equal(run.status,0,run.stdout+run.stderr);assert.equal(JSON.parse(run.stdout).family,'explainer');}finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 test('Explainer reports declarative Shadow DOM at each HTML template start tag', () => {
   const html = fixture().replace('</main>', [
@@ -95,7 +95,7 @@ test('Explainer ignores Shadow DOM lookalikes outside active HTML templates', ()
 
 test('Explainer ignores Shadow DOM text in a body detached by a frameset', () => {
   const html = [
-    '<!doctype html><html data-archify-artifact="explainer"><head><title>Case</title></head>',
+    '<!doctype html><html data-blueprint-lens-artifact="explainer"><head><title>Case</title></head>',
     '<div>',
     '<script type="application/json">{"example":"<template shadowrootmode=closed></template>"}</script>',
     '<script src="https://example.com/detached.js"></script>',
@@ -288,12 +288,12 @@ test('malformed @supports preludes fail closed without hiding later style resour
 
 test('render output dispatch uses only effective Explainer marker attributes', () => {
   const svg = '<svg viewBox="0 0 240 154"></svg>';
-  const fakeMarkers = '<html data-archify-artifact="explainer"><script id="archify-explainer-prepared">';
+  const fakeMarkers = '<html data-blueprint-lens-artifact="explainer"><script id="blueprint-lens-explainer-prepared">';
   for (const [htmlAttrs, head] of [
     ['', `<!-- ${fakeMarkers} -->`],
     ['', `<script>const example = '${fakeMarkers}';</script>`],
-    [' data-archify-artifact="architecture" DATA-ARCHIFY-ARTIFACT="explainer"', ''],
-    ['', '<script id="other" ID="archify-explainer-prepared"></script>'],
+    [' data-blueprint-lens-artifact="architecture" DATA-BLUEPRINT-LENS-ARTIFACT="explainer"', ''],
+    ['', '<script id="other" ID="blueprint-lens-explainer-prepared"></script>'],
   ]) {
     const html = `<!doctype html><html${htmlAttrs}><head>${head}</head><body>${svg}</body></html>`;
     const result = checkRenderOutputHtml(html);
@@ -301,8 +301,8 @@ test('render output dispatch uses only effective Explainer marker attributes', (
     assert.equal(result.checks.find(check => check.name === 'single_svg').ok, true, html);
   }
 
-  const html = fixture().replace('data-archify-artifact="explainer"',
-    'DATA-ARCHIFY-ARTIFACT="ExPlAiNeR" data-archify-artifact="architecture"');
+  const html = fixture().replace('data-blueprint-lens-artifact="explainer"',
+    'DATA-BLUEPRINT-LENS-ARTIFACT="ExPlAiNeR" data-blueprint-lens-artifact="architecture"');
   const result = checkRenderOutputHtml(html);
   assert.equal(result.family, 'explainer');
   assert.deepEqual(result.diagnostics, []);
@@ -311,7 +311,7 @@ test('render output dispatch uses only effective Explainer marker attributes', (
 
 test('explainer checker receipts identify the raw stdin bytes', () => {
   const input = Buffer.concat([Buffer.from(fixture() + '<!--'), Buffer.from([0xff]), Buffer.from('-->')]);
-  const run = spawnSync(process.execPath, ['archify/scripts/check-render-output.mjs', '--stdin'], {
+  const run = spawnSync(process.execPath, ['blueprint-lens/scripts/check-render-output.mjs', '--stdin'], {
     input, encoding: 'utf8',
   });
   assert.equal(run.status, 0, run.stdout + run.stderr);
@@ -324,8 +324,8 @@ test('explainer checker receipts identify the raw stdin bytes', () => {
 test('Explainer validation uses the merged root and active DOM IDs and payloads', () => {
   const original = fixture();
   const rootAttrs = original.match(/<html([^>]*)>/)[1];
-  const fake = '<html data-archify-artifact="native" data-revision="wrong" id="question">'
-    + '<p id="explanation"></p><script id="archify-explainer-prepared">wrong</script></html>';
+  const fake = '<html data-blueprint-lens-artifact="native" data-revision="wrong" id="question">'
+    + '<p id="explanation"></p><script id="blueprint-lens-explainer-prepared">wrong</script></html>';
   const html = original.replace(`<html${rootAttrs}>`, '<html data-note=it\'s>')
     .replace('<body>', `<body><template>${fake}</template><textarea>${fake}</textarea><html${rootAttrs}>`);
   const root = parse(html).childNodes.find(node => node.tagName === 'html');
@@ -341,7 +341,7 @@ test('Explainer validation uses the merged root and active DOM IDs and payloads'
 });
 
 test('Explainer dispatch uses active HTML and SVG scripts as fallback markers', () => {
-  const payload = '<script id="archify-explainer-prepared" type="application/json">{}</script>';
+  const payload = '<script id="blueprint-lens-explainer-prepared" type="application/json">{}</script>';
   const svg = '<svg viewBox="0 0 400 250">';
   for (const [name, html] of [['HTML', `${payload}${svg}</svg>`], ['SVG', `${svg}${payload}</svg>`]]) {
     const root = parse(html).childNodes.find(node => node.tagName === 'html');
@@ -349,18 +349,18 @@ test('Explainer dispatch uses active HTML and SVG scripts as fallback markers', 
     const parent = name === 'HTML' ? root.childNodes.find(node => node.tagName === 'head') : body.childNodes[0];
     const script = parent.childNodes.find(node => node.tagName === 'script');
     assert.equal(script.childNodes[0].value, '{}', name);
-    assert.deepEqual(scanHtml(html).scripts.map(item => [item.attrs.id, item.text]), [['archify-explainer-prepared', '{}']], name);
+    assert.deepEqual(scanHtml(html).scripts.map(item => [item.attrs.id, item.text]), [['blueprint-lens-explainer-prepared', '{}']], name);
     const result = checkRenderOutputHtml(html);
     assert.equal(result.family, 'explainer', name);
     assert.ok(result.diagnostics.some(issue => issue.code === 'explainer/artifact-family'), name);
-    assert.ok(!result.diagnostics.some(issue => issue.code === 'explainer/payload' && issue.message.includes('archify-explainer-prepared')), name);
+    assert.ok(!result.diagnostics.some(issue => issue.code === 'explainer/payload' && issue.message.includes('blueprint-lens-explainer-prepared')), name);
   }
 });
 
 test('both Explainer identity payloads require JSON objects', () => {
   const html = fixture();
   assert.equal(checkExplainerHtml(html).ok, true);
-  for (const id of ['archify-explainer-prepared', 'explainer-manifest']) {
+  for (const id of ['blueprint-lens-explainer-prepared', 'explainer-manifest']) {
     const payload = new RegExp(`(<script id="${id}" type="application/json">)[\\s\\S]*?(</script>)`);
     assert.match(html, payload);
     for (const [value, diagnostic] of [
@@ -377,7 +377,7 @@ test('both Explainer identity payloads require JSON objects', () => {
 
 function withPayloadChanges(html, change) {
   const { scripts } = scanHtml(html);
-  const bundleScript = scripts.find(script => script.attrs.id === 'archify-explainer-prepared');
+  const bundleScript = scripts.find(script => script.attrs.id === 'blueprint-lens-explainer-prepared');
   const manifestScript = scripts.find(script => script.attrs.id === 'explainer-manifest');
   const bundle = unpackPageBundle(JSON.parse(bundleScript.text));
   const manifest = JSON.parse(manifestScript.text);
@@ -485,7 +485,7 @@ test('malformed native diagram tables and child bindings fail the native diagram
   const html = fixture();
   const arrayTable = withPayloadChanges(html, bundle => { bundle.preparedDiagrams = { diagrams: [] }; });
   expectMalformedReceipt(arrayTable, ['native-count'], 'explainer_native_diagrams');
-  const bundleScript = scanHtml(arrayTable).scripts.find(script => script.attrs.id === 'archify-explainer-prepared');
+  const bundleScript = scanHtml(arrayTable).scripts.find(script => script.attrs.id === 'blueprint-lens-explainer-prepared');
   const packed = packPageBundle(JSON.parse(bundleScript.text));
   assert.deepEqual(unpackPageBundle(packed).preparedDiagrams.diagrams, []);
   const packedHtml = arrayTable.replace(bundleScript.text, () => json(packed));
@@ -502,7 +502,7 @@ test('malformed native diagram tables and child bindings fail the native diagram
   expectMalformedReceipt(arrayBinding, ['native-hash'], 'explainer_native_diagrams');
 });
 
-test('archify check --json emits a failure receipt for malformed embedded resources', () => {
+test('blueprint-lens check --json emits a failure receipt for malformed embedded resources', () => {
   const html = withPayloadChanges(fixture(), (bundle, manifest) => {
     bundle.dependencies = [null];
     manifest.assets = { hero: null };
@@ -512,7 +512,7 @@ test('archify check --json emits a failure receipt for malformed embedded resour
   try {
     const file = path.join(dir, 'page.html');
     fs.writeFileSync(file, html);
-    const run = spawnSync(process.execPath, ['archify/bin/archify.mjs', 'check', file, '--json'], { encoding: 'utf8' });
+    const run = spawnSync(process.execPath, ['blueprint-lens/bin/blueprint-lens.mjs', 'check', file, '--json'], { encoding: 'utf8' });
     assert.ifError(run.error);
     assert.equal(run.status, 1, run.stdout + run.stderr);
     const receipt = JSON.parse(run.stdout);
@@ -570,7 +570,7 @@ test('each frozen native diagram receives the existing native geometry checks',(
  assert.ok(!isolated.diagnostics.some(d=>d.message.includes('diagram-1')));
 });
 test('a recomputed prepared-bundle digest cannot retain a stale content revision after resource changes',()=>{
- const original=fixture(),script=scanHtml(original).scripts.find(s=>s.attrs.id==='archify-explainer-prepared'),bundle=JSON.parse(script.text),bytes=Buffer.from('new frozen resource');
+ const original=fixture(),script=scanHtml(original).scripts.find(s=>s.attrs.id==='blueprint-lens-explainer-prepared'),bundle=JSON.parse(script.text),bytes=Buffer.from('new frozen resource');
  bundle.dependencies.push({kind:'image',id:'new-image',sha256:hash(bytes),bytes:bytes.length,contentBase64:bytes.toString('base64')});bundle.digest=hash(JSON.stringify({...bundle,digest:undefined}));
  const changed=original.slice(0,original.indexOf(script.text))+json(bundle)+original.slice(original.indexOf(script.text)+script.text.length);
  const receipt=checkExplainerHtml(changed);assert.deepEqual(receipt.diagnostics.map(d=>d.code),['explainer/content-revision']);assert.equal(receipt.checks.find(c=>c.name==='explainer_dependencies').ok,true,'Frozen bytes and bundle digest remain valid; stale semantic identity is rejected independently');
@@ -604,7 +604,7 @@ test('Showcase checks the authored revision of every frozen source excerpt', () 
 });
 
 test('Showcase retains an older citation and pins the footer to the frozen excerpt', async () => {
-  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-explainer-citation-'));
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-explainer-citation-'));
   const localGitVars = (spawnSync('git', ['rev-parse', '--local-env-vars'], { encoding: 'utf8' }).stdout || '')
     .split(/\r?\n/).filter(Boolean);
   const isolatedKeys = [...new Set([
@@ -768,7 +768,7 @@ test('rendered Explainer images must each match their own compact manifest entry
       `<svg class="interactive" viewBox="0 0 16 16"><foreignObject width="16" height="16"><img ${firstSrc} alt="first swatch"></foreignObject></svg>`);
     expectImageIssues(svgInteractiveForeignObjectDroppedOnExport, 'asset-content', ['first']);
     const svgNoticeForeignObjectDroppedOnExport = html.replace(`<img ${firstSrc} alt="first swatch">`,
-      `<svg data-archify-update-notice viewBox="0 0 16 16"><foreignObject width="16" height="16"><img ${firstSrc} alt="first swatch"></foreignObject></svg>`);
+      `<svg data-blueprint-lens-update-notice viewBox="0 0 16 16"><foreignObject width="16" height="16"><img ${firstSrc} alt="first swatch"></foreignObject></svg>`);
     expectImageIssues(svgNoticeForeignObjectDroppedOnExport, 'asset-content', ['first']);
     const svgScriptForeignObjectDroppedOnExport = html.replace(`<img ${firstSrc} alt="first swatch">`,
       `<svg viewBox="0 0 16 16"><script><foreignObject width="16" height="16"><img ${firstSrc} alt="first swatch"></foreignObject></script></svg>`);
@@ -822,7 +822,7 @@ test('rendered Explainer images must each match their own compact manifest entry
       const memProbe = [
         'import fs from "node:fs";',
         'import v8 from "node:v8";',
-        'import { checkExplainerHtml, findExplainerMarkup } from "./archify/explainer/check.mjs";',
+        'import { checkExplainerHtml, findExplainerMarkup } from "./blueprint-lens/explainer/check.mjs";',
         'const html = fs.readFileSync(process.argv[1], "utf8");',
         'global.gc();',
         'const heapBefore = process.memoryUsage().heapUsed;',
@@ -952,7 +952,7 @@ test('rendered Explainer images must each match their own compact manifest entry
         },
       );
     assert.ok(checkExplainerHtml(legacyInterpolatingModifiedWordsHtml).diagnostics.some(d => d.code === 'explainer/reader-words'));
-    const preparedScript = scanHtml(html).scripts.find(script => script.attrs.id === 'archify-explainer-prepared');
+    const preparedScript = scanHtml(html).scripts.find(script => script.attrs.id === 'blueprint-lens-explainer-prepared');
     const origJsonParse = JSON.parse;
     let prepParseCountFile = 0;
     let prepParseCountMem = 0;
@@ -990,7 +990,7 @@ test('scanner ignores markup inside raw JSON and gives actionable HTML positions
  const html=fixture().replace('Explanation</p>','Explanation</p>\n<a href="#missing">bad</a>');const diagnostic=checkExplainerHtml(html).diagnostics.find(d=>d.code==='explainer/unresolved-reference');assert.equal(diagnostic.subject.line,2);assert.equal(diagnostic.subject.component,'reference');assert.ok(diagnostic.evidence.reason&&diagnostic.evidence.example);
  const noscriptHtml=fixture().replace('</main>','<noscript><a href="#missing-noscript">Fallback</a></noscript></main>');
  assert.ok(checkExplainerHtml(noscriptHtml).diagnostics.some(d=>d.code==='explainer/unresolved-reference'&&d.message.includes('#missing-noscript')));
- const closedNoscriptBeforePayloads=fixture().replace('<script id="archify-explainer-prepared"','<noscript>Static reading mode</noscript><script id="archify-explainer-prepared"');
+ const closedNoscriptBeforePayloads=fixture().replace('<script id="blueprint-lens-explainer-prepared"','<noscript>Static reading mode</noscript><script id="blueprint-lens-explainer-prepared"');
  assert.equal(checkExplainerHtml(closedNoscriptBeforePayloads).ok,true);
  const truncatedClosingScript=fixture().replace(/<\/script><\/body><\/html>$/,'</script');
  const truncatedReceipt=checkExplainerHtml(truncatedClosingScript);
@@ -1000,7 +1000,7 @@ test('scanner ignores markup inside raw JSON and gives actionable HTML positions
  assert.equal(checkExplainerHtml(eofUnclosedScript).ok,true);
  const eofUnclosedLargeScript=fixture().replace('</main>',`<p>${'pad '.repeat(9000)}</p></main>`).replace(/<\/script><\/body><\/html>$/,'');
  assert.equal(checkExplainerHtml(eofUnclosedLargeScript).ok,true);
- const framesetExplainer='<frameset><style><html data-archify-artifact="explainer"></style></frameset><svg viewBox="0 0 240 154"><rect width="10" height="10"/></svg>';
+ const framesetExplainer='<frameset><style><html data-blueprint-lens-artifact="explainer"></style></frameset><svg viewBox="0 0 240 154"><rect width="10" height="10"/></svg>';
  const framesetDispatch=checkRenderOutputHtml(framesetExplainer);
  assert.equal(framesetDispatch.family,'explainer');
  assert.equal(framesetDispatch.ok,false);
@@ -1014,7 +1014,7 @@ test('scanner ignores markup inside raw JSON and gives actionable HTML positions
  assert.ok(checkExplainerHtml(scriptAnchorToNoscript).diagnostics.some(d=>d.code==='explainer/unresolved-reference'));
  const distinctStarEntities=fixture().replace('</main>','<span id="&star;">A</span><span id="⋆">B</span></main>');
  assert.equal(checkExplainerHtml(distinctStarEntities).ok,true);
- const nativeWithSelector='<!doctype html><html><body><svg viewBox="0 0 240 154"><rect width="10" height="10"/></svg><script>const q = \'[data-archify-artifact="explainer"]\';</script></body></html>';
+ const nativeWithSelector='<!doctype html><html><body><svg viewBox="0 0 240 154"><rect width="10" height="10"/></svg><script>const q = \'[data-blueprint-lens-artifact="explainer"]\';</script></body></html>';
  assert.equal(isExplainerHtml(nativeWithSelector),false);
  assert.equal(findExplainerMarkup(nativeWithSelector),null);
  const validBase=fixture();
@@ -1049,7 +1049,7 @@ test('scanner ignores markup inside raw JSON and gives actionable HTML positions
  const svgCdataCodes=checkExplainerHtml(svgCdataPayloadHtml).diagnostics.map(d=>d.code);
  assert.ok(svgCdataCodes.includes('explainer/payload-escaping'));
  assert.ok(!svgCdataCodes.includes('explainer/payload-json'));
- const headTemplateFramesetAfterBody='<!doctype html><head><template></template></head><svg viewBox="0 0 240 154"><rect width="10" height="10"/></svg><frameset></frameset><script id="archify-explainer-prepared" type="application/json">{}</script>';
+ const headTemplateFramesetAfterBody='<!doctype html><head><template></template></head><svg viewBox="0 0 240 154"><rect width="10" height="10"/></svg><frameset></frameset><script id="blueprint-lens-explainer-prepared" type="application/json">{}</script>';
  assert.equal(findExplainerMarkup(headTemplateFramesetAfterBody),null);
  const headTemplateFramesetReceipt=checkRenderOutputHtml(headTemplateFramesetAfterBody);
  assert.equal(headTemplateFramesetReceipt.family,undefined);
@@ -1082,15 +1082,15 @@ test('scanner ignores markup inside raw JSON and gives actionable HTML positions
  const selectSmall = measureSelectScaling(250);
  const selectLarge = measureSelectScaling(1000);
  assert.ok(selectLarge < selectSmall * 8 + 125, `4× select input took ${selectLarge.toFixed(1)} ms vs ${selectSmall.toFixed(1)} ms`);
- const replacedSelectedContentNative='<select><selectedcontent><svg viewBox="0 0 240 154"><rect width="10" height="10"/></svg><script id="archify-explainer-prepared" type="application/json">{}</script></selectedcontent><option>Text only</option></select>';
+ const replacedSelectedContentNative='<select><selectedcontent><svg viewBox="0 0 240 154"><rect width="10" height="10"/></svg><script id="blueprint-lens-explainer-prepared" type="application/json">{}</script></selectedcontent><option>Text only</option></select>';
  const replacedNativeReceipt=checkRenderOutputHtml(replacedSelectedContentNative);
  assert.equal(replacedNativeReceipt.ok,false);
  assert.deepEqual(replacedNativeReceipt.checks.find(c=>c.name==='single_svg').details,['found 0 <svg> block(s)']);
- const svgTitleUnclosedDivExplainer='<svg viewBox="0 0 240 154"><title><div></title><html data-archify-artifact="explainer"></svg>';
+ const svgTitleUnclosedDivExplainer='<svg viewBox="0 0 240 154"><title><div></title><html data-blueprint-lens-artifact="explainer"></svg>';
  const svgTitleDispatch=checkRenderOutputHtml(svgTitleUnclosedDivExplainer);
  assert.equal(svgTitleDispatch.family,'explainer');
  assert.equal(svgTitleDispatch.ok,false);
- const commentUnclosedQuoteExplainer='<!-- <script data-note=\' -->\n<!doctype html><html data-archify-artifact="explainer"><body><svg viewBox="0 0 240 154"><rect width="10" height="10"/></svg></body></html>';
+ const commentUnclosedQuoteExplainer='<!-- <script data-note=\' -->\n<!doctype html><html data-blueprint-lens-artifact="explainer"><body><svg viewBox="0 0 240 154"><rect width="10" height="10"/></svg></body></html>';
  const commentQuoteDispatch=checkRenderOutputHtml(commentUnclosedQuoteExplainer);
  assert.equal(commentQuoteDispatch.family,'explainer');
  assert.equal(commentQuoteDispatch.ok,false);
@@ -1112,7 +1112,7 @@ test('scanner ignores markup inside raw JSON and gives actionable HTML positions
    checkExplainerHtml(largeCrHtml).diagnostics.find(d=>d.code==='explainer/unresolved-reference').subject.line,
    checkExplainerHtml(smallCrHtml).diagnostics.find(d=>d.code==='explainer/unresolved-reference').subject.line,
  );
- const oversizedExplainerChildHtml=`<!doctype html><html data-archify-artifact="explainer">${' '.repeat(16 * 1024 * 1024 + 64)}</html>`;
+ const oversizedExplainerChildHtml=`<!doctype html><html data-blueprint-lens-artifact="explainer">${' '.repeat(16 * 1024 * 1024 + 64)}</html>`;
  const oversizedChild={html:oversizedExplainerChildHtml,sha256:hash(oversizedExplainerChildHtml),bytes:Buffer.byteLength(oversizedExplainerChildHtml)};
  const oversizedReceipt=checkExplainerHtml(fixture({children:{huge:oversizedChild}}));
  assert.equal(oversizedReceipt.ok,false);
@@ -1126,12 +1126,12 @@ test('scanner ignores markup inside raw JSON and gives actionable HTML positions
  const longDataUrlId=`data:image/png;base64,${'A'.repeat(300)}`;
  const imgWithDataUrlId=fixture().replace('</main>',`<p>${'pad '.repeat(9000)}</p><img id="${longDataUrlId}" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><a href="#${longDataUrlId}">Self</a></main>`);
  assert.equal(checkExplainerHtml(imgWithDataUrlId).ok,true);
- const prefixRunHtml=fixture().replace('</main>',`${'<select><option>x</option></select>'.repeat(50)}<p>archifyref${'0'.repeat(5000)}z</p></main>`);
+ const prefixRunHtml=fixture().replace('</main>',`${'<select><option>x</option></select>'.repeat(50)}<p>blueprintlensref${'0'.repeat(5000)}z</p></main>`);
  assert.equal(checkExplainerHtml(prefixRunHtml).ok,true);
  const multilineImgSrcHtml=`${fixture().replace('</main>',`<p>${'pad '.repeat(9000)}</p><img src\n=\n"data:image/gif;base64,${'A'.repeat(300)}">\n<a href="#missing-after-img">bad</a></main>`)}`;
  const multilineImgIssue=checkExplainerHtml(multilineImgSrcHtml).diagnostics.find(d=>d.code==='explainer/unresolved-reference');
  assert.equal(multilineImgIssue.subject.line,4);
- const mathAnnotationNamedSlash='<svg viewBox="0 0 240 154"><rect width="10" height="10"/></svg><math><annotation-xml encoding="text&sol;html"><script id="archify-explainer-prepared" type="application/json">{}</script></annotation-xml></math>';
+ const mathAnnotationNamedSlash='<svg viewBox="0 0 240 154"><rect width="10" height="10"/></svg><math><annotation-xml encoding="text&sol;html"><script id="blueprint-lens-explainer-prepared" type="application/json">{}</script></annotation-xml></math>';
  const mathDispatch=checkRenderOutputHtml(mathAnnotationNamedSlash);
  assert.equal(mathDispatch.family,'explainer');
  assert.equal(mathDispatch.ok,false);
@@ -1200,7 +1200,7 @@ for (const valid of [true, false]) {
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'explainer-flush-'));
   try {
    const file=path.join(dir,'page.html');fs.writeFileSync(file,html);
-   const run=spawnSync(process.execPath,['archify/scripts/check-render-output.mjs',file],{encoding:'utf8',maxBuffer:4*1024*1024,timeout:30000});
+   const run=spawnSync(process.execPath,['blueprint-lens/scripts/check-render-output.mjs',file],{encoding:'utf8',maxBuffer:4*1024*1024,timeout:30000});
    assert.ifError(run.error);
    assert.equal(run.status,valid?0:1,run.stderr);
    const receipt=JSON.parse(run.stdout); // Reject truncated JSON or a second receipt.

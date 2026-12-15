@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "b2489c0d-dd5b-4895-8cc6-9d267475ed5d",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "/home/user/blueprint-lens/docs/cases/explainer/tls-first-visit.blueprint-lens.md",
+  "output": "/home/user/blueprint-lens/docs/cases/explainer/tls-first-visit.html",
+  "specification": {
+    "sha256": "8ee5b874fae2d691aa264906a8ffe96464443fab18548a950f5c95a07ae7bc7e",
+    "bytes": 4441
+  },
+  "artifact": {
+    "sha256": "205cfd6191b6d06708cffc73be898d0afc82a900ab6a8f14a4f59ddd16c50ceb",
+    "bytes": 648120
+  },
+  "explainer": {
+    "preparedSha256": "309541d7b43b1a30effef87beb70e2110b93079f627eb6d2d2039b19c87f2fa3",
+    "dependencies": [
+      {
+        "kind": "diagram-spec",
+        "id": "tls-visit",
+        "inline": true,
+        "sha256": "d9bc8d081007d7522f95fdcff8a90e875c8260f9ff18f5c915c5c0514c76d7d1",
+        "bytes": 1741
+      }
+    ]
+  }
+}

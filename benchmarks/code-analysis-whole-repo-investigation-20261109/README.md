@@ -1,24 +1,24 @@
 # Whole-repository first-contact baseline
 
 This directory freezes the first-contact behavior of the existing Code Analysis
-commands on Archify itself. It is evidence for a later change, not a claim that
+commands on Blueprint Lens itself. It is evidence for a later change, not a claim that
 the change is correct or that the product gained accuracy.
 
 - Revision: `2877c1576610fe171c562f37cc53c5d6bb77e91a` (`#1301`)
 - Node: `v22.23.3`
-- Node package version string: not exposed by `archify --version` on this revision
-- Analyzer: `@archify/code-analysis@0.1.0-dev.1`, adapter `typescript@5.9.3`
+- Node package version string: not exposed by `blueprint-lens --version` on this revision
+- Analyzer: `@blueprint-lens/code-analysis@0.1.0-dev.1`, adapter `typescript@5.9.3`
 
 ## Reproduce
 
 From the repository root:
 
 ```sh
-node archify/bin/archify.mjs code-analysis check . --out /tmp/archify-self-baseline --json
-node archify/bin/archify.mjs code-analysis check . --language ts --out /tmp/archify-self-baseline --json
-node archify/bin/archify.mjs code-analysis task /tmp/archify-self-baseline --finding COMP-2a6dc21b585e --root . --format json --out /tmp/archify-self-baseline/task-COMP-2a6dc21b585e.json
-node archify/bin/archify.mjs code-analysis task /tmp/archify-self-baseline --finding COMP-a130c939bd0a --root . --format json --out /tmp/archify-self-baseline/task-COMP-a130c939bd0a.json
-node archify/bin/archify.mjs code-analysis task /tmp/archify-self-baseline --finding COMP-b7239cec9f19 --root . --format json --out /tmp/archify-self-baseline/task-COMP-b7239cec9f19.json
+node blueprint-lens/bin/blueprint-lens.mjs code-analysis check . --out /tmp/blueprint-lens-self-baseline --json
+node blueprint-lens/bin/blueprint-lens.mjs code-analysis check . --language ts --out /tmp/blueprint-lens-self-baseline --json
+node blueprint-lens/bin/blueprint-lens.mjs code-analysis task /tmp/blueprint-lens-self-baseline --finding COMP-2a6dc21b585e --root . --format json --out /tmp/blueprint-lens-self-baseline/task-COMP-2a6dc21b585e.json
+node blueprint-lens/bin/blueprint-lens.mjs code-analysis task /tmp/blueprint-lens-self-baseline --finding COMP-a130c939bd0a --root . --format json --out /tmp/blueprint-lens-self-baseline/task-COMP-a130c939bd0a.json
+node blueprint-lens/bin/blueprint-lens.mjs code-analysis task /tmp/blueprint-lens-self-baseline --finding COMP-b7239cec9f19 --root . --format json --out /tmp/blueprint-lens-self-baseline/task-COMP-b7239cec9f19.json
 ```
 
 The first command exits `2` with `extract/adapter-ambiguous`. The second exits
@@ -65,7 +65,7 @@ source excerpts, facts, suggestions, acceptance and evidence digests.
 ### 1. `COMP-2a6dc21b585e` — `compileDataflow.<locals>.build`
 
 - Finding says complexity 227, nesting 6, 1517 lines.
-- Source: `archify/renderers/dataflow/dataflow-compiler.mjs:63-1579`.
+- Source: `blueprint-lens/renderers/dataflow/dataflow-compiler.mjs:63-1579`.
 - Verified: `build` is a nested function inside `compileDataflow`; the module is
   1607 lines and the next sibling `attempt` starts at line 1581. The function is
   real, not a parser artifact.
@@ -79,7 +79,7 @@ source excerpts, facts, suggestions, acceptance and evidence digests.
 ### 2. `COMP-a130c939bd0a` — `semanticErrors`
 
 - Finding says complexity 223, nesting 6, 207 lines.
-- Source: `archify/modules/code-analysis/extract/shared/semantics.mjs:5-211`.
+- Source: `blueprint-lens/modules/code-analysis/extract/shared/semantics.mjs:5-211`.
 - Verified: the function is real. The complexity comes from enumerating schema
   and call-model invariants, especially the Rust `rust-source-direct-vN`
   compatibility gates.
@@ -94,7 +94,7 @@ source excerpts, facts, suggestions, acceptance and evidence digests.
 ### 3. `COMP-b7239cec9f19` — `createReadableLayout`
 
 - Finding says complexity 166, nesting 5, 429 lines.
-- Source: `archify/renderers/workflow/workflow-compiler.mjs:236-664`.
+- Source: `blueprint-lens/renderers/workflow/workflow-compiler.mjs:236-664`.
 - Verified: the function is real and contains column constraints, lane/group
   measurement, iteration and feedback constraints, plus the returned layout.
 - Judgment: mostly inherent to layout constraint solving. The module has
@@ -141,7 +141,7 @@ vendor cluster are the baseline for the candidate comparison.
 
 ## Candidate and external validation
 
-- [Candidate comparison](candidate-comparison.md): old vs new entry on Archify,
+- [Candidate comparison](candidate-comparison.md): old vs new entry on Blueprint Lens,
   scan counts and two clean sessions.
 - [External validation](external/README.md): Python `requests` v2.32.3 and Rust
   `clap` at fixed revisions, with two independent requests sessions, a

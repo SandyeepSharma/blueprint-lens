@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/user/blueprint-lens/docs/cases/explainer/finalize-delivery.blueprint-lens.md",
+    "sha256": "cdc5fa155743431e3b8ef1bfdbfff39de03bf7e9f74b3aa521627100cf6ae955",
+    "bytes": 2240
+  },
+  "artifact": {
+    "path": "/home/user/blueprint-lens/docs/cases/explainer/finalize-delivery.html",
+    "sha256": "94a0f0e767986892c7b10c44115747b2de2eecfcda6f3b65e98abcd63ece1387",
+    "bytes": 620274
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "not-run"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/user/blueprint-lens/docs/cases/explainer/finalize-delivery.finalize.json",
+    "summaryReceipt": "/home/user/blueprint-lens/docs/cases/explainer/finalize-delivery.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 1401,
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  }
+}

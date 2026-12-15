@@ -51,9 +51,9 @@ reviews:
     - "!examples/lifecycle-agent-run.html"
     - "!examples/sequence-cache-miss-request.html"
     - "!examples/subscription-billing-rendered.html"
-    - "!examples/timeline-archify-dev-activity-rendered.html"
+    - "!examples/timeline-blueprint-lens-dev-activity-rendered.html"
     - "!examples/timeline-payment-incident-rendered.html"
-    - "!examples/tree-archify-repository-rendered.html"
+    - "!examples/tree-blueprint-lens-repository-rendered.html"
     - "!examples/tree-payment-platform-rendered.html"
     - "!examples/waterfall-checkout-request-rendered.html"
     - "!examples/waterfall-example-rebuild-rendered.html"
@@ -62,7 +62,7 @@ reviews:
   path_instructions:
     - path: "**"
       instructions: >-
-        Use .agents/skills/archify-review/SKILL.md for value, cost, and impact
+        Use .agents/skills/blueprint-lens-review/SKILL.md for value, cost, and impact
         judgments, and consult its linked repository guidance as needed. For changed
         tests or testing decisions, use .agents/skills/test-value/SKILL.md in scoped
         review mode and read its references when relevant. Identify the concrete
@@ -86,7 +86,7 @@ reviews:
         on new changes and unresolved findings, reusing unaffected evidence with
         its original revision. Reuse maintainer scope decisions and consolidate
         requests already answered rather than repeating them inline.
-    - path: "archify/**"
+    - path: "blueprint-lens/**"
       instructions: >-
         Trace callers of changed shared code across diagram types and public
         modes. Preserve schema-v1 behavior, explicit authored geometry, standard
@@ -168,12 +168,12 @@ knowledge_base:
   code_guidelines:
     enabled: true
     filePatterns:
-      - .agents/skills/archify-review/SKILL.md
+      - .agents/skills/blueprint-lens-review/SKILL.md
       - .agents/skills/test-value/SKILL.md
       - CONTRIBUTING.md
       - REVIEWING.md
       - .github/PULL_REQUEST_TEMPLATE.md
-      - archify/references/delivery-contract.md
+      - blueprint-lens/references/delivery-contract.md
   learnings:
     scope: local
   issues:

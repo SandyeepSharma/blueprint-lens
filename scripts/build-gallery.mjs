@@ -8,11 +8,11 @@ import { fileURLToPath } from 'node:url';
 import { copySiteAssets } from './copy-site-assets.mjs';
 import { diagramTypeCopyReplacements } from './site-copy.mjs';
 
-import { CASES, renderCard } from '../website/src/data/gallery-presentation.mjs';
+import { CASES, renderCard } from './data/gallery-presentation.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
-const skillRoot = path.join(repoRoot, 'archify');
+const skillRoot = path.join(repoRoot, 'blueprint-lens');
 const outputRoot = path.resolve(process.argv[2] || path.join(repoRoot, 'docs'));
 const artifactsRoot = path.join(outputRoot, 'gallery', 'artifacts');
 const sourcesRoot = path.join(outputRoot, 'gallery', 'sources');
@@ -95,7 +95,7 @@ for (const item of CASES) {
 const manifest = {
   schemaVersion: 1,
   generator: 'scripts/build-gallery.mjs',
-  archifyVersion: packageJson.version,
+  blueprintLensVersion: packageJson.version,
   entryCount: entries.length,
   checkCount: entries.reduce((sum, entry) => sum + entry.checkCount, 0),
   entries: entries.map((entry) => ({
@@ -126,7 +126,7 @@ fs.writeFileSync(path.join(outputRoot, 'gallery', 'manifest.json'), `${manifestJ
 
 const replacements = {
   ...diagramTypeCopyReplacements(),
-  '[[ARCHIFY_VERSION]]': packageJson.version,
+  '[[BLUEPRINT_LENS_VERSION]]': packageJson.version,
   '[[ENTRY_COUNT]]': String(manifest.entryCount),
   '[[CHECK_COUNT]]': String(manifest.checkCount),
   '[[GALLERY_CARDS]]': entries.map(renderCard).join('\n'),

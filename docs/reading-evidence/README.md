@@ -4,7 +4,7 @@
 
 Comparison base: `10722002bb8777ecb639d93c49586fae4adf3ae4`.
 
-The fixed input is `archify/examples/cache-miss-request.sequence.json`.
+The fixed input is `blueprint-lens/examples/cache-miss-request.sequence.json`.
 `sequence-before.png` and `sequence-after.png` compare its base and candidate
 artifacts at 1440×900, Classic/light, READ/Still, in the same Chrome environment.
 Message type increases from 9 to 11 source pixels with matching plates; the
@@ -15,13 +15,13 @@ legacy message metrics, covered by a parallel-label regression.
 2048×1320 after an offline browser run. The browser fixture uses three copies
 of the checked sequence to exercise single-target and multi-target navigation
 without introducing unverified domain relationships. The runnable product
-sample `archify/references/request-reading.atlas.json` instead links the web
+sample `blueprint-lens/references/request-reading.atlas.json` instead links the web
 application's API node to its cache-miss sequence.
 
 Reproduce interaction evidence:
 
 ```sh
-ARCHIFY_CHROME="/path/to/chrome" ARCHIFY_READING_EVIDENCE="/tmp/reading-evidence" \
+BLUEPRINT_LENS_CHROME="/path/to/chrome" BLUEPRINT_LENS_READING_EVIDENCE="/tmp/reading-evidence" \
   node --test test/atlas-browser.test.mjs
 ```
 

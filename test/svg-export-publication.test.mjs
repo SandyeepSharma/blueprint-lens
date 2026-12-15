@@ -6,17 +6,17 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { withoutCardRepairs } from '../archify/renderers/shared/diagnostics.mjs';
-import { exportSvgArtifacts } from '../archify/renderers/shared/svg-export.mjs';
+import { withoutCardRepairs } from '../blueprint-lens/renderers/shared/diagnostics.mjs';
+import { exportSvgArtifacts } from '../blueprint-lens/renderers/shared/svg-export.mjs';
 
-const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
-const example = fileURLToPath(new URL('../archify/examples/payment-platform.tree.json', import.meta.url));
+const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
+const example = fileURLToPath(new URL('../blueprint-lens/examples/payment-platform.tree.json', import.meta.url));
 const source = fs.readFileSync(example);
 const priorLight = 'previous light SVG';
 const priorDark = 'previous dark SVG';
 
 function canCreateFileSymlinks() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-svg-symlink-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-svg-symlink-'));
   try {
     const target = path.join(dir, 'source');
     fs.writeFileSync(target, '');
@@ -33,7 +33,7 @@ function canCreateFileSymlinks() {
 const FILE_SYMLINKS = canCreateFileSymlinks();
 
 async function withOutput(run) {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'archify-svg-publication-')));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-svg-publication-')));
   try {
     const input = path.join(dir, 'source.json');
     const output = path.join(dir, 'diagram');
@@ -46,7 +46,7 @@ async function withOutput(run) {
 
 function runCli(...args) {
   const result = spawnSync(process.execPath, [cli, ...args, '--json'], {
-    encoding: 'utf8', env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' },
+    encoding: 'utf8', env: { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' },
   });
   assert.ifError(result.error);
   assert.ok(result.stdout, result.stderr);
@@ -183,7 +183,7 @@ test('SVG repair filtering treats quoted operands and pointer tails as literal t
 });
 
 test('export-svg removes card-only remedies from Class and Sequence self-reference error messages', () => withOutput(({ input, output }) => {
-  const payments = JSON.parse(fs.readFileSync(new URL('../archify/examples/payments.class.json', import.meta.url), 'utf8'));
+  const payments = JSON.parse(fs.readFileSync(new URL('../blueprint-lens/examples/payments.class.json', import.meta.url), 'utf8'));
   payments.relationships.push({ id: 'self', from: 'order_service', to: 'order_service', kind: 'association' });
   fs.writeFileSync(input, JSON.stringify(payments));
   const { status, receipt } = runCli('export-svg', 'class', input, output);
@@ -263,7 +263,7 @@ test('a failure after publishing light restores both SVGs and removes temporary 
   };
   fs.mkdtempSync = (prefix, options) => {
     const created = originalMkdtemp(prefix, options);
-    if (path.basename(prefix) === 'archify-story-recovery-') recoveryDirectory = created;
+    if (path.basename(prefix) === 'blueprint-lens-story-recovery-') recoveryDirectory = created;
     return created;
   };
   try {
@@ -295,11 +295,11 @@ test('export-svg fails baking and Camo validation before stage files or backups 
   const open = fs.openSync;
   const publicationPaths = [];
   fs.mkdtempSync = (prefix, options) => {
-    if (path.basename(prefix) === 'archify-story-recovery-') publicationPaths.push(prefix);
+    if (path.basename(prefix) === 'blueprint-lens-story-recovery-') publicationPaths.push(prefix);
     return mkdtemp(prefix, options);
   };
   fs.openSync = (file, ...options) => {
-    if (path.basename(file).startsWith('.archify-story-')) publicationPaths.push(file);
+    if (path.basename(file).startsWith('.blueprint-lens-story-')) publicationPaths.push(file);
     return open(file, ...options);
   };
   try {

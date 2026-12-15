@@ -5,10 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { compileWorkflow } from '../archify/renderers/workflow/workflow-compiler.mjs';
+import { compileWorkflow } from '../blueprint-lens/renderers/workflow/workflow-compiler.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = path.join(root, 'archify/bin/archify.mjs');
+const cli = path.join(root, 'blueprint-lens/bin/blueprint-lens.mjs');
 
 function compile(workflow) {
   return compileWorkflow({ workflow, qualityProfile: 'showcase' });
@@ -216,13 +216,13 @@ test('cross-lane routes beside an inward stack stay valid', () => {
 });
 
 test('public validation accepts the reported same-column stack', (t) => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-lane-title-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-lane-title-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const input = path.join(directory, 'stack.workflow.json');
   fs.writeFileSync(input, JSON.stringify(releaseFlow));
   const validated = spawnSync(process.execPath, [cli, 'validate', 'workflow', input, '--layout-json', '--quality', 'showcase'], {
     encoding: 'utf8',
-    env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' },
+    env: { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' },
   });
   assert.equal(validated.status, 0, validated.stdout + validated.stderr);
   const receipt = JSON.parse(validated.stdout);

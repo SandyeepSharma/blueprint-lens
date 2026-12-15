@@ -7,16 +7,16 @@ import { once } from 'node:events';
 import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs';
-import { buildOverlay } from '../archify/modules/code-analysis/overlay/inject.mjs';
+import { ChromeVisualBrowser, findChrome } from '../blueprint-lens/bin/visual-check.mjs';
+import { buildOverlay } from '../blueprint-lens/modules/code-analysis/overlay/inject.mjs';
 
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
-const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
+const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
 
 test('prepared workbench localizes, copies first-screen evidence, keeps comparison honest and preserves narrow canvas access', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run the real-browser workbench contract.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run the real-browser workbench contract.',
 }, async t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-workbench-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-workbench-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const root = path.join(dir, 'repo');
   fs.mkdirSync(path.join(root, 'src/alpha'), { recursive: true });
@@ -217,7 +217,7 @@ test('prepared workbench localizes, copies first-screen evidence, keeps comparis
   assert.match(await run('window.__copied'), /does not determine runtime dispatch/);
 
   // An HTTP refusal is not a reason to silently hand out an older offline task.
-  await run("window.__archifyBuildTask=async()=>{throw Object.assign(new Error('claim changed'),{status:409});};window.__copied='';document.querySelector('.priority-card .quick-copy').click()");
+  await run("window.__blueprintLensBuildTask=async()=>{throw Object.assign(new Error('claim changed'),{status:409});};window.__copied='';document.querySelector('.priority-card .quick-copy').click()");
   await run("new Promise((resolve,reject)=>{const deadline=Date.now()+3000;const poll=()=>document.querySelector('.priority-card .handoff-status').textContent.includes('claim changed')?resolve():Date.now()>deadline?reject(new Error('HTTP rejection was not reported')):setTimeout(poll,20);poll();})");
   assert.equal(await run('window.__copied'), '');
   assert.match(await run("document.querySelector('.priority-card .handoff-status').textContent"), /claim changed/);
@@ -284,7 +284,7 @@ test('prepared workbench localizes, copies first-screen evidence, keeps comparis
   assert.match(await run("document.querySelector('.verify-preview').textContent"), /未再检出.*没有报告项目检查结果/s);
   await choose('.verify-checks', checks);
   await submit();
-  assert.match(await run("document.querySelector('.verify-preview').textContent"), /Archify 没有运行或独立核验这些检查。.*<img id="check-injection"> · 失败/s);
+  assert.match(await run("document.querySelector('.verify-preview').textContent"), /Blueprint Lens 没有运行或独立核验这些检查。.*<img id="check-injection"> · 失败/s);
   assert.equal(await run("Boolean(document.getElementById('check-injection'))"), false);
   const downloads = path.join(dir, 'downloads');
   fs.mkdirSync(downloads);
@@ -370,7 +370,7 @@ test('prepared workbench localizes, copies first-screen evidence, keeps comparis
   const focusFunction = file => run(`(() => {
     const atlas = JSON.parse(document.getElementById('bauify-atlas-data').textContent);
     const finding = atlas.findings.find(item => item.kind === 'function' && atlas.files[atlas.functions[item.fn][0]][0] === ${JSON.stringify(file)});
-    window.__archifyAtlas.focusFinding(finding.id);
+    window.__blueprintLensAtlas.focusFinding(finding.id);
   })()`);
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await run(`(() => {

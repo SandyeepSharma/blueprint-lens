@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Builds data.js for the 3D Atlas proof of concept from a real code-analysis run.
 //
-//   node archify/bin/archify.mjs code-analysis check <repo> --out <run-dir> [--config c.json]
+//   node blueprint-lens/bin/blueprint-lens.mjs code-analysis check <repo> --out <run-dir> [--config c.json]
 //   node experiments/atlas-3d/build-data.mjs <run-dir> <dataset-id> [display name]
 //
 // Writes data-<dataset-id>.js, which registers the dataset in
 // window.ATLAS_DATASETS; index.html lists every dataset it loads and shows
-// the one named in the URL hash (#archify, #langchain-core, ...).
+// the one named in the URL hash (#blueprint-lens, #langchain-core, ...).
 //
 // The scene draws exactly the Atlas payload: buildAtlas() from
 // overlay/atlas.mjs, called on the run's raw facts, module graph, findings and
@@ -17,7 +17,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildAtlas } from '../../archify/modules/code-analysis/overlay/atlas.mjs';
+import { buildAtlas } from '../../blueprint-lens/modules/code-analysis/overlay/atlas.mjs';
 
 const [runDir, datasetId, displayName] = process.argv.slice(2);
 if (!runDir || !datasetId || !/^[a-z0-9-]+$/.test(datasetId)) { console.error('usage: build-data.mjs <analysis-run-dir> <dataset-id: a-z 0-9 -> [display name]'); process.exit(2); }

@@ -12,11 +12,11 @@ function validate(g) {
  if(!g.nodes.length)unknown(g,'No native semantic nodes extracted');
  return g;
 }
-function archify(data,{type}) {
+function blueprintLens(data,{type}) {
  const g=graph(); const kind=data.diagram_type ?? type;
  if(type && data.diagram_type && type!==data.diagram_type)return unknown(g,'Requested type differs from source');
  const collections={architecture:['components','connections'],workflow:['nodes','edges'],dataflow:['nodes','flows'],lifecycle:['states','transitions'],sequence:['participants','messages'],erd:['entities','relationships'],class:['types','relationships'],tree:['nodes',null],timeline:['events',null],waterfall:['spans',null]};
- if(!collections[kind])return unknown(g,'Unsupported Archify diagram type');
+ if(!collections[kind])return unknown(g,'Unsupported Blueprint Lens diagram type');
  const [nk,ek]=collections[kind];
  if(!Array.isArray(data[nk]) || (ek && data[ek]!==undefined&&!Array.isArray(data[ek])))return unknown(g,'Missing or invalid native collections');
  g.nodes=data[nk].map(n=>({...n,id:n.id,label:n.label ?? n.name ?? '',type:n.type}));
@@ -28,7 +28,7 @@ function archify(data,{type}) {
  return validate(g);
 }
 export function parseSource(format,source,options={}) {
- if(format!=='archify')throw new TypeError('This comparison accepts Archify sources only');
- try {return archify(typeof source==='string'?JSON.parse(source):source,options);}
+ if(format!=='blueprint-lens')throw new TypeError('This comparison accepts Blueprint Lens sources only');
+ try {return blueprintLens(typeof source==='string'?JSON.parse(source):source,options);}
  catch(error){return {nodes:[],edges:[],status:'invalid',unknownReasons:[error.message]};}
 }

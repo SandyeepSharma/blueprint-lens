@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/user/blueprint-lens/docs/cases/explainer/p99-tail-latency.blueprint-lens.md",
+    "sha256": "edb7076ee9868383d0ff7e66443e3a89d7d445c17076ee04add0c8a17bea069f",
+    "bytes": 4251
+  },
+  "artifact": {
+    "path": "/home/user/blueprint-lens/docs/cases/explainer/p99-tail-latency.html",
+    "sha256": "9731f2372d28c872e9ee4f3559bf58e910a8b6f8048ae1bc3e0f7c97211f7d0c",
+    "bytes": 643917
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "not-run"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/user/blueprint-lens/docs/cases/explainer/p99-tail-latency.finalize.json",
+    "summaryReceipt": "/home/user/blueprint-lens/docs/cases/explainer/p99-tail-latency.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 1456,
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  }
+}

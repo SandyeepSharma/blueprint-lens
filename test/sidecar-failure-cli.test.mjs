@@ -6,15 +6,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const cli=path.join(root,'archify/bin/archify.mjs');
+const cli=path.join(root,'blueprint-lens/bin/blueprint-lens.mjs');
 function fixture(t){
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'archify-namespace-failure-'));
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'blueprint-lens-namespace-failure-'));
  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const bytes=fs.readFileSync(path.join(root,'examples/class-payments-rendered.html'));
  return {dir,bytes};
 }
 function failedReceipt(args,dir,wrapper){
- const result=spawnSync(process.execPath,wrapper?[wrapper,...args]:[cli,...args],{cwd:dir,encoding:'utf8',timeout:10000,maxBuffer:1048576,env:{...process.env,ARCHIFY_UPDATE_CHECK_DISABLED:'1'}});
+ const result=spawnSync(process.execPath,wrapper?[wrapper,...args]:[cli,...args],{cwd:dir,encoding:'utf8',timeout:10000,maxBuffer:1048576,env:{...process.env,BLUEPRINT_LENS_UPDATE_CHECK_DISABLED:'1'}});
  assert.ifError(result.error);assert.equal(result.status,1,result.stderr);
  assert.doesNotMatch(result.stderr,/\n\s+at /u);
  const receipt=JSON.parse(result.stdout);assert.equal(receipt.ok,false);
@@ -24,7 +24,7 @@ test('read-only gates report unknown provenance when namespace probing is denied
  const {dir,bytes}=fixture(t);const artifact=path.join(dir,'Locked.html');fs.writeFileSync(artifact,bytes);
  const wrapper=path.join(dir,'denied.mjs');
  fs.writeFileSync(wrapper,`import fs from 'node:fs';import path from 'node:path';import {syncBuiltinESMExports} from 'node:module';
- const open=fs.openSync;fs.openSync=(file,...args)=>{if(path.basename(String(file)).startsWith('.archify-path-semantics-')){const err=new Error('probe denied');err.code='EACCES';throw err;}return open(file,...args);};syncBuiltinESMExports();
+ const open=fs.openSync;fs.openSync=(file,...args)=>{if(path.basename(String(file)).startsWith('.blueprint-lens-path-semantics-')){const err=new Error('probe denied');err.code='EACCES';throw err;}return open(file,...args);};syncBuiltinESMExports();
  process.argv=[process.execPath,${JSON.stringify(cli)},...process.argv.slice(2)];await import(${JSON.stringify(pathToFileURL(cli).href)});`);
  for(const command of ['check','browser-check','visual-check']){
   const receipt=failedReceipt([command,artifact,'--json'],dir,wrapper);

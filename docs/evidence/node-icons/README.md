@@ -2,7 +2,7 @@
 
 Comparison base: `9b3d3f0cb930d8d2e93c66eb00f74db4974965b2`.
 The baseline uses [before.workflow.json](before.workflow.json); the candidate uses
-[holiday-planning.workflow.json](../../../archify/examples/holiday-planning.workflow.json).
+[holiday-planning.workflow.json](../../../blueprint-lens/examples/holiday-planning.workflow.json).
 The only authored differences are five `icon` fields and three existing legend-label overrides.
 Holiday dates are fixture content supplied with the reported diagram; this change does not validate calendar policy.
 
@@ -20,8 +20,8 @@ symbols and legend names; node placement and routes are unchanged.
 Reproduce the candidate from the repository root:
 
 ```sh
-node archify/bin/archify.mjs deliver workflow archify/examples/holiday-planning.workflow.json /tmp/holiday-icons.html --quality showcase --json
-ARCHIFY_CHROME="/path/to/chrome" node archify/bin/archify.mjs visual-check /tmp/holiday-icons.html --json
+node blueprint-lens/bin/blueprint-lens.mjs deliver workflow blueprint-lens/examples/holiday-planning.workflow.json /tmp/holiday-icons.html --quality showcase --json
+BLUEPRINT_LENS_CHROME="/path/to/chrome" node blueprint-lens/bin/blueprint-lens.mjs visual-check /tmp/holiday-icons.html --json
 ```
 
 For the baseline, use the recorded base checkout's CLI with `before.workflow.json`.

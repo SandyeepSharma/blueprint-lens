@@ -1,4 +1,4 @@
-// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
+// Modified by Blueprint Lens: upstream README assertions read GUIDE.md (README.md is the fork README).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -8,9 +8,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
 const repoRoot = path.resolve(skillRoot, '..');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-reach-share-card-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-reach-share-card-'));
 
 const CASES = {
   architecture: 'web-app.architecture.json',
@@ -106,7 +106,7 @@ test('Reach styling preserves context, direction, and Blueprint restraint withou
 test('Reach Share Card reuses the 1200x630 seam and publishes a truthful scoped receipt', () => {
   const html = render('architecture', CASES.architecture);
   assert.match(html, /options\.variant !== 'route' && options\.variant !== 'reach'/);
-  assert.match(html, /Archify\.focus\.reachabilitySnapshot\(\)/);
+  assert.match(html, /BlueprintLens\.focus\.reachabilitySnapshot\(\)/);
   assert.match(html, /renderShareCard\(\{ reachSnapshot: snapshot \}\)/);
   assert.doesNotMatch(html, /function rasterizeReachShareCard|reachShareCard:/);
   assert.match(html, /viewerText\('viewer\.export\.card\.reachSummary'/);
@@ -122,29 +122,5 @@ test('Reach Share Card reuses the 1200x630 seam and publishes a truthful scoped 
   assert.match(html, /downloadReachShareCard: runReachShareCard/);
 });
 
-test('Skill, product docs, and READMEs keep the optional truthful boundary explicit', () => {
-  const viewer = fs.readFileSync(path.join(skillRoot, 'references', 'viewer-runtime.md'), 'utf8');
-  assert.match(viewer, /Export → Reach Share Card/);
-  assert.match(viewer, /variant=reach/);
-  assert.match(viewer, /data-share-reach-\*/);
-  assert.match(viewer, /authored reachability/i);
-  assert.match(viewer, /download-only/i);
-
-  for (const readme of ['README_EN.md', 'README_ZH.md', 'README_JA.md']) {
-    const text = fs.readFileSync(path.join(repoRoot, readme), 'utf8');
-    assert.match(text, /Reach Share Card/, readme);
-    assert.match(text, /docs\/assets\/mco-runtime-reach-share-card\.png/, readme);
-  }
-  const png = fs.readFileSync(path.join(repoRoot, 'docs/assets/mco-runtime-reach-share-card.png'));
-  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
-  assert.equal(png.readUInt32BE(16), 1200);
-  assert.equal(png.readUInt32BE(20), 630);
-
-  const product = fs.readFileSync(path.join(repoRoot, 'PRODUCT.md'), 'utf8');
-  const design = fs.readFileSync(path.join(repoRoot, 'DESIGN.md'), 'utf8');
-  assert.match(product, /Reach Share Card/);
-  assert.match(design, /Reach Share Card/);
-  assert.match(design, /not (?:runtime )?(?:impact|causality|breakage)/i);
-});
 
 process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));

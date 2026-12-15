@@ -6,9 +6,9 @@ import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { test } from 'node:test';
-import { analyzeRepository } from '../archify/modules/code-analysis/overlay/page.mjs';
-import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs';
-const chrome=process.env.ARCHIFY_CHROME?findChrome():null;
+import { analyzeRepository } from '../blueprint-lens/modules/code-analysis/overlay/page.mjs';
+import { ChromeVisualBrowser, findChrome } from '../blueprint-lens/bin/visual-check.mjs';
+const chrome=process.env.BLUEPRINT_LENS_CHROME?findChrome():null;
 
 async function closeBrowser(browser) {
   if (browser.child.exitCode === null && browser.child.signalCode === null) {
@@ -19,8 +19,8 @@ async function closeBrowser(browser) {
   await browser.close();
 }
 
-test('native PR view keeps comparison chart visible and shares localized source/task interactions',{skip:chrome?false:'Set ARCHIFY_CHROME for PR browser acceptance.'},async t=>{
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'archify-pr-browser-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+test('native PR view keeps comparison chart visible and shares localized source/task interactions',{skip:chrome?false:'Set BLUEPRINT_LENS_CHROME for PR browser acceptance.'},async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'blueprint-lens-pr-browser-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   const roots={base:path.join(dir,'before'),head:path.join(dir,'after')};
   for(const root of Object.values(roots))fs.mkdirSync(root);
   fs.writeFileSync(path.join(roots.base,'main.mjs'),'export function run(x){return 1;}\nexport function gone(){return 1;}\n');
@@ -116,7 +116,7 @@ test('native PR view keeps comparison chart visible and shares localized source/
 });
 
 const filesBrowserOptions = {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME for PR browser acceptance.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME for PR browser acceptance.',
   timeout: 180_000,
 };
 
@@ -126,9 +126,9 @@ test('Authored diagram Atlas Files shows pinned source and restores Files on Bac
   filesBrowserOptions, t => checkPinnedFiles(t, true));
 
 async function checkPinnedFiles(t, diagram) {
-  const evidence = diagram ? undefined : process.env.ARCHIFY_PR_FILES_EVIDENCE;
-  const external = diagram ? undefined : process.env.ARCHIFY_PR_FILES_REAL_REPORT;
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-pr-files-'));
+  const evidence = diagram ? undefined : process.env.BLUEPRINT_LENS_PR_FILES_EVIDENCE;
+  const external = diagram ? undefined : process.env.BLUEPRINT_LENS_PR_FILES_REAL_REPORT;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-pr-files-'));
   const browser = new ChromeVisualBrowser(chrome);
   t.after(async () => {
     await closeBrowser(browser);
@@ -155,7 +155,7 @@ async function checkPinnedFiles(t, diagram) {
         components: [{ id: 'app', type: 'backend', label: 'App', pos: [40, 40], size: [170, 64] }],
         connections: [],
       }));
-      const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+      const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
       const rendered = spawnSync(process.execPath, [cli, 'render', 'architecture', ir, html], { encoding: 'utf8' });
       assert.equal(rendered.status, 0, rendered.stdout + rendered.stderr);
       authored = { ir, html, openAnalysis: true };

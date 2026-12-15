@@ -9,13 +9,13 @@ import { fileURLToPath } from 'node:url';
 import {
   sameLocation,
   sidecarNamespaceComponentKey,
-} from '../archify/renderers/shared/path-semantics.mjs';
-import { checkForUpdate } from '../archify/scripts/check-update.mjs';
+} from '../blueprint-lens/renderers/shared/path-semantics.mjs';
+import { checkForUpdate } from '../blueprint-lens/scripts/check-update.mjs';
 import { stageCleanSkill } from './stage-clean-skill.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const skillRoot = path.join(repoRoot, 'archify');
-const cli = path.join(skillRoot, 'bin', 'archify.mjs');
+const skillRoot = path.join(repoRoot, 'blueprint-lens');
+const cli = path.join(skillRoot, 'bin', 'blueprint-lens.mjs');
 const options = process.argv.slice(2);
 const profiles = ['--smoke', '--controlled', '--contracts-1', '--contracts-2', '--portability'];
 for (const option of options) {
@@ -38,7 +38,7 @@ function runCli(args, { timeout = 120_000 } = {}) {
   return spawnSync(process.execPath, [cli, ...args], {
     cwd: skillRoot,
     encoding: 'utf8',
-    env: { ...process.env, ARCHIFY_DIAGNOSTIC_FORMAT: 'json' },
+    env: { ...process.env, BLUEPRINT_LENS_DIAGNOSTIC_FORMAT: 'json' },
     timeout,
   });
 }
@@ -138,18 +138,18 @@ async function waitForVerifiedPreview(url, timeoutMs = 30_000) {
 }
 
 async function runControlledWindowsPathE2E() {
-  const required = process.env.ARCHIFY_REQUIRE_WINDOWS_REAL_PATHS === '1';
+  const required = process.env.BLUEPRINT_LENS_REQUIRE_WINDOWS_REAL_PATHS === '1';
   if (process.platform !== 'win32') {
-    assert.equal(required, false, 'ARCHIFY_REQUIRE_WINDOWS_REAL_PATHS=1 requires Windows');
+    assert.equal(required, false, 'BLUEPRINT_LENS_REQUIRE_WINDOWS_REAL_PATHS=1 requires Windows');
     return;
   }
   if (!required) return;
 
-  const caseRoot = requireControlledDirectory('ARCHIFY_WINDOWS_CASE_SENSITIVE_ROOT');
-  const uncRoot = requireControlledDirectory('ARCHIFY_WINDOWS_UNC_ROOT');
-  const extendedUncRoot = requireControlledDirectory('ARCHIFY_WINDOWS_EXTENDED_UNC_ROOT');
-  const eightDotThreeRoot = requireControlledDirectory('ARCHIFY_WINDOWS_8DOT3_ROOT');
-  const eightDotThreeShortRoot = requireControlledDirectory('ARCHIFY_WINDOWS_8DOT3_SHORT_ROOT');
+  const caseRoot = requireControlledDirectory('BLUEPRINT_LENS_WINDOWS_CASE_SENSITIVE_ROOT');
+  const uncRoot = requireControlledDirectory('BLUEPRINT_LENS_WINDOWS_UNC_ROOT');
+  const extendedUncRoot = requireControlledDirectory('BLUEPRINT_LENS_WINDOWS_EXTENDED_UNC_ROOT');
+  const eightDotThreeRoot = requireControlledDirectory('BLUEPRINT_LENS_WINDOWS_8DOT3_ROOT');
+  const eightDotThreeShortRoot = requireControlledDirectory('BLUEPRINT_LENS_WINDOWS_8DOT3_SHORT_ROOT');
   assert.match(uncRoot, /^\\\\[^\\]+\\[^\\]+$/u, 'ordinary UNC fixture must name a share root');
   assert.match(
     extendedUncRoot,
@@ -174,7 +174,7 @@ async function runControlledWindowsPathE2E() {
     'drive-letter case aliases must resolve to the same controlled directory',
   );
 
-  const token = `archify-windows-${process.pid}-${Date.now().toString(36)}`;
+  const token = `blueprint-lens-windows-${process.pid}-${Date.now().toString(36)}`;
   const architectureInput = path.join(skillRoot, 'examples', 'web-app.architecture.json');
   const workflowInput = path.join(skillRoot, 'examples', 'agent-tool-call.workflow.json');
   const comparisonBase = path.join(skillRoot, 'examples', 'checkout-platform.base.architecture.json');
@@ -260,17 +260,17 @@ async function runControlledWindowsPathE2E() {
     requireSuccess('repository revision discovery', revision);
     const evidenceDiagram = JSON.parse(fs.readFileSync(architectureInput, 'utf8'));
     // Modified by Blueprint Lens: record the checkout's own origin so the
-    // evidence check also passes in forks, not only in tt-a1i/archify.
+    // evidence check also passes in forks, not only in SandyeepSharma/blueprint-lens.
     const origin = spawnSync('git', ['-C', repoRoot, 'remote', 'get-url', 'origin'], { encoding: 'utf8' });
     const originUrl = origin.status === 0 && /^https:\/\/github\.com\//.test(origin.stdout.trim())
       ? origin.stdout.trim().replace(/\.git$/, '')
-      : 'https://github.com/tt-a1i/archify';
+      : 'https://github.com/SandyeepSharma/blueprint-lens';
     evidenceDiagram.meta.repository = {
       url: originUrl,
       revision: revision.stdout.trim(),
     };
     evidenceDiagram.components[0].sources = [{
-      path: 'archify/bin/archify.mjs',
+      path: 'blueprint-lens/bin/blueprint-lens.mjs',
       line: 1,
       label: 'CLI entry point',
     }];
@@ -343,7 +343,7 @@ async function runControlledWindowsPathE2E() {
     const releasePath = path.join(caseRoot, `${token}-skill-release.json`);
     fs.writeFileSync(releasePath, `${JSON.stringify(localRelease)}\n`);
     const stableManifest = fs.readFileSync(
-      path.join(repoRoot, 'docs', 'skill-updates', 'archify', 'stable.json'),
+      path.join(repoRoot, 'docs', 'skill-updates', 'blueprint-lens', 'stable.json'),
       'utf8',
     );
     const updateCache = path.win32.join(eightDotThreeShortRoot, `${token}-update-cache`);
@@ -382,8 +382,8 @@ async function runControlledWindowsPathE2E() {
     requireSuccess('ordinary UNC delivery beyond traditional MAX_PATH', ordinaryLongDelivery);
     assert.equal(JSON.parse(ordinaryLongDelivery.stdout).ok, true);
     assert.ok(fs.existsSync(ordinaryLongOutput));
-    assertNoPrivateStaging(ordinaryLongDirectory, '.archify-delivery-', ordinaryLongDelivery);
-    assertNoPrivateStaging(ordinaryLongDirectory, '.archify-provenance-', ordinaryLongDelivery);
+    assertNoPrivateStaging(ordinaryLongDirectory, '.blueprint-lens-delivery-', ordinaryLongDelivery);
+    assertNoPrivateStaging(ordinaryLongDirectory, '.blueprint-lens-provenance-', ordinaryLongDelivery);
 
     let extendedLongDirectory = extendedUncRoot;
     for (let index = 0; extendedLongDirectory.length <= 320; index += 1) {
@@ -421,7 +421,7 @@ async function runControlledWindowsPathE2E() {
       ordinaryLongVisualReceipt.sidecars.directory,
       ordinaryLongVisualReceipt.sidecars.receipt,
     )));
-    assertNoPrivateStaging(evidenceDirectory, '.archify-visual-check-');
+    assertNoPrivateStaging(evidenceDirectory, '.blueprint-lens-visual-check-');
 
     const sharedCaseEvidenceDirectory = path.win32.join(
       uncRoot,
@@ -504,7 +504,7 @@ async function runControlledWindowsPathE2E() {
     )));
 
     const previewOutput = path.win32.join(ordinaryLongDirectory, `${token}-preview.html`);
-    const { startPreview } = await import('../archify/bin/preview.mjs');
+    const { startPreview } = await import('../blueprint-lens/bin/preview.mjs');
     preview = await startPreview({
       type: 'architecture',
       input: architectureInput,
@@ -518,10 +518,10 @@ async function runControlledWindowsPathE2E() {
     assert.ok(fs.existsSync(previewOutput));
     await preview.stop();
     preview = null;
-    assertNoPrivateStaging(ordinaryLongDirectory, '.archify-preview-');
+    assertNoPrivateStaging(ordinaryLongDirectory, '.blueprint-lens-preview-');
 
     if (Number(process.versions.node.split('.')[0]) === 22) {
-      const uncArchive = path.win32.join(uncRoot, `${token}-archify.zip`);
+      const uncArchive = path.win32.join(uncRoot, `${token}-blueprint-lens.zip`);
       const bashCandidates = [
         process.env.BASH,
         'C:\\Program Files\\Git\\bin\\bash.exe',
@@ -631,7 +631,7 @@ if (options.includes('--list')) {
   console.log(JSON.stringify({ controlledPaths, groups }));
 } else {
   if (profile === '--controlled') {
-    assert.equal(process.env.ARCHIFY_REQUIRE_WINDOWS_REAL_PATHS, '1', 'The controlled profile requires native Windows path fixtures');
+    assert.equal(process.env.BLUEPRINT_LENS_REQUIRE_WINDOWS_REAL_PATHS, '1', 'The controlled profile requires native Windows path fixtures');
   }
   if (controlledPaths) await runControlledWindowsPathE2E();
 

@@ -6,7 +6,7 @@
        nodes, draws unencrypted relationships as red dashed copies, and lists
        findings. Nothing here enters canonical exports.
        ============================================================ */
-    Archify.securityOverlay = (function () {
+    BlueprintLens.securityOverlay = (function () {
       var html = document.documentElement;
       var container = document.querySelector('.diagram-container');
       var svg = container ? container.querySelector(':scope > svg') : null;
@@ -21,10 +21,10 @@
       var opener = trigger;
 
       function nodeDetails(id) {
-        return Archify.explanations && typeof Archify.explanations.details === 'function' ? Archify.explanations.details(id) : null;
+        return BlueprintLens.explanations && typeof BlueprintLens.explanations.details === 'function' ? BlueprintLens.explanations.details(id) : null;
       }
       function connectionFor(id) {
-        return Archify.connections && typeof Archify.connections.edge === 'function' ? Archify.connections.edge(id) : null;
+        return BlueprintLens.connections && typeof BlueprintLens.connections.edge === 'function' ? BlueprintLens.connections.edge(id) : null;
       }
       function classLabel(value) { return viewerText('viewer.security.class.' + value); }
       function nodesById() {
@@ -110,7 +110,7 @@
         return { byId: byId, security: security, edges: edges, plaintext: plaintext, declared: declared, findings: findings };
       }
       function hasMetadata() {
-        if (Archify.connections && typeof Archify.connections.count === 'function' && Archify.connections.count() > 0) return true;
+        if (BlueprintLens.connections && typeof BlueprintLens.connections.count === 'function' && BlueprintLens.connections.count() > 0) return true;
         var byId = nodesById();
         return Object.keys(byId).some(function (id) { return !!securityOf(id); });
       }
@@ -224,10 +224,10 @@
           button.setAttribute('data-severity', String(finding.severity));
           button.textContent = finding.text;
           button.addEventListener('click', function () {
-            if (!Archify.focus) return;
-            if (finding.edge && typeof Archify.focus.inspectRelationshipById === 'function'
-              && Archify.focus.inspectRelationshipById(finding.edge, { toggle: false })) return;
-            if (finding.node && typeof Archify.focus.set === 'function') Archify.focus.set(finding.node, { toggle: false });
+            if (!BlueprintLens.focus) return;
+            if (finding.edge && typeof BlueprintLens.focus.inspectRelationshipById === 'function'
+              && BlueprintLens.focus.inspectRelationshipById(finding.edge, { toggle: false })) return;
+            if (finding.node && typeof BlueprintLens.focus.set === 'function') BlueprintLens.focus.set(finding.node, { toggle: false });
           });
           item.appendChild(button);
           findingsRoot.appendChild(item);
@@ -238,9 +238,9 @@
         options = options || {};
         if (!svg || !panel || html.getAttribute('data-embed') === 'true') return false;
         opener = options.opener || trigger;
-        if (Archify.semanticLens && Archify.semanticLens.isOpen && Archify.semanticLens.isOpen()) Archify.semanticLens.close({ restoreFocus: false });
-        if (Archify.finder && Archify.finder.isOpen && Archify.finder.isOpen()) Archify.finder.close({ restoreFocus: false });
-        if (Archify.guide && Archify.guide.isOpen && Archify.guide.isOpen()) Archify.guide.close({ restoreFocus: false });
+        if (BlueprintLens.semanticLens && BlueprintLens.semanticLens.isOpen && BlueprintLens.semanticLens.isOpen()) BlueprintLens.semanticLens.close({ restoreFocus: false });
+        if (BlueprintLens.finder && BlueprintLens.finder.isOpen && BlueprintLens.finder.isOpen()) BlueprintLens.finder.close({ restoreFocus: false });
+        if (BlueprintLens.guide && BlueprintLens.guide.isOpen && BlueprintLens.guide.isOpen()) BlueprintLens.guide.close({ restoreFocus: false });
         var result = analyze();
         renderOverlay(result);
         renderFindings(result);

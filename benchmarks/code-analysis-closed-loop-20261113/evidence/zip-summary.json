@@ -129,13 +129,13 @@
           "from": "cli",
           "to": "analysis",
           "weight": 1,
-          "sample": "bin/archify.mjs:7287"
+          "sample": "bin/blueprint-lens.mjs:7287"
         },
         {
           "from": "cli",
           "to": "story",
           "weight": 16,
-          "sample": "bin/archify.mjs:2427"
+          "sample": "bin/blueprint-lens.mjs:2427"
         },
         {
           "from": "renderers",

@@ -34,11 +34,11 @@ function fixture(t) {
   const base = path.join(root, 'base');
   const candidate = path.join(root, 'candidate');
   const corpus = path.join(root, 'corpus');
-  write(path.join(base, 'archify/variant.txt'), 'original');
-  write(path.join(base, 'archify/warning.txt'), 'warning/original');
-  write(path.join(base, 'archify/bin/archify.mjs'), `
+  write(path.join(base, 'blueprint-lens/variant.txt'), 'original');
+  write(path.join(base, 'blueprint-lens/warning.txt'), 'warning/original');
+  write(path.join(base, 'blueprint-lens/bin/blueprint-lens.mjs'), `
     import fs from 'node:fs';
-    if (process.env.ARCHIFY_UPDATE_CHECK_DISABLED !== '1') process.exit(3);
+    if (process.env.BLUEPRINT_LENS_UPDATE_CHECK_DISABLED !== '1') process.exit(3);
     const [command, type, input, output] = process.argv.slice(2);
     if (command === 'finalize' && !process.argv.includes('--browser-check')) process.exit(3);
     const diagram = JSON.parse(fs.readFileSync(input, 'utf8'));
@@ -67,7 +67,7 @@ function fixture(t) {
       console.log(JSON.stringify({ ok: true, status: 'pass', gates: { check: 'pass', 'browser-check': 'pass' } }));
     }
   `);
-  write(path.join(base, 'archify/scripts/check-render-output.mjs'), `
+  write(path.join(base, 'blueprint-lens/scripts/check-render-output.mjs'), `
     import fs from 'node:fs';
     const html = fs.readFileSync(process.argv[2], 'utf8');
     const routes = Number(html.match(/data-routes="(\\d+)"/)[1]);
@@ -87,7 +87,7 @@ function worktrees(root) {
 }
 
 function temporaryEntries() {
-  return fs.readdirSync(os.tmpdir()).filter(name => /^archify-replay-/.test(name)).sort();
+  return fs.readdirSync(os.tmpdir()).filter(name => /^blueprint-lens-replay-/.test(name)).sort();
 }
 
 function options(base, candidate, corpus, extra = {}) {
@@ -112,7 +112,7 @@ test('identical directory and Git-ref replays preserve rejections, skips and cle
   assert.deepEqual(directory.report.skipped.map(entry => entry.reason), [
     'not-a-diagram: missing or unknown diagram_type', 'not-a-diagram: missing or unknown diagram_type',
   ]);
-  assert.equal(fs.existsSync(path.join(candidate, 'archify/variant.txt')), true);
+  assert.equal(fs.existsSync(path.join(candidate, 'blueprint-lens/variant.txt')), true);
 
   const git = args => execFileSync('git', args, { cwd: base, encoding: 'utf8' });
   git(['init', '-q']); git(['config', 'user.name', 'Test']); git(['config', 'user.email', 'test@example.invalid']);
@@ -135,7 +135,7 @@ test('identical directory and Git-ref replays preserve rejections, skips and cle
 
 test('changed bytes and metrics fail closed, while allow-diffs and reports remain accurate', async t => {
   const { root, base, candidate, corpus } = fixture(t);
-  write(path.join(candidate, 'archify/variant.txt'), 'changed');
+  write(path.join(candidate, 'blueprint-lens/variant.txt'), 'changed');
   const json = path.join(root, 'reports/replay.json');
   const markdown = path.join(root, 'reports/replay.md');
   const result = await runReplay(options(base, candidate, corpus, { json, markdown }), { repoRoot: base });
@@ -174,7 +174,7 @@ test('changed bytes and metrics fail closed, while allow-diffs and reports remai
 
 test('diagnostic-only warning changes are reported even when bytes and metrics match', async t => {
   const { root, base, candidate, corpus } = fixture(t);
-  write(path.join(candidate, 'archify/warning.txt'), 'warning/changed');
+  write(path.join(candidate, 'blueprint-lens/warning.txt'), 'warning/changed');
   const result = await runReplay(options(base, candidate, path.join(corpus, 'a.architecture.json')), { repoRoot: base });
   assert.equal(result.exitCode, 1);
   assert.equal(result.report.summary.changed, 1);
@@ -188,7 +188,7 @@ test('diagnostic-only warning changes are reported even when bytes and metrics m
 
 test('allow-diffs never hides execution errors', async t => {
   const { base, candidate, corpus } = fixture(t);
-  write(path.join(candidate, 'archify/bin/archify.mjs'), 'process.exit(0);\n');
+  write(path.join(candidate, 'blueprint-lens/bin/blueprint-lens.mjs'), 'process.exit(0);\n');
   const result = await runReplay(options(base, candidate, path.join(corpus, 'a.architecture.json')), { repoRoot: base });
   assert.equal(result.exitCode, 1);
   assert.equal(result.report.summary.error, 1);
@@ -202,12 +202,12 @@ test('allow-diffs never hides execution errors', async t => {
 test('missing checker evidence and silent render failures are replay errors', async t => {
   const { base, candidate, corpus } = fixture(t);
   const input = path.join(corpus, 'a.architecture.json');
-  write(path.join(candidate, 'archify/scripts/check-render-output.mjs'), 'process.exitCode = 0;\n');
+  write(path.join(candidate, 'blueprint-lens/scripts/check-render-output.mjs'), 'process.exitCode = 0;\n');
   const missingCheck = await runReplay(options(base, candidate, input), { repoRoot: base });
   assert.equal(missingCheck.exitCode, 1);
   assert.match(missingCheck.report.results[0].candidate.error, /check-render-output.*valid JSON/);
 
-  write(path.join(candidate, 'archify/bin/archify.mjs'), 'process.exitCode = 1;\n');
+  write(path.join(candidate, 'blueprint-lens/bin/blueprint-lens.mjs'), 'process.exitCode = 1;\n');
   const silentRender = await runReplay(options(candidate, candidate, input), { repoRoot: base });
   assert.equal(silentRender.exitCode, 1);
   assert.equal(silentRender.report.summary.error, 1);
@@ -217,7 +217,7 @@ test('missing checker evidence and silent render failures are replay errors', as
 test('finalize compares rejection stages and fails when browser verification is skipped', async t => {
   const { base, candidate, corpus } = fixture(t);
   const input = path.join(corpus, 'invalid.architecture.json');
-  const runtime = path.join(candidate, 'archify/bin/archify.mjs');
+  const runtime = path.join(candidate, 'blueprint-lens/bin/blueprint-lens.mjs');
   write(runtime, `
     console.log(JSON.stringify({ ok: false, status: 'fail', failedStage: 'validate', diagnostics: [{ code: 'invalid/fixture' }] }));
     process.exitCode = 1;
@@ -264,7 +264,7 @@ test('type filters, limits, invalid arguments and unavailable sources fail close
   await assert.rejects(runReplay(options('--evil', candidate, corpus), { repoRoot: base }), /Invalid base Git ref/);
   const notRuntime = path.join(root, 'not-runtime');
   fs.mkdirSync(notRuntime);
-  await assert.rejects(runReplay(options(notRuntime, candidate, corpus), { repoRoot: base }), /does not contain archify\/bin\/archify\.mjs/);
+  await assert.rejects(runReplay(options(notRuntime, candidate, corpus), { repoRoot: base }), /does not contain blueprint-lens\/bin\/blueprint-lens\.mjs/);
   for (const args of [['--base', 'not-a-ref'], ['--types', 'unknown']]) {
     const cli = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
     assert.equal(cli.status, 1);
@@ -285,7 +285,7 @@ test('failed ref resolution, checkout and interrupted commands clean their own w
 
   if (process.platform !== 'win32') {
     const lateWrite = path.join(candidate, 'stalled-command-finished');
-    write(path.join(candidate, 'archify/bin/archify.mjs'), `
+    write(path.join(candidate, 'blueprint-lens/bin/blueprint-lens.mjs'), `
       import fs from 'node:fs';
       process.kill(process.ppid, process.env.REPLAY_TEST_SIGNAL);
       if (process.env.REPLAY_TEST_SIGNAL === 'SIGTERM') {
@@ -316,8 +316,8 @@ test('failed ref resolution, checkout and interrupted commands clean their own w
 
 test('large renderer warnings and checker or finalize JSON survive pipe capture', async t => {
   const { base, candidate, corpus } = fixture(t);
-  for (const [file, stream] of [['archify/bin/archify.mjs', "process.argv[2] === 'finalize' ? process.stdout : process.stderr"],
-    ['archify/scripts/check-render-output.mjs', 'process.stdout']]) {
+  for (const [file, stream] of [['blueprint-lens/bin/blueprint-lens.mjs', "process.argv[2] === 'finalize' ? process.stdout : process.stderr"],
+    ['blueprint-lens/scripts/check-render-output.mjs', 'process.stdout']]) {
     const target = path.join(candidate, file);
     write(target, `(${stream}).write(' '.repeat(1024 * 1024 + 1));\n${fs.readFileSync(target, 'utf8')}`);
   }
@@ -344,7 +344,7 @@ test('browser-check mode consumes finalize receipts and the CLI help exits zero'
 });
 
 test('real architecture and explainer artifacts replay byte-identically without a browser', async () => {
-  const examples = path.join(repoRoot, 'archify/examples');
+  const examples = path.join(repoRoot, 'blueprint-lens/examples');
   const corpus = ['web-app.architecture.json', 'delivery.explainer.json'].map(file => path.join(examples, file));
   const beforeTemporary = temporaryEntries();
   const result = await runReplay(options(repoRoot, repoRoot, corpus), { repoRoot });
@@ -383,7 +383,7 @@ test('replay guards filtered corpus files, isolates finalize inputs, tracks reje
 
   // Plain-text render stderr + --repo-root forwarding + rejected artifact/metric diff detection.
   for (const [side, variant] of [[f.base, 'base-v1'], [f.candidate, 'cand-v2']]) {
-    write(path.join(side, 'archify/bin/archify.mjs'), `
+    write(path.join(side, 'blueprint-lens/bin/blueprint-lens.mjs'), `
       import fs from 'node:fs';
       const [command, , input, output] = process.argv.slice(2);
       const rootFlag = process.argv.indexOf('--repo-root');
@@ -400,7 +400,7 @@ test('replay guards filtered corpus files, isolates finalize inputs, tracks reje
       fs.writeFileSync(output, '<!doctype html><div class="diagram-container"><svg><text>${variant}</text></svg></div>');
       console.error('plain-text informational warning');
     `);
-    write(path.join(side, 'archify/scripts/check-render-output.mjs'), `
+    write(path.join(side, 'blueprint-lens/scripts/check-render-output.mjs'), `
       console.log(JSON.stringify({ ok: false, checks: [{ name: 'legend_clearance', ok: false }], diagnostics: [{ code: 'check/legend_clearance' }], composition: { metrics: { properCrossings: ${variant === 'base-v1' ? 1 : 2} } } }));
       process.exit(1);
     `);

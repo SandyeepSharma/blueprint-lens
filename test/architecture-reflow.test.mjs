@@ -5,12 +5,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { normalizeRoutePoints, properSegmentIntersection } from '../archify/renderers/shared/geometry.mjs';
+import { normalizeRoutePoints, properSegmentIntersection } from '../blueprint-lens/renderers/shared/geometry.mjs';
 
-const renderer = fileURLToPath(new URL('../archify/renderers/architecture/render-architecture.mjs', import.meta.url));
+const renderer = fileURLToPath(new URL('../blueprint-lens/renderers/architecture/render-architecture.mjs', import.meta.url));
 
 function render(t, components, connections) {
-  const directory = mkdtempSync(join(tmpdir(), 'archify-reflow-'));
+  const directory = mkdtempSync(join(tmpdir(), 'blueprint-lens-reflow-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const input = join(directory, 'input.json');
   writeFileSync(input, JSON.stringify({

@@ -5,17 +5,17 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { routeStrokeWidth } from '../archify/renderers/architecture/routing.mjs';
-import { rectsOverlap, roundedPathSegments } from '../archify/renderers/shared/geometry.mjs';
-import { drawnPathRectClearance, prepareCrossingPath } from '../archify/renderers/shared/route-crossings.mjs';
-import { applyRepairChanges } from '../archify/renderers/shared/reference-repair.mjs';
+import { routeStrokeWidth } from '../blueprint-lens/renderers/architecture/routing.mjs';
+import { rectsOverlap, roundedPathSegments } from '../blueprint-lens/renderers/shared/geometry.mjs';
+import { drawnPathRectClearance, prepareCrossingPath } from '../blueprint-lens/renderers/shared/route-crossings.mjs';
+import { applyRepairChanges } from '../blueprint-lens/renderers/shared/reference-repair.mjs';
 import { failedDiagnostic, showcase } from './helpers/showcase-validation.mjs';
 import { applyVerifiedRepair } from './helpers/scene-repairs.mjs';
-import { inlineDiagramDiagnostic } from '../archify/explainer/diagrams.mjs';
-import { checkRenderOutputHtml } from '../archify/scripts/check-render-output.mjs';
+import { inlineDiagramDiagnostic } from '../blueprint-lens/explainer/diagrams.mjs';
+import { checkRenderOutputHtml } from '../blueprint-lens/scripts/check-render-output.mjs';
 
-const root = fileURLToPath(new URL('../archify/', import.meta.url));
-const cli = path.join(root, 'bin/archify.mjs');
+const root = fileURLToPath(new URL('../blueprint-lens/', import.meta.url));
+const cli = path.join(root, 'bin/blueprint-lens.mjs');
 const renderer = path.join(root, 'renderers/architecture/render-architecture.mjs');
 
 function showcaseArchitecture(t) {
@@ -23,7 +23,7 @@ function showcaseArchitecture(t) {
     const output = path.join(cwd, 'rendered.html');
     const result = spawnSync(process.execPath, [renderer, input, output], {
       cwd, encoding: 'utf8', env: {
-        ...process.env, ARCHIFY_QUALITY_PROFILE: quality, ARCHIFY_DIAGNOSTIC_FORMAT: 'json', NODE_NO_WARNINGS: '1',
+        ...process.env, BLUEPRINT_LENS_QUALITY_PROFILE: quality, BLUEPRINT_LENS_DIAGNOSTIC_FORMAT: 'json', NODE_NO_WARNINGS: '1',
       },
     });
     assert.ifError(result.error);
@@ -49,7 +49,7 @@ function positionSuggestions(diagnostic) {
 
 test('Architecture matches connection and boundary member typos before ranking, then verifies the complete scene', t => {
   const validate = showcaseArchitecture(t);
-  const good = JSON.parse(fs.readFileSync(new URL('../archify/examples/web-app.architecture.json', import.meta.url), 'utf8'));
+  const good = JSON.parse(fs.readFileSync(new URL('../blueprint-lens/examples/web-app.architecture.json', import.meta.url), 'utf8'));
   assert.equal(validate(good).ok, true);
   for (const [field, typo, id] of [['from', 'usersx', 'users'], ['to', 'cdnx', 'cdn']]) {
     const draft = structuredClone(good);
@@ -133,7 +133,7 @@ test('Architecture withholds endpoint repairs that leave an authored label detac
 // fields the authoring contract tells agents to consume, and prove the offered
 // repairs clear the diagnostics they belong to.
 function setup(t, components, viewBox = [640, 360]) {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-component-diagnostics-'));
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-component-diagnostics-'));
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
   const input = path.join(cwd, 'source.json');
   const diagram = {
@@ -246,7 +246,7 @@ test('Architecture verifies an authored size for each isolated overflowing row',
 
 test('Architecture keeps the full label in a card when widening would cut a frame', t => {
   const validate = showcaseArchitecture(t);
-  const diagram = JSON.parse(fs.readFileSync(new URL('../archify/examples/web-app.architecture.json', import.meta.url)));
+  const diagram = JSON.parse(fs.readFileSync(new URL('../blueprint-lens/examples/web-app.architecture.json', import.meta.url)));
   const auth = diagram.components[1];
   const label = 'Quarterly Cross-Regional Compliance Reconciliation And Settlement Orchestration Service';
   auth.label = label;
@@ -407,7 +407,7 @@ test('renderer geometry diagnostics point to the field on the last declared comp
     diagram.components[1] = { ...component, [field]: value };
     fs.writeFileSync(input, JSON.stringify(diagram).replace('"non-finite"', '1e400'));
     const result = spawnSync(process.execPath, ['--loader', loader, renderer, input], {
-      cwd, encoding: 'utf8', env: { ...process.env, ARCHIFY_DIAGNOSTIC_FORMAT: 'json', NODE_NO_WARNINGS: '1' },
+      cwd, encoding: 'utf8', env: { ...process.env, BLUEPRINT_LENS_DIAGNOSTIC_FORMAT: 'json', NODE_NO_WARNINGS: '1' },
     });
     assert.equal(result.status, 1, result.stderr);
     const issue = failedDiagnostic(JSON.parse(result.stderr), code);

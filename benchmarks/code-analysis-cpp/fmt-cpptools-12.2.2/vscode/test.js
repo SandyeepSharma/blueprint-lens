@@ -9,16 +9,16 @@ const normalize = (locations, root) => (locations || []).map(location => {
   return { file: path.relative(root, uri.fsPath).replaceAll(path.sep, '/'), line: range.start.line + 1 };
 });
 const includesExpected = (row, locations) => {
-  const target = row.archify.target;
+  const target = row['blueprint-lens'].target;
   return locations.some(item => item.file === target.file
     && (row.category === 'include' || item.line === target.line));
 };
 
 exports.run = async () => {
-  const root = process.env.ARCHIFY_FMT_ROOT;
-  const database = process.env.ARCHIFY_FMT_CDB;
-  const output = process.env.ARCHIFY_FMT_CPPTOOLS_OUTPUT;
-  const input = JSON.parse(fs.readFileSync(process.env.ARCHIFY_FMT_COMPARISON, 'utf8'));
+  const root = process.env.BLUEPRINT_LENS_FMT_ROOT;
+  const database = process.env.BLUEPRINT_LENS_FMT_CDB;
+  const output = process.env.BLUEPRINT_LENS_FMT_CPPTOOLS_OUTPUT;
+  const input = JSON.parse(fs.readFileSync(process.env.BLUEPRINT_LENS_FMT_COMPARISON, 'utf8'));
   const report = { referenceSourceCommit: input.sourceCommit, vscode: vscode.version,
     cpptools: null,
     selectedDatabaseSha256: createHash('sha256').update(fs.readFileSync(database)).digest('hex'),
@@ -32,8 +32,8 @@ exports.run = async () => {
     const settings = vscode.workspace.getConfiguration('C_Cpp');
     await settings.update('default.compileCommands', database, vscode.ConfigurationTarget.Global);
     await settings.update('intelliSenseEngine', 'default', vscode.ConfigurationTarget.Global);
-    await settings.update('intelliSenseCachePath', path.join(process.env.ARCHIFY_FMT_PROFILE, 'cpp-cache'), vscode.ConfigurationTarget.Global);
-    await settings.update('default.browse.databaseFilename', path.join(process.env.ARCHIFY_FMT_PROFILE, 'browse.db'), vscode.ConfigurationTarget.Global);
+    await settings.update('intelliSenseCachePath', path.join(process.env.BLUEPRINT_LENS_FMT_PROFILE, 'cpp-cache'), vscode.ConfigurationTarget.Global);
+    await settings.update('default.browse.databaseFilename', path.join(process.env.BLUEPRINT_LENS_FMT_PROFILE, 'browse.db'), vscode.ConfigurationTarget.Global);
     const extension = vscode.extensions.getExtension('ms-vscode.cpptools');
     if (!extension) throw Error('Microsoft C/C++ extension is unavailable');
     report.cpptools = extension.packageJSON.version;

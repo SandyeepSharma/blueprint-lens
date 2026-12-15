@@ -1,4 +1,4 @@
-import { ChromeVisualBrowser } from '../../archify/bin/visual-check.mjs';
+import { ChromeVisualBrowser } from '../../blueprint-lens/bin/visual-check.mjs';
 
 // A new incognito context gives each visual check its own storage, cache and
 // page while avoiding a Chrome process launch for every matrix entry.

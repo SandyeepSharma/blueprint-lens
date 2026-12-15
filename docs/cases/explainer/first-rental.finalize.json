@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "startedAt": "2026-12-15T02:34:50.269Z",
+  "specification": {
+    "path": "/home/user/blueprint-lens/docs/cases/explainer/first-rental.blueprint-lens.md",
+    "sha256": "8c9dd2938943bb0d94a0c27552ae31a16f073461d450770cc11c132ea633f9ec",
+    "bytes": 4589
+  },
+  "artifact": {
+    "path": "/home/user/blueprint-lens/docs/cases/explainer/first-rental.html",
+    "sha256": "6ffd9d13a15a99014867a6366fe6d9ac2c6054ca275207e097e21a2b59e8f682",
+    "bytes": 652676
+  },
+  "stages": {
+    "browser-check": {
+      "status": "not-run",
+      "execution": "not-requested"
+    },
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "/opt/node22/bin/node",
+        "/home/user/blueprint-lens/blueprint-lens/bin/blueprint-lens.mjs",
+        "deliver",
+        "explainer",
+        "/home/user/blueprint-lens/docs/cases/explainer/first-rental.blueprint-lens.md",
+        "/home/user/blueprint-lens/docs/cases/explainer/first-rental.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "8c9dd2938943bb0d94a0c27552ae31a16f073461d450770cc11c132ea633f9ec",
+          "bytes": 4589
+        },
+        "validation": {
+          "checksPassed": 5,
+          "checkCount": 5,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 755,
+      "command": [
+        "/opt/node22/bin/node",
+        "/home/user/blueprint-lens/blueprint-lens/bin/blueprint-lens.mjs",
+        "deliver",
+        "explainer",
+        "/home/user/blueprint-lens/docs/cases/explainer/first-rental.blueprint-lens.md",
+        "/home/user/blueprint-lens/docs/cases/explainer/first-rental.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "c2d09fe0-1539-40a5-8bd0-a0ea51c7572b",
+        "ok": true,
+        "command": "deliver",
+        "type": "explainer",
+        "input": "/home/user/blueprint-lens/docs/cases/explainer/first-rental.blueprint-lens.md",
+        "output": "/home/user/blueprint-lens/docs/cases/explainer/first-rental.html",
+        "explainer": {
+          "preparedSha256": "0c0aacf16aea64fd3cb28e3219e964379ed8aae5fe951bc50b7dc101193ff6dd",
+          "dependencies": [
+            {
+              "kind": "diagram-spec",
+              "id": "rent-flow",
+              "inline": true,
+              "sha256": "dda519bf0fcb5b316b87537eb66c792db708ab8a3436eedc36efa9af9698c4aa",
+              "bytes": 1711
+            }
+          ]
+        },
+        "specification": {
+          "sha256": "8c9dd2938943bb0d94a0c27552ae31a16f073461d450770cc11c132ea633f9ec",
+          "bytes": 4589
+        },
+        "artifact": {
+          "sha256": "6ffd9d13a15a99014867a6366fe6d9ac2c6054ca275207e097e21a2b59e8f682",
+          "bytes": 652676
+        },
+        "validation": {
+          "checksPassed": 5,
+          "checkCount": 5,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 304,
+      "command": [
+        "/opt/node22/bin/node",
+        "/home/user/blueprint-lens/blueprint-lens/bin/blueprint-lens.mjs",
+        "check",
+        "/home/user/blueprint-lens/docs/cases/explainer/first-rental.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "/home/user/blueprint-lens/docs/cases/explainer/first-rental.html",
+        "family": "explainer",
+        "artifact": {
+          "sha256": "6ffd9d13a15a99014867a6366fe6d9ac2c6054ca275207e097e21a2b59e8f682",
+          "bytes": 652676
+        },
+        "checks": [
+          {
+            "name": "explainer_structure",
+            "ok": true,
+            "details": [
+              "46 unique DOM IDs"
+            ]
+          },
+          {
+            "name": "explainer_payload_identity",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "explainer_dependencies",
+            "ok": true,
+            "details": [
+              "1 frozen dependencies"
+            ]
+          },
+          {
+            "name": "explainer_native_diagrams",
+            "ok": true,
+            "details": [
+              "rent-flow: pass"
+            ]
+          },
+          {
+            "name": "explainer_caption_targets",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "diagnostics": [],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "issues": [],
+          "nativeDiagrams": [
+            {
+              "id": "rent-flow",
+              "receipt": {
+                "ok": true,
+                "file": "<explainer:rent-flow>",
+                "artifact": {
+                  "sha256": "03caf575529e96dd09a86dac40e63d89b2ea7627e27ef706a9d9dbd7731ae807",
+                  "bytes": 978036
+                },
+                "checks": [
+                  {
+                    "name": "single_svg",
+                    "ok": true,
+                    "details": [
+                      "found 1 <svg> block(s)"
+                    ]
+                  },
+                  {
+                    "name": "finite_svg",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "orthogonal_arrows",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "label_route_clearance",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "relationship_crossings",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "relationship_corridors",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "container_border_runs",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "route_rhythm",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "legend_clearance",
+                    "ok": true,
+                    "details": []
+                  }
+                ],
+                "composition": {
+                  "schemaVersion": 1,
+                  "profile": "showcase",
+                  "status": "pass",
+                  "summary": {
+                    "errors": 0,
+                    "warnings": 0
+                  },
+                  "metrics": {
+                    "properCrossings": 0,
+                    "resolvedCrossovers": 0,
+                    "ambiguousCorridors": 0,
+                    "arrowheadCollisions": 0,
+                    "containerBorderRuns": 0,
+                    "labelRouteClearanceIssues": 0,
+                    "labelCanvasOverflowIssues": 0,
+                    "minLabelRouteClearance": 59,
+                    "desktopReadabilityIssues": 0,
+                    "viewportHeightIssues": 0,
+                    "minProjectedNodeTextPx": 8,
+                    "maxBends": 0,
+                    "routesOverSuggestedBends": 0,
+                    "maxStretch": 1,
+                    "routesOverSuggestedStretch": 0,
+                    "minSegmentPx": 8,
+                    "minInteriorSegmentPx": null,
+                    "shortSegmentCount": 1,
+                    "shortEndpointSegmentCount": 1,
+                    "shortInteriorSegmentCount": 0,
+                    "microSegmentCount": 0
+                  },
+                  "suggestedLimits": {
+                    "bendsPerRelationship": 2,
+                    "stretch": 1.35,
+                    "segmentPx": 16,
+                    "microSegmentPx": 8
+                  },
+                  "routeReview": {
+                    "crossings": [],
+                    "detours": []
+                  },
+                  "leadingSpace": {
+                    "measured": false,
+                    "reviewSuggested": false
+                  },
+                  "desktopReadability": {
+                    "budgetBasis": "legacy-930",
+                    "readerContract": "declared-wide-v1",
+                    "availableDiagramWidth": 930,
+                    "actualBudgetPx": 930,
+                    "limit": "legacy",
+                    "requestedTargetPx": null,
+                    "requestedTargetMet": null,
+                    "hardFloorPx": 6,
+                    "hardFloorMet": true,
+                    "minimumOwner": {
+                      "kind": "edge",
+                      "id": "ok-to-terms-1",
+                      "from": "ok",
+                      "to": "terms"
+                    },
+                    "minimumSourceTextPx": 8,
+                    "minimumProjectedTextPx": 8,
+                    "semanticTextCount": 9
+                  },
+                  "issues": []
+                }
+              }
+            }
+          ]
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "c2d09fe0-1539-40a5-8bd0-a0ea51c7572b"
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  },
+  "diagnostics": [],
+  "evidence": {
+    "receipt": "/home/user/blueprint-lens/docs/cases/explainer/first-rental.finalize.json",
+    "summaryReceipt": "/home/user/blueprint-lens/docs/cases/explainer/first-rental.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "finishedAt": "2026-12-15T02:34:51.885Z",
+  "durationMs": 1615,
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "cache-valid"
+  }
+}

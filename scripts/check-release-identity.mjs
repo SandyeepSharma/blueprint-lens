@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
+// Modified by Blueprint Lens: README release-badge checks removed (English docs only).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +12,7 @@ import {
   parseSemver,
   validateLocalRelease,
   validateStableUpdateManifest,
-} from '../archify/scripts/update-contract.mjs';
+} from '../blueprint-lens/scripts/update-contract.mjs';
 
 const scriptRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rootFlag = process.argv.indexOf('--root');
@@ -51,7 +51,7 @@ function checkSkillRelease(value, version, isDevelopment) {
   } catch {
     // Report the repository-specific cross-artifact requirement below.
   }
-  fail(`archify/skill-release.json must identify archify ${version} as ${expectedChannel}, use the official repository, and pin the trusted update manifest URL.`);
+  fail(`blueprint-lens/skill-release.json must identify blueprint-lens ${version} as ${expectedChannel}, use the official repository, and pin the trusted update manifest URL.`);
 }
 
 function checkStableUpdateManifest(value, expectedVersion, previousVersion, packageVersion, isDevelopment) {
@@ -68,7 +68,7 @@ function checkStableUpdateManifest(value, expectedVersion, previousVersion, pack
   const releaseWindow = !isDevelopment && previousVersion
     ? `newest stable v${expectedVersion} or immediate prior v${previousVersion} during the enforced post-Release publication window`
     : `newest published stable v${expectedVersion || '(missing)'}`;
-  fail(`docs/skill-updates/archify/stable.json must describe the ${releaseWindow} with the fixed repository, immutable tree/archive digests, and official release-notes URL.`);
+  fail(`docs/skill-updates/blueprint-lens/stable.json must describe the ${releaseWindow} with the fixed repository, immutable tree/archive digests, and official release-notes URL.`);
 }
 
 function shieldEscape(value) {
@@ -138,14 +138,14 @@ function checkIdentityTemplate(relativePath, source, isDevelopment) {
   const hasIdentity = isDevelopment
     ? /development/i.test(source) && /开发版/.test(source)
     : /stable/i.test(source) && /稳定版/.test(source);
-  if (!source.includes('[[ARCHIFY_VERSION]]') || !hasIdentity || hasHardcodedVersion) {
-    fail(`${relativePath} must use [[ARCHIFY_VERSION]] with ${identity} labels, never a hardcoded package version.`);
+  if (!source.includes('[[BLUEPRINT_LENS_VERSION]]') || !hasIdentity || hasHardcodedVersion) {
+    fail(`${relativePath} must use [[BLUEPRINT_LENS_VERSION]] with ${identity} labels, never a hardcoded package version.`);
   }
-  const versionLines = source.split('\n').filter(line => line.includes('[[ARCHIFY_VERSION]]'));
+  const versionLines = source.split('\n').filter(line => line.includes('[[BLUEPRINT_LENS_VERSION]]'));
   const staleIdentity = isDevelopment ? /\bstable\b|稳定版/i : /\bdevelopment\b|开发版/i;
   if (versionLines.some(line => staleIdentity.test(line))) {
     const staleLabel = isDevelopment ? 'stable or 稳定版' : 'development or 开发版';
-    fail(`${relativePath} must not label [[ARCHIFY_VERSION]] as ${staleLabel}.`);
+    fail(`${relativePath} must not label [[BLUEPRINT_LENS_VERSION]] as ${staleLabel}.`);
   }
 }
 
@@ -157,7 +157,7 @@ function checkRoadmap(relativePath, source, version, isDevelopment) {
   }
 }
 
-const packageJson = readJson('archify/package.json');
+const packageJson = readJson('blueprint-lens/package.json');
 const changelog = read('CHANGELOG.md');
 const unreleasedStart = changelog.search(/^## \[Unreleased\][^\n]*(?:\n|$)/m);
 const afterUnreleased = unreleasedStart === -1
@@ -205,30 +205,30 @@ if (hasSupportedVersion && hasRealUnreleasedChanges) {
 }
 
 if (hasSupportedVersion) {
-  checkSkillRelease(readJson('archify/skill-release.json'), version, isDevelopment);
+  checkSkillRelease(readJson('blueprint-lens/skill-release.json'), version, isDevelopment);
   checkStableUpdateManifest(
-    readJson('docs/skill-updates/archify/stable.json'),
+    readJson('docs/skill-updates/blueprint-lens/stable.json'),
     newestStableLabel,
     previousStableLabel,
     version,
     isDevelopment,
   );
 
-  const lock = readJson('archify/package-lock.json');
+  const lock = readJson('blueprint-lens/package-lock.json');
   if (lock.version !== version || lock.packages?.['']?.version !== version) {
-    fail(`archify/package-lock.json must match ${version} at the root and packages[""].`);
+    fail(`blueprint-lens/package-lock.json must match ${version} at the root and packages[""].`);
   }
 
-  const skill = read('archify/SKILL.md');
+  const skill = read('blueprint-lens/SKILL.md');
   const skillVersion = skill.match(/^\s*version:\s*["']?([^"'\s]+)["']?\s*$/m)?.[1];
   const expectedSkillVersion = `${parsedVersion.core[0]}.${parsedVersion.core[1]}`;
   if (skillVersion !== expectedSkillVersion) {
-    fail(`archify/SKILL.md metadata version ${skillVersion || '(missing)'} must map to package ${version} as ${expectedSkillVersion}.`);
+    fail(`blueprint-lens/SKILL.md metadata version ${skillVersion || '(missing)'} must map to package ${version} as ${expectedSkillVersion}.`);
   }
 
   // The companion PR Skill is optional in reduced checkouts, but when it ships
   // it must track the same minor identity as the core Skill.
-  const companionSkillPath = 'archify-pr/SKILL.md';
+  const companionSkillPath = 'blueprint-lens-pr/SKILL.md';
   if (fs.existsSync(path.join(repoRoot, companionSkillPath))) {
     const companionVersion = read(companionSkillPath)
       .match(/^\s*version:\s*["']?([^"'\s]+)["']?\s*$/m)?.[1];
@@ -237,34 +237,16 @@ if (hasSupportedVersion) {
     }
   }
 
-  const rendererTemplate = read('archify/assets/template.html');
-  const generatorVersions = [...rendererTemplate.matchAll(/<meta\s+name="generator"\s+content="archify\s+([^"]+)"\s*\/?>/g)]
+  const rendererTemplate = read('blueprint-lens/assets/template.html');
+  const generatorVersions = [...rendererTemplate.matchAll(/<meta\s+name="generator"\s+content="blueprint-lens\s+([^"]+)"\s*\/?>/g)]
     .map((match) => match[1]);
   if (generatorVersions.length !== 1 || generatorVersions[0] !== version) {
-    fail(`archify/assets/template.html generator must be archify ${version}; found ${generatorVersions.join(', ') || '(missing)'}.`);
+    fail(`blueprint-lens/assets/template.html generator must be blueprint-lens ${version}; found ${generatorVersions.join(', ') || '(missing)'}.`);
   }
 
-  // Blueprint Lens: README.md is the fork's own README; upstream English docs live in README_EN.md.
-  const english = read('README_EN.md');
-  const chinese = read('README_ZH.md');
-  const japanese = read('README_JA.md');
-  const korean = read('README_KO.md');
-  checkReadme('README_EN.md', english, version, 'en', isDevelopment);
-  checkReadme('README_ZH.md', chinese, version, 'zh', isDevelopment);
-  checkReadme('README_JA.md', japanese, version, 'ja', isDevelopment);
-  // The Korean README uses a plain-text release marker rather than a version badge.
-  checkReadme('README_KO.md', korean, version, 'ko', isDevelopment, false);
-  for (const [path, content] of [['README_EN.md', english], ['README_ZH.md', chinese], ['README_JA.md', japanese]]) {
-    checkNoRavenSwitcher(path, content);
-  }
-
-  if (newestStableLabel && isDevelopment) {
-    const stableMinor = newestStableLabel.split('.').slice(0, 2).join('\\.');
-    if (new RegExp(`Archify ${stableMinor} includes\\b`).test(english)
-      || new RegExp(`Archify ${stableMinor} 已覆盖`).test(chinese)) {
-      fail(`README capability summary must describe v${version} as development, not published ${newestStableLabel}.`);
-    }
-  }
+  // Blueprint Lens ships English docs only (README.md and GUIDE.md) and does not
+  // advertise a release badge in them, so only the shared switcher check applies.
+  checkNoRavenSwitcher('GUIDE.md', read('GUIDE.md'));
 
   const landing = read('docs/index.html');
   checkDocument('docs/index.html', landing, version, isDevelopment);

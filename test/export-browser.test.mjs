@@ -5,17 +5,17 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs';
+import { ChromeVisualBrowser, findChrome } from '../blueprint-lens/bin/visual-check.mjs';
 
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
 
 test('Export preserves menu, clipboard, semantic cards and recording lifecycles', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run real-browser Export checks.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run real-browser Export checks.',
 }, async (t) => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-export-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-export-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
-  const evidence = process.env.ARCHIFY_EXPORT_RUNTIME_EVIDENCE;
+  const evidence = process.env.BLUEPRINT_LENS_EXPORT_RUNTIME_EVIDENCE;
   const records = [];
   if (evidence) fs.mkdirSync(evidence, { recursive: true });
   t.after(() => { if (evidence) fs.writeFileSync(path.join(evidence, 'observations.json'), JSON.stringify(records, null, 2) + '\n'); });
@@ -79,7 +79,7 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
     const loaded = browser.cdp.waitFor('Page.loadEventFired', session);
     await send('Page.navigate', { url: pathToFileURL(file).href + '?theme=' + theme + extra });
     await loaded;
-    await run('Archify.layoutStability.whenStable()');
+    await run('BlueprintLens.layoutStability.whenStable()');
   }
   async function key(key, code, windowsVirtualKeyCode) {
     await send('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode });
@@ -91,7 +91,7 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
     await send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...point, button: 'left', clickCount: 1 });
   }
   async function record(label) {
-    const value = await run(`({open:Archify.exportMenu.isOpen(),expanded:document.getElementById('btn-export').getAttribute('aria-expanded'),
+    const value = await run(`({open:BlueprintLens.exportMenu.isOpen(),expanded:document.getElementById('btn-export').getAttribute('aria-expanded'),
       active:document.activeElement.id||document.activeElement.dataset.action||document.activeElement.dataset.format,
       downloads:exportDownloads.map(d=>({name:d.name,type:d.blob.type,attached:d.attached})),
       urls:[...exportUrls.values()].map(u=>({type:u.blob.type,revoked:u.revoked})),tracks:exportTracks.map(t=>t.readyState),
@@ -103,15 +103,15 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
     records.push({ label, ...value });
     return value;
   }
-  const route = `Archify.routeProbe.begin({source:'users',focusNode:false});if(!Archify.routeProbe.choose('db',{updateUrl:false}))throw new Error('route fixture failed');`;
-  const reach = `Archify.focus.set('api',{toggle:false,updateUrl:false});if(!Archify.focus.reach('downstream',{toggle:false,updateUrl:false,reveal:false}))throw new Error('reach fixture failed');`;
+  const route = `BlueprintLens.routeProbe.begin({source:'users',focusNode:false});if(!BlueprintLens.routeProbe.choose('db',{updateUrl:false}))throw new Error('route fixture failed');`;
+  const reach = `BlueprintLens.focus.set('api',{toggle:false,updateUrl:false});if(!BlueprintLens.focus.reach('downstream',{toggle:false,updateUrl:false,reveal:false}))throw new Error('reach fixture failed');`;
 
   await t.test('removed share actions cannot be invoked through the menu or old API', async () => {
     await load();
     assert.equal(await run(`document.querySelector('[data-format="share-card"], [data-action="copy-share-card"]') === null`), true);
-    assert.equal(await run(`typeof Archify.exportMenu.copyShareCard`), 'undefined');
-    assert.equal(await run(`Archify.exportMenu.shareCard().then(()=>false,()=>true)`), true);
-    assert.equal(await run(`Archify.exportMenu.run('share-card').then(()=>false,()=>true)`), true);
+    assert.equal(await run(`typeof BlueprintLens.exportMenu.copyShareCard`), 'undefined');
+    assert.equal(await run(`BlueprintLens.exportMenu.shareCard().then(()=>false,()=>true)`), true);
+    assert.equal(await run(`BlueprintLens.exportMenu.run('share-card').then(()=>false,()=>true)`), true);
     const state = await record('removed-share-actions');
     assert.deepEqual(state.downloads, []);
     assert.deepEqual(state.urls, []);
@@ -122,8 +122,8 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
   await t.test('native menu input skips unavailable entries and preserves focus and mutual exclusion', async () => {
     for (const width of [390, 720, 1440]) {
       await load({ width, extra: '&fault=unsupported' });
-      assert.deepEqual(await run('Object.keys(Archify.exportMenu).sort()'), ['close','downloadReachShareCard','downloadRouteShareCard','isOpen','open','run','shareCard','syncReachShare','syncRouteShare'].sort());
-      assert.deepEqual(await run('Object.keys(Archify.motion).sort()'), ['canRecord','recordWebm']);
+      assert.deepEqual(await run('Object.keys(BlueprintLens.exportMenu).sort()'), ['close','downloadReachShareCard','downloadRouteShareCard','isOpen','open','run','shareCard','syncReachShare','syncRouteShare'].sort());
+      assert.deepEqual(await run('Object.keys(BlueprintLens.motion).sort()'), ['canRecord','recordWebm']);
       assert.deepEqual(await run(`[...document.querySelectorAll('#export-menu [data-format="jpeg"],#export-menu [data-format="webp"],#export-menu [data-format="webm"],#export-menu [data-action="copy"]')].map(e=>e.disabled)`), [true,true,true,true]);
       const controls = await run(`(() => {
         const visible = element => { const r = element.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(element).visibility !== 'hidden'; };
@@ -155,19 +155,19 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
       assert.equal(await run(`document.activeElement.dataset.format||document.activeElement.dataset.action`), last);
       await key('Escape', 'Escape', 27);
       assert.equal((await record('escape-' + width)).active, 'btn-export');
-      assert.equal(await run('Archify.exportMenu.isOpen()'), false);
+      assert.equal(await run('BlueprintLens.exportMenu.isOpen()'), false);
       await click('#btn-export');
       await key('Tab', 'Tab', 9);
-      assert.equal(await run('Archify.exportMenu.isOpen()'), false);
+      assert.equal(await run('BlueprintLens.exportMenu.isOpen()'), false);
       await click('#btn-export');
       assert.equal(await run(`document.getElementById('export-menu').contains(document.elementFromPoint(5,5))`), false);
       await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 5, y: 5, button: 'left', clickCount: 1 });
       await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 5, y: 5, button: 'left', clickCount: 1 });
-      assert.equal(await run('Archify.exportMenu.isOpen()'), false);
-      await run('Archify.preset.open();Archify.exportMenu.open()');
-      assert.equal(await run('Archify.preset.isOpen()'), false);
-      await run('Archify.semanticLens.open();Archify.exportMenu.open()');
-      assert.equal(await run('Archify.semanticLens.isOpen()'), false);
+      assert.equal(await run('BlueprintLens.exportMenu.isOpen()'), false);
+      await run('BlueprintLens.preset.open();BlueprintLens.exportMenu.open()');
+      assert.equal(await run('BlueprintLens.preset.isOpen()'), false);
+      await run('BlueprintLens.semanticLens.open();BlueprintLens.exportMenu.open()');
+      assert.equal(await run('BlueprintLens.semanticLens.isOpen()'), false);
       const menu = await run(`(() => { const r = document.getElementById('export-menu').getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: innerWidth, height: innerHeight }; })()`);
       assert.ok(menu.left >= -1 && menu.right <= menu.width + 1 && menu.top >= -1 && menu.bottom <= menu.height + 1, JSON.stringify(menu));
       const state = await record('menu-' + width);
@@ -178,7 +178,7 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
   await t.test('auto-open and themed menu rendering keep stable layout', async () => {
     for (const theme of ['dark', 'light']) {
       await load({ theme, extra: '&openExport=1' });
-      await run('exportWait(()=>Archify.exportMenu.isOpen())');
+      await run('exportWait(()=>BlueprintLens.exportMenu.isOpen())');
       const state = await record('auto-' + theme);
       assert.equal(state.expanded, 'true');assert.deepEqual(state.console, []);
       if (evidence) {
@@ -186,15 +186,15 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
         const shot = await send('Page.captureScreenshot', { format: 'png' });
         fs.writeFileSync(path.join(evidence, theme + '-menu.png'), Buffer.from(shot.data, 'base64'));
       }
-      await run('Archify.exportMenu.close(false); Archify.view.zoomOut()');
-      await run('Archify.layoutStability.whenStable()');
-      const indicator = await run(`(() => { const detail = document.querySelector('[data-view-detail]'), percent = document.querySelector('[data-view-percent]'); return { detailVisible: !detail.hidden, detail: detail.textContent.trim(), percent: percent.textContent, scale: Archify.view.state().scale }; })()`);
+      await run('BlueprintLens.exportMenu.close(false); BlueprintLens.view.zoomOut()');
+      await run('BlueprintLens.layoutStability.whenStable()');
+      const indicator = await run(`(() => { const detail = document.querySelector('[data-view-detail]'), percent = document.querySelector('[data-view-percent]'); return { detailVisible: !detail.hidden, detail: detail.textContent.trim(), percent: percent.textContent, scale: BlueprintLens.view.state().scale }; })()`);
       assert.equal(indicator.detailVisible, true);
       assert.ok(indicator.detail && !indicator.detail.includes('%'), 'detail has its own label');
       assert.equal(indicator.percent, Math.round(indicator.scale * 100) + '%');
       assert.notEqual(indicator.percent, '100%');
       await click('[data-view="reset"]');
-      await run('Archify.layoutStability.whenStable()');
+      await run('BlueprintLens.layoutStability.whenStable()');
       assert.deepEqual(await run("({detailHidden: document.querySelector('[data-view-detail]').hidden, percent: document.querySelector('[data-view-percent]').textContent})"), { detailHidden: true, percent: '100%' });
     }
   });
@@ -202,8 +202,8 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
   await t.test('semantic card downloads retain snapshots, receipts and URL lifetime', async () => {
     for (const variant of ['route', 'reach']) {
       await load();await run(variant === 'route' ? route : reach);
-      await run(`Archify.exportMenu.open();document.querySelector('[data-action="${variant}-share-card"]').focus()`);
-      const result = await run(`(async()=>{let triggerFocus=0;const trigger=document.getElementById('btn-export');const onFocus=()=>triggerFocus++;trigger.addEventListener('focus',onFocus);const blob=await Archify.exportMenu.${variant === 'route' ? 'downloadRouteShareCard' : 'downloadReachShareCard'}();const image=await createImageBitmap(blob);const dimensions=[image.width,image.height];image.close();trigger.removeEventListener('focus',onFocus);return {dimensions,triggerFocus,type:blob.type};})()`);
+      await run(`BlueprintLens.exportMenu.open();document.querySelector('[data-action="${variant}-share-card"]').focus()`);
+      const result = await run(`(async()=>{let triggerFocus=0;const trigger=document.getElementById('btn-export');const onFocus=()=>triggerFocus++;trigger.addEventListener('focus',onFocus);const blob=await BlueprintLens.exportMenu.${variant === 'route' ? 'downloadRouteShareCard' : 'downloadReachShareCard'}();const image=await createImageBitmap(blob);const dimensions=[image.width,image.height];image.close();trigger.removeEventListener('focus',onFocus);return {dimensions,triggerFocus,type:blob.type};})()`);
       assert.deepEqual(result, { dimensions: [1200,630], triggerFocus: 0, type: 'image/png' });
       const live = await record(variant + '-download');
       assert.equal(live.receipt['data-last-export-variant'], variant);
@@ -214,16 +214,16 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
       assert.equal(await run(`document.querySelectorAll('a[download]').length`), 0);
       await run('exportWait(()=>[...exportUrls.values()].every(u=>u.revoked))');
       assert.deepEqual((await record(variant + '-released')).urls.map(u=>u.revoked), [true,true]);
-      await run(`Archify.exportMenu.open();${variant === 'route' ? 'Archify.routeProbe.clear()' : 'Archify.focus.clearReach()'};`);
+      await run(`BlueprintLens.exportMenu.open();${variant === 'route' ? 'BlueprintLens.routeProbe.clear()' : 'BlueprintLens.focus.clearReach()'};`);
       assert.equal(await run(`document.querySelector('[data-action="${variant}-share-card"]').hidden`), true);
-      await run(`Archify.exportMenu.${variant === 'route' ? 'downloadRouteShareCard' : 'downloadReachShareCard'}()`);
+      await run(`BlueprintLens.exportMenu.${variant === 'route' ? 'downloadRouteShareCard' : 'downloadReachShareCard'}()`);
       const missing = await record(variant + '-invalidated');
       assert.equal(missing.receipt['data-last-export-error-format'], 'share-card');
       assert.equal(missing.receipt['data-last-export-variant'], undefined);assert.equal(missing.alerts.length, 1);
       // An invalid provider snapshot must not be sanitized into a different route.
       await run(variant === 'route' ? route : reach);
-      await run(`(()=>{const provider=${variant === 'route' ? 'Archify.routeProbe' : 'Archify.focus'};const method=${JSON.stringify(variant === 'route' ? 'exportSnapshot' : 'reachabilitySnapshot')};const snapshot=provider[method]();snapshot.nodeIds=['missing'];provider[method]=()=>snapshot;})()`);
-      assert.equal(await run(`Archify.exportMenu.shareCard({variant:${JSON.stringify(variant)}}).then(()=>false,()=>true)`), true);
+      await run(`(()=>{const provider=${variant === 'route' ? 'BlueprintLens.routeProbe' : 'BlueprintLens.focus'};const method=${JSON.stringify(variant === 'route' ? 'exportSnapshot' : 'reachabilitySnapshot')};const snapshot=provider[method]();snapshot.nodeIds=['missing'];provider[method]=()=>snapshot;})()`);
+      assert.equal(await run(`BlueprintLens.exportMenu.shareCard({variant:${JSON.stringify(variant)}}).then(()=>false,()=>true)`), true);
       assert.equal((await record(variant + '-malformed')).downloads.length, 1);
     }
   });
@@ -235,9 +235,9 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
       await run(`window.copyCalls=[];window.copyDone=false;window.copyBlob=null;
         window.ClipboardItem=class {constructor(data){const value=data['image/png'];copyCalls.push({promise:value instanceof Promise,gesture:navigator.userActivation.isActive,inClickHandler:copyInClickHandler});if(${JSON.stringify(mode)}==='fallback'&&value instanceof Promise)throw new Error('promise unsupported');this.value=value;}};
         Object.defineProperty(navigator,'clipboard',{configurable:true,value:{write(items){copyCalls.push({write:true});if(${JSON.stringify(mode)}==='reject'){copyDone=true;return Promise.reject(new Error('clipboard denied'));}return Promise.resolve(items[0].value).then(blob=>{copyBlob=blob;copyDone=true;});}}});
-        document.querySelector('[data-action="${action}"]').disabled=false;Archify.exportMenu.open();`);
+        document.querySelector('[data-action="${action}"]').disabled=false;BlueprintLens.exportMenu.open();`);
       await click(`[data-action="${action}"]`);
-      await run(`exportWait(()=>copyDone&&(${JSON.stringify(mode)}==='reject'?exportAlerts.length>0:document.querySelector('.archify-toast').textContent.length>0))`);
+      await run(`exportWait(()=>copyDone&&(${JSON.stringify(mode)}==='reject'?exportAlerts.length>0:document.querySelector('.blueprint-lens-toast').textContent.length>0))`);
       const calls = await run('copyCalls');
       assert.deepEqual(calls[0], { promise: true, gesture: true, inClickHandler: true });
       if (mode === 'fallback') assert.equal(calls[1].inClickHandler, false, 'Blob fallback remains asynchronous');
@@ -267,16 +267,16 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
       if (fault === 'image') await run(`window.Image=class {set src(value){queueMicrotask(()=>this.onerror(new Error('image failed')));}}`);
       if (fault === 'context') await run('HTMLCanvasElement.prototype.getContext=()=>null');
       if (fault === 'null-blob') await run('HTMLCanvasElement.prototype.toBlob=function(callback){callback(null)}');
-      await run(`Archify.exportMenu.run('png')`);
+      await run(`BlueprintLens.exportMenu.run('png')`);
       const state = await record('raster-' + fault);
       assert.equal(state.receipt['data-last-export-error-format'],'png');assert.equal(state.alerts.length,1);
       assert.equal(state.urls.length,1);assert.equal(state.urls[0].revoked,true);assert.deepEqual(state.downloads,[]);
-      await run(`window.Image=savedImage;HTMLCanvasElement.prototype.getContext=savedContext;HTMLCanvasElement.prototype.toBlob=savedToBlob;Archify.exportMenu.run('png')`);
+      await run(`window.Image=savedImage;HTMLCanvasElement.prototype.getContext=savedContext;HTMLCanvasElement.prototype.toBlob=savedToBlob;BlueprintLens.exportMenu.run('png')`);
       await run('exportWait(()=>exportDownloads.length===1)');
       assert.equal((await record('retry-' + fault)).receipt['data-last-export-error-format'],undefined);
     }
     await load();
-    const sync = await run(`(()=>{const svg=document.querySelector('.diagram-container > svg'),clone=svg.cloneNode;svg.cloneNode=()=>{throw new Error('sync serialization')};try{Archify.exportMenu.run('svg');return false;}catch(e){return e.message==='sync serialization';}finally{svg.cloneNode=clone;}})()`);
+    const sync = await run(`(()=>{const svg=document.querySelector('.diagram-container > svg'),clone=svg.cloneNode;svg.cloneNode=()=>{throw new Error('sync serialization')};try{BlueprintLens.exportMenu.run('svg');return false;}catch(e){return e.message==='sync serialization';}finally{svg.cloneNode=clone;}})()`);
     assert.equal(sync,true);assert.deepEqual((await record('svg-sync-throw')).receipt,{});
   });
 
@@ -297,17 +297,17 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
           const viewerWidths = [];
           for (const width of [640, 1440]) {
             await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
-            await run('Archify.layoutStability.whenStable()');
+            await run('BlueprintLens.layoutStability.whenStable()');
             viewerWidths.push(await run(`document.querySelector('.diagram-container svg').getBoundingClientRect().width`));
           }
           assert.notEqual(viewerWidths[0], viewerWidths[1], `${mode}: Viewer remains responsive`);
           const original = await run(`document.querySelector('.diagram-container svg').outerHTML`);
-          await run(`Archify.exportMenu.run('svg')`);
+          await run(`BlueprintLens.exportMenu.run('svg')`);
           await run('exportWait(()=>exportDownloads.length===1)');
           const svgText = await run('exportDownloads[0].blob.text()');
           const svgFile = path.join(evidence || scratch, `${mode}-${theme}.svg`);
           fs.writeFileSync(svgFile, svgText);
-          assert.match(svgText, /<metadata id="archify-software-notices">/);
+          assert.match(svgText, /<metadata id="blueprint-lens-software-notices">/);
           assert.match(svgText, /Copyright \(c\) 2025 Cocoon AI/);
           assert.match(svgText, /Apache License/);
           const figure = await run(`(()=>{const v=document.querySelector('.diagram-container svg').viewBox.baseVal;const sub=(document.querySelector('.header .subtitle')||{}).textContent;const header=document.querySelector('.header h1')?32+(sub&&sub.trim()?24:0)+18:0;return [(v.width+104)*4,(v.height+104+header)*4];})()`);
@@ -315,7 +315,7 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
           // All modes exercise real raster sizing. Shared MIME/quality encoding
           // branches additionally run on architecture in both themes.
           for (const format of mode === 'architecture' ? ['png', 'jpeg', 'webp'] : ['png']) {
-            await run(`Archify.exportMenu.run('${format}')`);
+            await run(`BlueprintLens.exportMenu.run('${format}')`);
             const result = await run(`(async()=>{const blob=exportDownloads.at(-1).blob;const image=await createImageBitmap(blob);const dimensions=[image.width,image.height];image.close();return {dimensions,type:blob.type};})()`);
             assert.deepEqual(result.dimensions, figure, `${mode} ${theme} ${format}: native 4x framed raster`);
             assert.equal(result.type, 'image/' + format);
@@ -392,7 +392,7 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
       fs.writeFileSync(input, JSON.stringify(cjkSource));
       execFileSync(process.execPath, [path.join(skillRoot, 'renderers/architecture/render-architecture.mjs'), input, file]);
       await load();
-      await run(`Archify.exportMenu.run('svg')`);
+      await run(`BlueprintLens.exportMenu.run('svg')`);
       await run('exportWait(()=>exportDownloads.length===1)');
       const download = await run(`exportDownloads[0].blob.text().then(text=>({name:exportDownloads[0].name,type:exportDownloads[0].blob.type,text}))`);
       assert.ok(download.name.endsWith('.svg'));
@@ -437,7 +437,7 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
         for (const format of ['svg', `svg-${theme}`]) {
           await load({ theme });
           const countBefore = await run('exportDownloads.length');
-          await run(`Archify.exportMenu.run('${format}')`);
+          await run(`BlueprintLens.exportMenu.run('${format}')`);
           await run(`exportWait(() => exportDownloads.length === ${countBefore + 1})`);
           const svgText = await run('exportDownloads.at(-1).blob.text()');
           const exportPath = path.join(scratch, `classic-${format}-${theme}.svg`);
@@ -455,7 +455,7 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
 
         await load({ theme });
         const pngCountBefore = await run('exportDownloads.length');
-        await run(`Archify.exportMenu.run('png')`);
+        await run(`BlueprintLens.exportMenu.run('png')`);
         await run(`exportWait(() => exportDownloads.length === ${pngCountBefore + 1})`);
         const lastReceipt = await run(`document.documentElement.getAttribute('data-last-export-format')`);
         assert.equal(lastReceipt, 'png', `png export succeeds in ${theme} theme`);
@@ -467,7 +467,7 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
       execFileSync(process.execPath, [path.join(skillRoot, 'renderers/architecture/render-architecture.mjs'), input, file]);
       await load({ theme: 'dark' });
       const bpCountBefore = await run('exportDownloads.length');
-      await run(`Archify.exportMenu.run('svg')`);
+      await run(`BlueprintLens.exportMenu.run('svg')`);
       await run(`exportWait(() => exportDownloads.length === ${bpCountBefore + 1})`);
       const bpSvgText = await run('exportDownloads.at(-1).blob.text()');
       const bpExportPath = path.join(scratch, 'blueprint-svg.svg');
@@ -487,15 +487,15 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
   });
 
   await t.test('recording succeeds with real encoding and releases tracks and the background URL', async () => {
-    await load();assert.equal(await run('Archify.motion.canRecord()'),true);
-    const result = await run(`(async()=>{const blob=await Archify.motion.recordWebm({duration:500,fps:10});window.recordedBlob=blob;const url=URL.createObjectURL(blob),video=document.createElement('video');video.muted=true;video.src=url;await new Promise((resolve,reject)=>{video.onloadeddata=resolve;video.onerror=()=>reject(new Error('WebM decode failed'));});const dimensions=[video.videoWidth,video.videoHeight];await video.play();await new Promise(resolve=>video.requestVideoFrameCallback(resolve));video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(url);return {type:blob.type,nonempty:blob.size>0,dimensions,cancelled:exportCancelled.length>0};})()`);
+    await load();assert.equal(await run('BlueprintLens.motion.canRecord()'),true);
+    const result = await run(`(async()=>{const blob=await BlueprintLens.motion.recordWebm({duration:500,fps:10});window.recordedBlob=blob;const url=URL.createObjectURL(blob),video=document.createElement('video');video.muted=true;video.src=url;await new Promise((resolve,reject)=>{video.onloadeddata=resolve;video.onerror=()=>reject(new Error('WebM decode failed'));});const dimensions=[video.videoWidth,video.videoHeight];await video.play();await new Promise(resolve=>video.requestVideoFrameCallback(resolve));video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(url);return {type:blob.type,nonempty:blob.size>0,dimensions,cancelled:exportCancelled.length>0};})()`);
     assert.match(result.type,/^video\/webm/);assert.equal(result.nonempty,true);assert.equal(result.cancelled,true);assert.ok(result.dimensions.every(n=>n>0&&n%2===0));
     const state = await record('webm-real');assert.ok(state.tracks.length>0);assert.ok(state.tracks.every(s=>s==='ended'));assert.ok(state.urls.every(u=>u.revoked));assert.deepEqual(state.console,[]);
     if(evidence){const bytes=await run(`(async()=>Array.from(new Uint8Array(await recordedBlob.arrayBuffer())))()`);fs.writeFileSync(path.join(evidence,'recording.webm'),Buffer.from(bytes));}
   });
 
   await t.test('menu recording writes its receipt and downloads the real default-duration WebM', async () => {
-    await load();await run('Archify.exportMenu.open()');
+    await load();await run('BlueprintLens.exportMenu.open()');
     await click('[data-format="webm"]');
     await run('exportWait(()=>exportDownloads.length===1)');
     const state=await record('webm-download');
@@ -546,7 +546,7 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
         stop(){this.stopCalls++;if(webmFault==='stop')throw webmFailure;return super.stop();}
       };`);
   }
-  async function recordingOutcome(expression = 'Archify.motion.recordWebm({duration:250,fps:10})') {
+  async function recordingOutcome(expression = 'BlueprintLens.motion.recordWebm({duration:250,fps:10})') {
     return run(`Promise.race([
       ${expression}.then(blob=>({status:'resolved',bytes:blob.size}),error=>({status:'rejected',message:error.message})),
       new Promise(resolve=>setTimeout(()=>resolve({status:'pending'}),2000))
@@ -578,7 +578,7 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
   await t.test('recording failures reach the menu receipt and a later same-page recording succeeds', async () => {
     await load();
     await recordingFault('capture');
-    const outcome=await recordingOutcome(`Archify.exportMenu.run('webm').then(()=>new Blob())`);
+    const outcome=await recordingOutcome(`BlueprintLens.exportMenu.run('webm').then(()=>new Blob())`);
     assert.equal(outcome.status,'resolved','菜单应处理失败并完成调用');
     const failed=await record('webm-menu-boundary');
     assert.equal(failed.receipt['data-last-export-error-format'],'webm');
@@ -633,7 +633,7 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
       };
       const observe=promise=>promise.then(blob=>({status:'resolved',bytes:blob.size}),error=>({status:'rejected',message:error.message}));
       try{
-        const outcomes=await Promise.all([observe(Archify.motion.recordWebm({duration:250,fps:10})),observe(Archify.motion.recordWebm({duration:500,fps:20}))]);
+        const outcomes=await Promise.all([observe(BlueprintLens.motion.recordWebm({duration:250,fps:10})),observe(BlueprintLens.motion.recordWebm({duration:500,fps:20}))]);
         return {outcomes,started,overlappingStates};
       }finally{window.Image=NativeImage;window.MediaRecorder=NativeRecorder;HTMLCanvasElement.prototype.captureStream=capture;}
     })()`);
@@ -658,7 +658,7 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
         start(){this.state='recording';if(${JSON.stringify(fault)}==='error')setTimeout(()=>{this.state='inactive';this.onerror({error:new Error('recorder error')});},20);}
         requestData(){} stop(){this.state='inactive';this.onstop();}
       };`);
-      assert.equal(await run('Archify.motion.recordWebm({duration:250,fps:10}).then(()=>false,()=>true)'),true);
+      assert.equal(await run('BlueprintLens.motion.recordWebm({duration:250,fps:10}).then(()=>false,()=>true)'),true);
       const state=await record('webm-'+fault);
       assert.ok(state.urls.every(u=>u.revoked));
       assert.ok(state.tracks.length>previousTracks, `${fault}: the attempt must acquire its own stream`);
@@ -666,7 +666,7 @@ test('Export preserves menu, clipboard, semantic cards and recording lifecycles'
       previousTracks = state.tracks.length;
     }
     await load({extra:'&fault=unsupported'});
-    await run(`Archify.exportMenu.run('webm')`);
+    await run(`BlueprintLens.exportMenu.run('webm')`);
     const state=await record('webm-unavailable');assert.equal(state.receipt['data-last-export-error-format'],'webm');assert.deepEqual(state.alerts,[]);
     assert.deepEqual(await run(`(()=>{const b=document.querySelector('[data-format="webm"]');return {disabled:b.disabled,opacity:b.style.opacity};})()`),{disabled:true,opacity:'0.5'});
   });

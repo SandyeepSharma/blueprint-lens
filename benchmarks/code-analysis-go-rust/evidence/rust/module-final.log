@@ -1,5 +1,5 @@
 
-> @archify/code-analysis@0.1.0-dev.1 test
+> @blueprint-lens/code-analysis@0.1.0-dev.1 test
 > node --test test/*.test.mjs
 
 ✔ atlas: every in-tree dependency between analyzed files is drawn once, between the right files (229.261458ms)
@@ -173,8 +173,8 @@
 ✔ Python records a NUL byte as a per-file parse error (827.270958ms)
 ✔ raw-facts schema requires unresolved counters and enforces the resolved/to invariant (120.06ms)
 ✔ regression: a credentialed origin (https://user@github.com/…) is recorded without the credential, so evidence mode and links still work (145.839875ms)
-✔ extract: archify/ self-bootstrap passes schema and is byte-for-byte deterministic (8570.357041ms)
-✔ extract: hand-verified import lists for two archify files (3298.23075ms)
+✔ extract: blueprint-lens/ self-bootstrap passes schema and is byte-for-byte deterministic (8570.357041ms)
+✔ extract: hand-verified import lists for two blueprint-lens files (3298.23075ms)
 ✔ extractor revision: ts output on ts-basic matches its recorded revision (172.043084ms)
 ✔ extractor revision: py output on py-basic matches its recorded revision (216.973167ms)
 ✔ extractor revision: java output on java-basic matches its recorded revision (127.60825ms)
@@ -256,7 +256,7 @@
 ✔ overlay: indicators are red for a proven load-time failure, amber for an eager cycle, blue for a lazy-closed or package-level one, green otherwise (2.654584ms)
 ✔ overlay: every finding is listed once at the top level with its modules and components, including unmapped ones (0.350209ms)
 ✔ overlay: an explicit map wins and an unmapped component is reported, not invented (0.154584ms)
-✔ overlay: the delivered HTML is extended, never rewritten, and refuses non-Archify input (1.016833ms)
+✔ overlay: the delivered HTML is extended, never rewritten, and refuses non-Blueprint Lens input (1.016833ms)
 ✔ overlay: --source embeds the full text of every file a finding cites, nothing more (1.559583ms)
 ✔ analysis: the delivered page is read, never rewritten; the analysis page and every stage land in the output directory (860.085959ms)
 ✔ overlay: embedded JSON stays inside its script element whatever the source text holds (0.100334ms)
@@ -376,7 +376,7 @@
 test at test/ts-snapshot.test.mjs:72:1
 ✖ installed configuration packages remain supported and changes invalidate analysis (64.760125ms)
   AssertionError [ERR_ASSERTION]: Missing expected exception.
-      at TestContext.<anonymous> (file://<WORKSPACE>/work/archify/archify/modules/code-analysis/test/ts-snapshot.test.mjs:89:16)
+      at TestContext.<anonymous> (file://<WORKSPACE>/work/blueprint-lens/blueprint-lens/modules/code-analysis/test/ts-snapshot.test.mjs:89:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

@@ -12,16 +12,16 @@ import { verifyPackagedUpdateChecker } from './package-update-smoke.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
 const noticeComparisonRoot = path.resolve(
-  process.env.ARCHIFY_PACKAGE_SMOKE_NOTICE_ROOT || repoRoot,
+  process.env.BLUEPRINT_LENS_PACKAGE_SMOKE_NOTICE_ROOT || repoRoot,
 );
 const defaultPackageRoot = process.env.RUNNER_TEMP
-  ? path.join(process.env.RUNNER_TEMP, 'archify-package', 'archify')
-  : path.join(repoRoot, 'archify');
+  ? path.join(process.env.RUNNER_TEMP, 'blueprint-lens-package', 'blueprint-lens')
+  : path.join(repoRoot, 'blueprint-lens');
 const skillRoot = path.resolve(process.argv[2] || defaultPackageRoot);
-const cli = path.join(skillRoot, 'bin', 'archify.mjs');
+const cli = path.join(skillRoot, 'bin', 'blueprint-lens.mjs');
 const updateChecker = path.join(skillRoot, 'scripts', 'check-update.mjs');
 const updateContract = path.join(skillRoot, 'scripts', 'update-contract.mjs');
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-package-smoke-'));
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-package-smoke-'));
 
 function requireAbsent(relative) {
   if (fs.existsSync(path.join(skillRoot, relative))) {
@@ -37,7 +37,7 @@ function run(args, options = {}) {
   });
   if (result.status !== 0) {
     throw new Error([
-      `archify ${args.join(' ')} failed with ${result.status}`,
+      `blueprint-lens ${args.join(' ')} failed with ${result.status}`,
       result.stdout,
       result.stderr,
     ].filter(Boolean).join('\n'));
@@ -51,7 +51,7 @@ function runExpectFailure(args, options = {}) {
     encoding: 'utf8',
     ...options,
   });
-  if (result.status === 0) throw new Error(`archify ${args.join(' ')} unexpectedly passed`);
+  if (result.status === 0) throw new Error(`blueprint-lens ${args.join(' ')} unexpectedly passed`);
   return result.stdout;
 }
 
@@ -65,7 +65,7 @@ async function verifyPackagedExplainer() {
     + '@sequence id=request\n| actor api | API | backend |\n| actor redis | Redis | database |\n| api | redis | GET key |\n\n'
     + '## What can change? {#notes}\n\nThis panel can be revised independently.\n';
   fs.writeFileSync(explainerInput, explainerText);
-  const explainerOptions = { cwd: scratch, env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' } };
+  const explainerOptions = { cwd: scratch, env: { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' } };
   const validateExplainer = JSON.parse(run(['validate', 'explainer', explainerInput, '--json'], explainerOptions));
   if (!validateExplainer.ok || validateExplainer.type !== 'explainer' || !validateExplainer.candidate?.sha256) {
     throw new Error('packaged explainer did not validate the authored parser input');
@@ -77,7 +77,7 @@ async function verifyPackagedExplainer() {
   }
   const { scanHtml } = await import(pathToFileURL(path.join(skillRoot, 'explainer/check.mjs')).href);
   const preparedExplainer = file => {
-    const payload = scanHtml(fs.readFileSync(file, 'utf8')).scripts.find(script => script.attrs.id === 'archify-explainer-prepared');
+    const payload = scanHtml(fs.readFileSync(file, 'utf8')).scripts.find(script => script.attrs.id === 'blueprint-lens-explainer-prepared');
     return JSON.parse(payload?.text || 'null');
   };
   const originalExplainer = preparedExplainer(explainerOutput);
@@ -101,7 +101,7 @@ async function verifyPackagedExplainer() {
   }
   run(['check', patchedExplainerOutput, '--require-provenance', '--json'], explainerOptions);
   const browserUnavailable = JSON.parse(runExpectFailure(['browser-check', explainerOutput, '--require-provenance', '--json'], {
-    ...explainerOptions, env: { ...explainerOptions.env, ARCHIFY_CHROME: path.join(scratch, 'missing-explainer-chrome') },
+    ...explainerOptions, env: { ...explainerOptions.env, BLUEPRINT_LENS_CHROME: path.join(scratch, 'missing-explainer-chrome') },
   }));
   if (browserUnavailable.status !== 'skipped' || browserUnavailable.chrome?.status !== 'unavailable') {
     throw new Error('packaged explainer browser runtime did not report the explicit unavailable browser');
@@ -112,7 +112,7 @@ async function verifyPackagedExplainer() {
 
 function verifyPackagedStory(){
   const input=path.join(scratch,'story-native.html'),brief=path.join(scratch,'story-brief.json'),output=path.join(scratch,'story-enhanced.html');
-  const options={cwd:scratch,env:{...process.env,NODE_PATH:'',ARCHIFY_UPDATE_CHECK_DISABLED:'1'}};
+  const options={cwd:scratch,env:{...process.env,NODE_PATH:'',BLUEPRINT_LENS_UPDATE_CHECK_DISABLED:'1'}};
   run(['render','workflow',path.join(skillRoot,'examples/agent-tool-call.workflow.json'),input],options);
   const draft=JSON.parse(run(['story','draft',input,brief,'--json'],options));
   if(!draft.ok)throw Error('packaged story draft failed');
@@ -120,7 +120,7 @@ function verifyPackagedStory(){
   fs.writeFileSync(brief,JSON.stringify({version:2,title:'Read the tool handoff',intro:'Establish its context.',outro:'Return to the original graph.',scenes:[{title:'Read the relationship',points:[{anchor:edge.to,via:edge.id,title:'Follow this handoff',text:'Explain the selected connection with its source endpoints.'}]}]}));
   const receipt=JSON.parse(run(['story','attach',input,brief,output,'--json'],options));
   if(!receipt.ok)throw Error('packaged story attachment failed');
-  const html=fs.readFileSync(output,'utf8'),start=html.indexOf('<style id="archify-story-attachment-style">');
+  const html=fs.readFileSync(output,'utf8'),start=html.indexOf('<style id="blueprint-lens-story-attachment-style">');
   if(start<0||html.slice(0,start)+html.slice(html.lastIndexOf('</body>'))!==fs.readFileSync(input,'utf8'))throw Error('packaged story changed the native HTML');
   const choreoSpec=path.join(scratch,'story-choreo.json'),svgStem=path.join(scratch,'story-choreo'),stageOut=path.join(scratch,'story-stage.html');
   fs.writeFileSync(choreoSpec,JSON.stringify({
@@ -133,7 +133,7 @@ function verifyPackagedStory(){
   const svgRec=JSON.parse(run(['story','svg',choreoSpec,svgStem,'--theme','both','--still','--json'],options));
   if(!svgRec.ok||svgRec.outputs.length!==2||svgRec.stills.length!==2)throw Error('packaged story svg failed');
   const stageRec=JSON.parse(run(['story','stage',choreoSpec,stageOut,'--json'],options));
-  if(!stageRec.ok||!fs.readFileSync(stageOut,'utf8').includes('ArchifyStoryStage'))throw Error('packaged story stage failed');
+  if(!stageRec.ok||!fs.readFileSync(stageOut,'utf8').includes('BlueprintLensStoryStage'))throw Error('packaged story stage failed');
   process.stdout.write('packaged story scan, draft, attach and choreography passed without dependencies\n');
 }
 
@@ -372,7 +372,7 @@ async function verifyPackage() {
   fs.writeFileSync(localizedInput, JSON.stringify(localized));
   run(['render', 'architecture', localizedInput, localizedOutput], { cwd: os.tmpdir() });
   const localizedHtml = fs.readFileSync(localizedOutput, 'utf8');
-  const embeddedLocale = localizedHtml.match(/<script id="archify-i18n-data" type="application\/json">([\s\S]*?)<\/script>/);
+  const embeddedLocale = localizedHtml.match(/<script id="blueprint-lens-i18n-data" type="application\/json">([\s\S]*?)<\/script>/);
   if (!localizedHtml.startsWith('<!DOCTYPE html>\n<html lang="ko"')
     || !localizedHtml.includes('>범례</text>')
     || JSON.parse(embeddedLocale?.[1] || '{}').locale !== 'ko') {
@@ -403,7 +403,7 @@ async function verifyPackage() {
   const visualSkipped = JSON.parse(runExpectFailure([
     'visual-check', delivered.output, '--json',
   ], {
-    env: { ...process.env, ARCHIFY_CHROME: path.join(scratch, 'missing-chrome') },
+    env: { ...process.env, BLUEPRINT_LENS_CHROME: path.join(scratch, 'missing-chrome') },
   }));
   if (visualSkipped.status !== 'skipped' || visualSkipped.visualReview !== 'pending'
     || visualSkipped.chrome?.status !== 'unavailable') {

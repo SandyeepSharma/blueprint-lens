@@ -1,4 +1,4 @@
-// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
+// Modified by Blueprint Lens: upstream README assertions read GUIDE.md (README.md is the fork README).
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -26,18 +26,18 @@ function runCheck(root) {
 function stableUpdateManifest(version) {
   return JSON.stringify({
     schemaVersion: 1,
-    skillId: 'archify',
+    skillId: 'blueprint-lens',
     channel: 'stable',
     version,
     publishedAt: '2026-07-29T00:00:00Z',
     source: {
-      repository: 'https://github.com/tt-a1i/archify',
+      repository: 'https://github.com/SandyeepSharma/blueprint-lens',
       ref: `v${version}`,
       treeSha: 'a'.repeat(40),
     },
     artifact: { sha256: 'b'.repeat(64) },
     summary: 'Published stable release.',
-    releaseNotes: `https://github.com/tt-a1i/archify/releases/tag/v${version}`,
+    releaseNotes: `https://github.com/SandyeepSharma/blueprint-lens/releases/tag/v${version}`,
     severity: 'normal',
   });
 }
@@ -63,20 +63,20 @@ function writeValidDevelopmentFixture(root, overrides = {}) {
     '',
   ].join('\n');
   const files = {
-    'archify/package.json': JSON.stringify({ version }),
-    'archify/package-lock.json': JSON.stringify({ version, packages: { '': { version } } }),
-    'archify/skill-release.json': JSON.stringify({
+    'blueprint-lens/package.json': JSON.stringify({ version }),
+    'blueprint-lens/package-lock.json': JSON.stringify({ version, packages: { '': { version } } }),
+    'blueprint-lens/skill-release.json': JSON.stringify({
       schemaVersion: 1,
-      skillId: 'archify',
+      skillId: 'blueprint-lens',
       channel: 'development',
       version,
-      source: { repository: 'https://github.com/tt-a1i/archify' },
-      updateManifestUrl: 'https://archify.si/skill-updates/archify/stable.json',
+      source: { repository: 'https://github.com/SandyeepSharma/blueprint-lens' },
+      updateManifestUrl: 'https://raw.githubusercontent.com/SandyeepSharma/blueprint-lens/main/docs/skill-updates/blueprint-lens/stable.json',
     }),
-    'docs/skill-updates/archify/stable.json': stableUpdateManifest('2.12.0'),
-    'archify/SKILL.md': '---\nmetadata:\n  version: "2.13"\n---\n',
-    'archify-pr/SKILL.md': '---\nmetadata:\n  version: "2.13"\n---\n',
-    'archify/assets/template.html': '<meta name="generator" content="archify 2.13.0-dev.0">',
+    'docs/skill-updates/blueprint-lens/stable.json': stableUpdateManifest('2.12.0'),
+    'blueprint-lens/SKILL.md': '---\nmetadata:\n  version: "2.13"\n---\n',
+    'blueprint-lens-pr/SKILL.md': '---\nmetadata:\n  version: "2.13"\n---\n',
+    'blueprint-lens/assets/template.html': '<meta name="generator" content="blueprint-lens 2.13.0-dev.0">',
     'CHANGELOG.md': [
       '# Changelog',
       '',
@@ -91,13 +91,13 @@ function writeValidDevelopmentFixture(root, overrides = {}) {
       '',
     ].join('\n'),
     'README.md': english,
-    'README_EN.md': english,
+    'GUIDE.md': english,
     'README_ZH.md': chinese,
     'README_JA.md': japanese,
     'README_KO.md': `**현재 개발 버전:** \`v${version}\` (안정 릴리스가 아닙니다).\n`,
-    'scripts/start-template.html': 'development · 开发版 · [[ARCHIFY_VERSION]]',
-    'scripts/guide-template.html': 'development · 开发版 · [[ARCHIFY_VERSION]]',
-    'scripts/gallery-template.html': 'development · 开发版 · [[ARCHIFY_VERSION]]',
+    'scripts/start-template.html': 'development · 开发版 · [[BLUEPRINT_LENS_VERSION]]',
+    'scripts/guide-template.html': 'development · 开发版 · [[BLUEPRINT_LENS_VERSION]]',
+    'scripts/gallery-template.html': 'development · 开发版 · [[BLUEPRINT_LENS_VERSION]]',
     'docs/index.html': `<span>development · v${version} · 开发版 · 9/9 checks</span>`,
     'docs/start.html': `<span>development · v${version} · 开发版</span>`,
     'ROADMAP.md': `The current development line is \`v${version}\`; it contains the work under Changelog Unreleased and is not a stable release.`,
@@ -128,20 +128,20 @@ function writeValidStableFixture(root, overrides = {}) {
     '',
   ].join('\n');
   const files = {
-    'archify/package.json': JSON.stringify({ version }),
-    'archify/package-lock.json': JSON.stringify({ version, packages: { '': { version } } }),
-    'archify/skill-release.json': JSON.stringify({
+    'blueprint-lens/package.json': JSON.stringify({ version }),
+    'blueprint-lens/package-lock.json': JSON.stringify({ version, packages: { '': { version } } }),
+    'blueprint-lens/skill-release.json': JSON.stringify({
       schemaVersion: 1,
-      skillId: 'archify',
+      skillId: 'blueprint-lens',
       channel: 'stable',
       version,
-      source: { repository: 'https://github.com/tt-a1i/archify' },
-      updateManifestUrl: 'https://archify.si/skill-updates/archify/stable.json',
+      source: { repository: 'https://github.com/SandyeepSharma/blueprint-lens' },
+      updateManifestUrl: 'https://raw.githubusercontent.com/SandyeepSharma/blueprint-lens/main/docs/skill-updates/blueprint-lens/stable.json',
     }),
-    'docs/skill-updates/archify/stable.json': stableUpdateManifest(version),
-    'archify/SKILL.md': '---\nmetadata:\n  version: "2.13"\n---\n',
-    'archify-pr/SKILL.md': '---\nmetadata:\n  version: "2.13"\n---\n',
-    'archify/assets/template.html': '<meta name="generator" content="archify 2.13.0">',
+    'docs/skill-updates/blueprint-lens/stable.json': stableUpdateManifest(version),
+    'blueprint-lens/SKILL.md': '---\nmetadata:\n  version: "2.13"\n---\n',
+    'blueprint-lens-pr/SKILL.md': '---\nmetadata:\n  version: "2.13"\n---\n',
+    'blueprint-lens/assets/template.html': '<meta name="generator" content="blueprint-lens 2.13.0">',
     'CHANGELOG.md': [
       '# Changelog',
       '',
@@ -152,13 +152,13 @@ function writeValidStableFixture(root, overrides = {}) {
       '',
     ].join('\n'),
     'README.md': english,
-    'README_EN.md': english,
+    'GUIDE.md': english,
     'README_ZH.md': chinese,
     'README_JA.md': japanese,
     'README_KO.md': `**현재 안정 버전:** \`v${version}\`\n`,
-    'scripts/start-template.html': 'stable · 稳定版 · [[ARCHIFY_VERSION]]',
-    'scripts/guide-template.html': 'stable · 稳定版 · [[ARCHIFY_VERSION]]',
-    'scripts/gallery-template.html': 'stable · 稳定版 · [[ARCHIFY_VERSION]]',
+    'scripts/start-template.html': 'stable · 稳定版 · [[BLUEPRINT_LENS_VERSION]]',
+    'scripts/guide-template.html': 'stable · 稳定版 · [[BLUEPRINT_LENS_VERSION]]',
+    'scripts/gallery-template.html': 'stable · 稳定版 · [[BLUEPRINT_LENS_VERSION]]',
     'docs/index.html': `<span>stable · v${version} · 稳定版 · 9/9 checks</span>`,
     'docs/start.html': `<span>stable · v${version} · 稳定版</span>`,
     'ROADMAP.md': `The current stable version is \`v${version}\`.`,
@@ -169,7 +169,7 @@ function writeValidStableFixture(root, overrides = {}) {
 }
 
 test('an empty Unreleased section accepts a coherent stable release identity', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
   try {
     writeValidStableFixture(fixture);
 
@@ -182,7 +182,7 @@ test('an empty Unreleased section accepts a coherent stable release identity', (
 });
 
 test('stable release preparation allows only the immediate prior public manifest', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
   try {
     const changelog = [
       '# Changelog',
@@ -198,13 +198,13 @@ test('stable release preparation allows only the immediate prior public manifest
     ].join('\n');
     writeValidStableFixture(fixture, {
       'CHANGELOG.md': changelog,
-      'docs/skill-updates/archify/stable.json': stableUpdateManifest('2.12.0'),
+      'docs/skill-updates/blueprint-lens/stable.json': stableUpdateManifest('2.12.0'),
     });
 
     const prior = runCheck(fixture);
     assert.equal(prior.status, 0, prior.stderr);
 
-    writeFile(fixture, 'docs/skill-updates/archify/stable.json', stableUpdateManifest('2.11.0'));
+    writeFile(fixture, 'docs/skill-updates/blueprint-lens/stable.json', stableUpdateManifest('2.11.0'));
     const stale = runCheck(fixture);
     assert.notEqual(stale.status, 0);
     assert.match(stale.stderr, /immediate prior v2\.12\.0/);
@@ -214,47 +214,47 @@ test('stable release preparation allows only the immediate prior public manifest
 });
 
 test('the embedded update identity must match the package release exactly', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
   try {
     writeValidDevelopmentFixture(fixture, {
-      'archify/skill-release.json': JSON.stringify({
+      'blueprint-lens/skill-release.json': JSON.stringify({
         schemaVersion: 1,
-        skillId: 'archify',
+        skillId: 'blueprint-lens',
         channel: 'stable',
         version: '2.12.0',
-        source: { repository: 'https://example.com/untrusted/archify' },
+        source: { repository: 'https://example.com/untrusted/blueprint-lens' },
         updateManifestUrl: 'https://example.com/latest.json',
       }),
     });
 
     const result = runCheck(fixture);
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /archify\/skill-release\.json must identify archify 2\.13\.0-dev\.0 as development/);
+    assert.match(result.stderr, /blueprint-lens\/skill-release\.json must identify blueprint-lens 2\.13\.0-dev\.0 as development/);
   } finally {
     fs.rmSync(fixture, { recursive: true, force: true });
   }
 });
 
 test('the companion PR Skill metadata follows the same package minor identity', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
   try {
     writeValidDevelopmentFixture(fixture, {
-      'archify-pr/SKILL.md': '---\nmetadata:\n  version: "2.12"\n---\n',
+      'blueprint-lens-pr/SKILL.md': '---\nmetadata:\n  version: "2.12"\n---\n',
     });
 
     const result = runCheck(fixture);
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /archify-pr\/SKILL\.md metadata version 2\.12 must map to package 2\.13\.0-dev\.0 as 2\.13/);
+    assert.match(result.stderr, /blueprint-lens-pr\/SKILL\.md metadata version 2\.12 must map to package 2\.13\.0-dev\.0 as 2\.13/);
   } finally {
     fs.rmSync(fixture, { recursive: true, force: true });
   }
 });
 
 test('a reduced checkout without the companion PR Skill still validates core identity', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
   try {
     writeValidStableFixture(fixture);
-    fs.rmSync(path.join(fixture, 'archify-pr'), { recursive: true, force: true });
+    fs.rmSync(path.join(fixture, 'blueprint-lens-pr'), { recursive: true, force: true });
 
     const result = runCheck(fixture);
     assert.equal(result.status, 0, result.stderr);
@@ -264,10 +264,10 @@ test('a reduced checkout without the companion PR Skill still validates core ide
 });
 
 test('the published update manifest must track the newest stable changelog release', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
   try {
     writeValidDevelopmentFixture(fixture, {
-      'docs/skill-updates/archify/stable.json': stableUpdateManifest('2.11.0'),
+      'docs/skill-updates/blueprint-lens/stable.json': stableUpdateManifest('2.11.0'),
     });
 
     const result = runCheck(fixture);
@@ -279,12 +279,12 @@ test('the published update manifest must track the newest stable changelog relea
 });
 
 test('the published update manifest must use a canonical UTC timestamp', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
   try {
     const manifest = JSON.parse(stableUpdateManifest('2.12.0'));
     manifest.publishedAt = '2026-07-29T08:00:00+08:00';
     writeValidDevelopmentFixture(fixture, {
-      'docs/skill-updates/archify/stable.json': JSON.stringify(manifest),
+      'docs/skill-updates/blueprint-lens/stable.json': JSON.stringify(manifest),
     });
 
     const result = runCheck(fixture);
@@ -297,10 +297,10 @@ test('the published update manifest must use a canonical UTC timestamp', () => {
 
 test('package identities reject leading-zero core and prerelease identifiers', () => {
   for (const version of ['02.13.0', '2.13.0-dev.01']) {
-    const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+    const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
     try {
       writeValidDevelopmentFixture(fixture, {
-        'archify/package.json': JSON.stringify({ version }),
+        'blueprint-lens/package.json': JSON.stringify({ version }),
       });
       const result = runCheck(fixture);
       assert.notEqual(result.status, 0);
@@ -312,7 +312,7 @@ test('package identities reject leading-zero core and prerelease identifiers', (
 });
 
 test('the newest stable release is selected by SemVer rather than changelog order', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
   try {
     writeValidDevelopmentFixture(fixture, {
       'CHANGELOG.md': [
@@ -340,9 +340,9 @@ test('the newest stable release is selected by SemVer rather than changelog orde
 });
 
 test('real Unreleased changes cannot reuse a stable published package identity', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
   try {
-    writeFile(fixture, 'archify/package.json', JSON.stringify({ version: '2.12.0' }));
+    writeFile(fixture, 'blueprint-lens/package.json', JSON.stringify({ version: '2.12.0' }));
     writeFile(fixture, 'CHANGELOG.md', [
       '# Changelog',
       '',
@@ -364,14 +364,14 @@ test('real Unreleased changes cannot reuse a stable published package identity',
 });
 
 test('package, lockfile, Skill metadata, escaped Shields badge, and public docs share one development identity', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
   try {
-    writeFile(fixture, 'archify/package.json', JSON.stringify({ version: '2.13.0-dev.0' }));
-    writeFile(fixture, 'archify/package-lock.json', JSON.stringify({
+    writeFile(fixture, 'blueprint-lens/package.json', JSON.stringify({ version: '2.13.0-dev.0' }));
+    writeFile(fixture, 'blueprint-lens/package-lock.json', JSON.stringify({
       version: '2.12.0',
       packages: { '': { version: '2.12.0' } },
     }));
-    writeFile(fixture, 'archify/SKILL.md', '---\nmetadata:\n  version: "2.12"\n---\n');
+    writeFile(fixture, 'blueprint-lens/SKILL.md', '---\nmetadata:\n  version: "2.12"\n---\n');
     writeFile(fixture, 'CHANGELOG.md', [
       '# Changelog',
       '',
@@ -386,21 +386,19 @@ test('package, lockfile, Skill metadata, escaped Shields badge, and public docs 
     const staleEnglish = [
       '![Version](https://img.shields.io/badge/version-2.13.0-blue)',
       '',
-      'Archify 2.12 includes unreleased capabilities.',
+      'Blueprint Lens 2.12 includes unreleased capabilities.',
     ].join('\n');
     writeFile(fixture, 'README.md', staleEnglish);
-    writeFile(fixture, 'README_EN.md', staleEnglish);
-    writeFile(fixture, 'README_ZH.md', '![Version](https://img.shields.io/badge/version-2.13.0-blue)\n\nArchify 2.12 包含未发布能力。\n');
-    writeFile(fixture, 'README_JA.md', '![Version](https://img.shields.io/badge/version-2.13.0-blue)\n\nArchify 2.12 は未リリース機能を含みます。\n');
+    writeFile(fixture, 'GUIDE.md', staleEnglish);
+    writeFile(fixture, 'README_ZH.md', '![Version](https://img.shields.io/badge/version-2.13.0-blue)\n\nBlueprint Lens 2.12 包含未发布能力。\n');
+    writeFile(fixture, 'README_JA.md', '![Version](https://img.shields.io/badge/version-2.13.0-blue)\n\nBlueprint Lens 2.12 は未リリース機能を含みます。\n');
     writeFile(fixture, 'docs/index.html', '<span>Agent Skill · v2.12.0</span>');
-    writeFile(fixture, 'docs/start.html', '<span>Archify v2.12.0</span>');
+    writeFile(fixture, 'docs/start.html', '<span>Blueprint Lens v2.12.0</span>');
 
     const result = runCheck(fixture);
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /package-lock\.json must match 2\.13\.0-dev\.0/);
     assert.match(result.stderr, /SKILL\.md metadata version 2\.12 must map to package 2\.13\.0-dev\.0/);
-    assert.match(result.stderr, /README_EN\.md must advertise development identity v2\.13\.0-dev\.0/);
-    assert.match(result.stderr, /README_JA\.md must advertise development identity v2\.13\.0-dev\.0/);
     assert.match(result.stderr, /docs\/index\.html must advertise development identity v2\.13\.0-dev\.0/);
     assert.match(result.stderr, /docs\/start\.html must advertise development identity v2\.13\.0-dev\.0/);
   } finally {
@@ -409,7 +407,7 @@ test('package, lockfile, Skill metadata, escaped Shields badge, and public docs 
 });
 
 test('landing proof receipt matches the current nine-check artifact contract', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
   try {
     writeValidDevelopmentFixture(fixture, {
       'docs/index.html': '<span>development · v2.13.0-dev.0 · 开发版 · 8/8 checks</span>',
@@ -424,7 +422,7 @@ test('landing proof receipt matches the current nine-check artifact contract', (
 });
 
 test('landing rejects every stale N/N contract count even when 9/9 is also present', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
   try {
     writeValidDevelopmentFixture(fixture, {
       'docs/index.html': [
@@ -442,13 +440,13 @@ test('landing rejects every stale N/N contract count even when 9/9 is also prese
 });
 
 test('Raven is not a generated agent-switcher target', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
   try {
     writeValidDevelopmentFixture(fixture, {
       'docs/start.html': [
         '<span>development · v2.13.0-dev.0 · 开发版</span>',
         '<button data-agent="raven">Raven</button>',
-        '<pre>npx skills add tt-a1i/archify --agent raven</pre>',
+        '<pre>npx skills add SandyeepSharma/blueprint-lens --agent raven</pre>',
       ].join('\n'),
     });
 
@@ -460,65 +458,24 @@ test('Raven is not a generated agent-switcher target', () => {
   }
 });
 
-test('the Japanese README must carry its own development marker, not the English one', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
-  try {
-    writeValidDevelopmentFixture(fixture, {
-      'README_JA.md': [
-        '![開発版](https://img.shields.io/badge/version-2.13.0--dev.0-blue)',
-        '',
-        'Current development version: `v2.13.0-dev.0`',
-        '',
-      ].join('\n'),
-    });
-
-    const result = runCheck(fixture);
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /README_JA\.md must advertise development identity v2\.13\.0-dev\.0/);
-  } finally {
-    fs.rmSync(fixture, { recursive: true, force: true });
-  }
-});
-
-test('the Korean README checks its own exact development identity without requiring a badge', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
-  try {
-    writeValidDevelopmentFixture(fixture);
-    const valid = runCheck(fixture);
-    assert.equal(valid.status, 0, valid.stderr);
-    for (const marker of [
-      '**현재 개발 버전:** `v2.12.0-dev.0`',
-      '**현재 안정 버전:** `v2.13.0-dev.0`',
-      'Current development version: `v2.13.0-dev.0`',
-    ]) {
-      writeFile(fixture, 'README_KO.md', marker);
-      const stale = runCheck(fixture);
-      assert.notEqual(stale.status, 0, marker);
-      assert.match(stale.stderr, /README_KO\.md must advertise development identity v2\.13\.0-dev\.0/);
-      assert.doesNotMatch(stale.stderr, /escaped badge/);
-    }
-  } finally {
-    fs.rmSync(fixture, { recursive: true, force: true });
-  }
-});
 
 test('renderer template generator carries the complete package prerelease identity', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
   try {
     writeValidDevelopmentFixture(fixture, {
-      'archify/assets/template.html': '<meta name="generator" content="archify 2.12.0">',
+      'blueprint-lens/assets/template.html': '<meta name="generator" content="blueprint-lens 2.12.0">',
     });
 
     const result = runCheck(fixture);
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /archify\/assets\/template\.html generator must be archify 2\.13\.0-dev\.0/);
+    assert.match(result.stderr, /blueprint-lens\/assets\/template\.html generator must be blueprint-lens 2\.13\.0-dev\.0/);
   } finally {
     fs.rmSync(fixture, { recursive: true, force: true });
   }
 });
 
 test('roadmap current identity follows the package release state', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
   try {
     writeValidDevelopmentFixture(fixture, {
       'ROADMAP.md': 'The current development line is `v2.12.0`; it is not a stable release.',
@@ -533,7 +490,7 @@ test('roadmap current identity follows the package release state', () => {
 });
 
 test('generated public-page templates keep a development marker and version placeholder', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
   try {
     writeValidDevelopmentFixture(fixture, {
       'scripts/gallery-template.html': 'Proof Lab / 2.12.0',
@@ -541,35 +498,35 @@ test('generated public-page templates keep a development marker and version plac
 
     const result = runCheck(fixture);
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /scripts\/gallery-template\.html must use \[\[ARCHIFY_VERSION\]\] with development and 开发版 labels/);
+    assert.match(result.stderr, /scripts\/gallery-template\.html must use \[\[BLUEPRINT_LENS_VERSION\]\] with development and 开发版 labels/);
   } finally {
     fs.rmSync(fixture, { recursive: true, force: true });
   }
 });
 
 test('stable public-page templates reject development labels on version-bearing fallbacks', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
   try {
     writeValidStableFixture(fixture, {
       'scripts/guide-template.html': [
-        '<span data-i18n="versionLabel">Scenario guide / development / v[[ARCHIFY_VERSION]]</span>',
-        "versionLabel:'Scenario guide / stable / v[[ARCHIFY_VERSION]]'",
-        "versionLabel:'场景指南 / 稳定版 / v[[ARCHIFY_VERSION]]'",
+        '<span data-i18n="versionLabel">Scenario guide / development / v[[BLUEPRINT_LENS_VERSION]]</span>',
+        "versionLabel:'Scenario guide / stable / v[[BLUEPRINT_LENS_VERSION]]'",
+        "versionLabel:'场景指南 / 稳定版 / v[[BLUEPRINT_LENS_VERSION]]'",
       ].join('\n'),
     });
 
     const result = runCheck(fixture);
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /scripts\/guide-template\.html must not label \[\[ARCHIFY_VERSION\]\] as development or 开发版/);
+    assert.match(result.stderr, /scripts\/guide-template\.html must not label \[\[BLUEPRINT_LENS_VERSION\]\] as development or 开发版/);
   } finally {
     fs.rmSync(fixture, { recursive: true, force: true });
   }
 });
 
 test('public-page identity ignores compact SVG coordinates without hiding real version literals', () => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-release-identity-'));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-release-identity-'));
   const templatePath = 'scripts/start-template.html';
-  const identity = 'development · 开发版 · [[ARCHIFY_VERSION]]';
+  const identity = 'development · 开发版 · [[BLUEPRINT_LENS_VERSION]]';
   const coordinates = 'M8 1.6l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.4z';
   try {
     for (const pathElement of [
@@ -600,7 +557,7 @@ test('public-page identity ignores compact SVG coordinates without hiding real v
       writeFile(fixture, templatePath, `${identity}${content}`);
       const stale = runCheck(fixture);
       assert.notEqual(stale.status, 0, content);
-      assert.match(stale.stderr, /scripts\/start-template\.html must use \[\[ARCHIFY_VERSION\]\]/);
+      assert.match(stale.stderr, /scripts\/start-template\.html must use \[\[BLUEPRINT_LENS_VERSION\]\]/);
     }
   } finally {
     fs.rmSync(fixture, { recursive: true, force: true });

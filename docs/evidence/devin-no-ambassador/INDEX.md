@@ -5,7 +5,7 @@ Base-vs-candidate 2× screenshots (`deviceScaleFactor: 2`), light mode, separate
 - Base = `origin/main` at `382aa1db` (live wording after #1666).
 - Candidate = this PR branch.
 - README shots: the Devin featured table of the README sponsor section, GitHub-like markdown CSS, 1100 px viewport, tables forced to full content width so base and candidate share the same width.
-- Website shots: the `#sponsors` Devin featured card on `/community.html` (EN) and `/zh/community.html` (ZH), plus the homepage partners strip, from the Cloudflare (`archify.si`) static build, 1440 px viewport.
+- Website shots: the `#sponsors` Devin featured card on `/community.html` (EN) and `/zh/community.html` (ZH), plus the homepage partners strip, from the Cloudflare (`sandyeepsharma.github.io/blueprint-lens`) static build, 1440 px viewport.
 
 | File | Role | Size (px) |
 | --- | --- | --- |

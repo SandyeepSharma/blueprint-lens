@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { attachPrPack } from '../archify/pr/attach.mjs';
-import { PACK_START, PACK_END, sha256 } from '../archify/pr/markdown.mjs';
+import { attachPrPack } from '../blueprint-lens/pr/attach.mjs';
+import { PACK_START, PACK_END, sha256 } from '../blueprint-lens/pr/markdown.mjs';
 import { createScratchDirectory } from './helpers/scratch-directory.mjs';
 
 const HOST = 'gitlab.example.com';
@@ -14,15 +14,15 @@ const HEAD = 'a'.repeat(40);
 const BASE = 'c'.repeat(40);
 
 function fixture({ head = HEAD, base = BASE, verified = true, repository = PROJECT } = {}) {
-  const dir = createScratchDirectory(path.join(os.tmpdir(), 'archify-gitlab-attach-'));
+  const dir = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-gitlab-attach-'));
   const file = path.join(dir, 'topology-light.svg');
   const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>');
   fs.writeFileSync(file, svg);
-  const markdown = `${PACK_START}\n## Architecture\n\n![Topology]({{archify:asset:topology-light}})\n${PACK_END}`;
+  const markdown = `${PACK_START}\n## Architecture\n\n![Topology]({{blueprint-lens:asset:topology-light}})\n${PACK_END}`;
   const markdownPath = path.join(dir, 'pr-pack.md');
   fs.writeFileSync(markdownPath, `${markdown}\n`);
   const receiptPath = path.join(dir, 'receipt.json');
-  fs.writeFileSync(receiptPath, JSON.stringify({ schemaVersion: 1, ok: true, command: 'pr build', kind: 'pr-pack-receipt', platform: 'gitlab', repository, revisions: { headSha: head, baseSha: base, verified }, markdown: { path: markdownPath, sha256: sha256(markdown) }, assets: [{ id: 'topology-light', view: 'topology', theme: 'light', path: file, bytes: svg.length, sha256: sha256(svg), placeholder: '{{archify:asset:topology-light}}' }] }));
+  fs.writeFileSync(receiptPath, JSON.stringify({ schemaVersion: 1, ok: true, command: 'pr build', kind: 'pr-pack-receipt', platform: 'gitlab', repository, revisions: { headSha: head, baseSha: base, verified }, markdown: { path: markdownPath, sha256: sha256(markdown) }, assets: [{ id: 'topology-light', view: 'topology', theme: 'light', path: file, bytes: svg.length, sha256: sha256(svg), placeholder: '{{blueprint-lens:asset:topology-light}}' }] }));
   return receiptPath;
 }
 

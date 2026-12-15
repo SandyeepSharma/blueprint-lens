@@ -1,4 +1,4 @@
-# Session B — repository + Archify scan
+# Session B — repository + Blueprint Lens scan
 
 Wall clock: 135.3 s. Tool uses: 32. Subagent tokens: 1,338,666.
 Scan cost: 5.0 s production plus artifact reads.
@@ -10,7 +10,7 @@ receipt at `/private/tmp/httpx-scan`.
 **Project:** encode/httpx **0.27.0** at commit `326b943` (checked out in
 `/private/tmp/first-contact-httpx-b`). Library layout: `httpx/` (18 module files
 + 6 under `_transports/`), optional `_main.py` CLI, `tests/`, `docs/`,
-`scripts/`. Archify scan was produced against the sibling path
+`scripts/`. Blueprint Lens scan was produced against the sibling path
 `/private/tmp/first-contact-httpx` (same `baseRevision` `326b943…`), 8 findings,
 `verdict: attention`, one gating `warning`.
 

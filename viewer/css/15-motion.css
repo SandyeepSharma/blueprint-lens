@@ -165,20 +165,20 @@ html[data-theme="light"] .ambient-flow-ripple {
 html[data-ambient-entry="running"] svg[data-animation="trace"] [data-animate="node"] {
   transform-box: fill-box;
   transform-origin: center;
-  animation: archify-node-pulse 3.6s ease-in-out 1 calc(var(--step, 0) * 160ms),
-    archify-node-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards calc(var(--step, 0) * 160ms);
+  animation: blueprint-lens-node-pulse 3.6s ease-in-out 1 calc(var(--step, 0) * 160ms),
+    blueprint-lens-node-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards calc(var(--step, 0) * 160ms);
 }
 html[data-ambient-entry="running"] svg[data-preset="signal-flow"][data-animation="trace"] [data-animate="node"] {
-  animation: archify-node-pulse 3.1s ease-in-out 1 calc(var(--step, 0) * 160ms),
-    archify-node-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards calc(var(--step, 0) * 160ms);
+  animation: blueprint-lens-node-pulse 3.1s ease-in-out 1 calc(var(--step, 0) * 160ms),
+    blueprint-lens-node-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards calc(var(--step, 0) * 160ms);
 }
 html[data-ambient-entry="running"] svg[data-preset="blueprint"][data-animation="trace"] [data-animate="node"] {
-  animation: archify-blueprint-node-pulse 3.8s ease-in-out 1 calc(var(--step, 0) * 160ms),
-    archify-node-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards calc(var(--step, 0) * 160ms);
+  animation: blueprint-lens-blueprint-node-pulse 3.8s ease-in-out 1 calc(var(--step, 0) * 160ms),
+    blueprint-lens-node-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards calc(var(--step, 0) * 160ms);
 }
 html[data-ambient-entry="running"] svg[data-preset="editorial"][data-animation="trace"] [data-animate="node"] {
-  animation: archify-editorial-node-pulse 3.5s ease-in-out 1 calc(var(--step, 0) * 160ms),
-    archify-node-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards calc(var(--step, 0) * 160ms);
+  animation: blueprint-lens-editorial-node-pulse 3.5s ease-in-out 1 calc(var(--step, 0) * 160ms),
+    blueprint-lens-node-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards calc(var(--step, 0) * 160ms);
 }
 /* Each node glows in its planned windows: when the relay reaches it, while a
    walk token rests on it, as a message lands, or as the playhead passes.
@@ -189,25 +189,25 @@ html[data-ambient-motion="running"][data-motion="live"]:not([data-motion-owner])
 }
 html[data-ambient-motion="running"][data-motion="live"]:not([data-motion-owner]):not([data-embed]):not([data-share-playback]):not([data-document-hidden])[data-ambient-entry="running"] svg[data-animation="trace"] [data-animate="node"] {
   animation: var(--flow-node-name, none) var(--flow-cycle, 6.4s) linear infinite,
-    archify-node-pulse 3.6s ease-in-out 1 calc(var(--step, 0) * 160ms),
-    archify-node-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards calc(var(--step, 0) * 160ms);
+    blueprint-lens-node-pulse 3.6s ease-in-out 1 calc(var(--step, 0) * 160ms),
+    blueprint-lens-node-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards calc(var(--step, 0) * 160ms);
 }
 html[data-ambient-motion="running"][data-motion="live"]:not([data-motion-owner]):not([data-embed]):not([data-share-playback]):not([data-document-hidden])[data-ambient-entry="running"] svg[data-preset="signal-flow"][data-animation="trace"] [data-animate="node"] {
   animation: var(--flow-node-name, none) var(--flow-cycle, 6.4s) linear infinite,
-    archify-node-pulse 3.1s ease-in-out 1 calc(var(--step, 0) * 160ms),
-    archify-node-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards calc(var(--step, 0) * 160ms);
+    blueprint-lens-node-pulse 3.1s ease-in-out 1 calc(var(--step, 0) * 160ms),
+    blueprint-lens-node-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards calc(var(--step, 0) * 160ms);
 }
 html[data-ambient-motion="running"][data-motion="live"]:not([data-motion-owner]):not([data-embed]):not([data-share-playback]):not([data-document-hidden])[data-ambient-entry="running"] svg[data-preset="blueprint"][data-animation="trace"] [data-animate="node"] {
   animation: var(--flow-node-name, none) var(--flow-cycle, 6.4s) linear infinite,
-    archify-blueprint-node-pulse 3.8s ease-in-out 1 calc(var(--step, 0) * 160ms),
-    archify-node-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards calc(var(--step, 0) * 160ms);
+    blueprint-lens-blueprint-node-pulse 3.8s ease-in-out 1 calc(var(--step, 0) * 160ms),
+    blueprint-lens-node-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards calc(var(--step, 0) * 160ms);
 }
 html[data-ambient-motion="running"][data-motion="live"]:not([data-motion-owner]):not([data-embed]):not([data-share-playback]):not([data-document-hidden])[data-ambient-entry="running"] svg[data-preset="editorial"][data-animation="trace"] [data-animate="node"] {
   animation: var(--flow-node-name, none) var(--flow-cycle, 6.4s) linear infinite,
-    archify-editorial-node-pulse 3.5s ease-in-out 1 calc(var(--step, 0) * 160ms),
-    archify-node-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards calc(var(--step, 0) * 160ms);
+    blueprint-lens-editorial-node-pulse 3.5s ease-in-out 1 calc(var(--step, 0) * 160ms),
+    blueprint-lens-node-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards calc(var(--step, 0) * 160ms);
 }
-@keyframes archify-node-enter {
+@keyframes blueprint-lens-node-enter {
   from { opacity: 0; }
   to { opacity: 1; }
 }
@@ -215,66 +215,66 @@ html[data-ambient-motion="running"][data-motion="live"]:not([data-motion-owner])
   .ambient-edge-flow { display: none !important; animation: none !important; }
   svg[data-animation="trace"] [data-animate="node"] { animation: none !important; }
 }
-@keyframes archify-node-pulse {
+@keyframes blueprint-lens-node-pulse {
   0%, 72%, 100% { filter: none; stroke-width: 1.5; }
   18%, 36% {
     filter: drop-shadow(0 0 8px var(--arrow-emphasis));
     stroke-width: 2.4;
   }
 }
-@keyframes archify-blueprint-node-pulse {
+@keyframes blueprint-lens-blueprint-node-pulse {
   0%, 72%, 100% { opacity: 1; filter: none; }
   18%, 36% { opacity: 0.72; filter: drop-shadow(0 0 2px var(--frontend-stroke)); }
 }
-@keyframes archify-editorial-node-pulse {
+@keyframes blueprint-lens-editorial-node-pulse {
   0%, 72%, 100% { opacity: 1; filter: none; }
   18%, 36% { opacity: 0.78; filter: drop-shadow(0 2px 2px color-mix(in srgb, var(--text) 18%, transparent)); }
 }
-@keyframes archify-signal-scan {
+@keyframes blueprint-lens-signal-scan {
   0%, 18% { opacity: 1; transform: translateX(-70%); }
   70% { opacity: 1; transform: translateX(70%); }
   100% { opacity: 0; transform: translateX(70%); }
 }
-@keyframes archify-radar-live {
+@keyframes blueprint-lens-radar-live {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--backend-stroke) 52%, transparent); }
   55%, 100% { box-shadow: 0 0 0 0.32rem transparent; }
 }
 
-@keyframes archify-intent-trace-flow {
+@keyframes blueprint-lens-intent-trace-flow {
   0% { opacity: 0.94; stroke-dashoffset: 0; }
   100% { opacity: 0.94; stroke-dashoffset: -1; }
 }
-@keyframes archify-route-probe-flow {
+@keyframes blueprint-lens-route-probe-flow {
   0% { stroke-dashoffset: 0; opacity: 0.96; }
   78% { stroke-dashoffset: -1; opacity: 0.96; }
   100% { stroke-dasharray: none; stroke-dashoffset: 0; opacity: 0.58; }
 }
-@keyframes archify-route-journey-flow {
+@keyframes blueprint-lens-route-journey-flow {
   0% { opacity: 0.16; stroke-dashoffset: 0; }
   14%, 76% { opacity: 1; }
   100% { opacity: 0; stroke-dashoffset: -1; }
 }
-@keyframes archify-semantic-lens-flow {
+@keyframes blueprint-lens-semantic-lens-flow {
   0% { opacity: 0.2; stroke-dashoffset: 0; }
   12%, 78% { opacity: 0.9; }
   100% { opacity: 0; stroke-dashoffset: -1; }
 }
-@keyframes archify-relationship-pulse {
+@keyframes blueprint-lens-relationship-pulse {
   0% { opacity: 0.18; stroke-dashoffset: 0; }
   10%, 76% { opacity: 0.98; }
   100% { opacity: 0; stroke-dashoffset: -1; }
 }
-@keyframes archify-relationship-token-life {
+@keyframes blueprint-lens-relationship-token-life {
   0%, 7% { opacity: 0; }
   13%, 82% { opacity: 1; }
   100% { opacity: 0; }
 }
 
-@keyframes archify-share-cue-enter {
+@keyframes blueprint-lens-share-cue-enter {
   from { opacity: 0; transform: translate(-50%, -0.45rem); }
   to { opacity: 1; transform: translate(-50%, 0); }
 }
-@keyframes archify-share-cue-pulse {
+@keyframes blueprint-lens-share-cue-pulse {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.48; transform: scale(0.78); }
 }

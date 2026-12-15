@@ -311,8 +311,8 @@ ok 52 - overlay: an explicit map wins and an unmapped component is reported, not
   duration_ms: 0.475666
   type: 'test'
   ...
-# Subtest: overlay: the delivered HTML is extended, never rewritten, and refuses non-Archify input
-ok 53 - overlay: the delivered HTML is extended, never rewritten, and refuses non-Archify input
+# Subtest: overlay: the delivered HTML is extended, never rewritten, and refuses non-Blueprint Lens input
+ok 53 - overlay: the delivered HTML is extended, never rewritten, and refuses non-Blueprint Lens input
   ---
   duration_ms: 0.790291
   type: 'test'

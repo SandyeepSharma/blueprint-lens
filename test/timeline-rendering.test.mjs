@@ -7,15 +7,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileTimeline } from '../archify/renderers/timeline/render-timeline.mjs';
-import { applyRepairChanges } from '../archify/renderers/shared/reference-repair.mjs';
-import { checkRenderOutputHtml } from '../archify/scripts/check-render-output.mjs';
+import { compileTimeline } from '../blueprint-lens/renderers/timeline/render-timeline.mjs';
+import { applyRepairChanges } from '../blueprint-lens/renderers/shared/reference-repair.mjs';
+import { checkRenderOutputHtml } from '../blueprint-lens/scripts/check-render-output.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
 const renderer = path.join(skillRoot, 'renderers', 'timeline', 'render-timeline.mjs');
 const small = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples', 'payment-incident.timeline.json'), 'utf8'));
-const large = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples', 'archify-dev-activity.timeline.json'), 'utf8'));
+const large = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples', 'blueprint-lens-dev-activity.timeline.json'), 'utf8'));
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
 test('timeline: verifies a single-edit lane and an omitted lane with one declaration', t => {
@@ -58,7 +58,7 @@ test('timeline: ties, duplicate lane declarations, and a second error withhold a
     if (extra) draft.lanes.push(extra);
     if (invalidDate) draft.events[1].at = '2026-02-30T10:05:00+08:00';
     assert.throws(() => compileTimeline(draft, { template }), error => {
-      const diagnostic = error.archifyDiagnostics.find(item => item.code === 'timeline/unknown-lane');
+      const diagnostic = error.blueprintLensDiagnostics.find(item => item.code === 'timeline/unknown-lane');
       assert.deepEqual(diagnostic.evidence.candidates, candidates);
       assert.equal(diagnostic.evidence.verifiedLaneId, undefined);
       assert.equal(diagnostic.evidence.verifiedRepair, undefined);
@@ -124,7 +124,7 @@ test('timeline: a localized header needs a verified readable canvas width', t =>
 });
 
 function run(diagram, extra = []) {
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-timeline-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-timeline-'));
   const input = path.join(directory, 'candidate.timeline.json');
   const output = path.join(directory, 'candidate.html');
   fs.writeFileSync(input, JSON.stringify(diagram));

@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { connectionLabelBoxAt, createArchitectureRouter, createRouter } from '../archify/renderers/architecture/routing.mjs';
-import { reservedLabelRect } from '../archify/renderers/shared/automatic-labels.mjs';
-import { labelPoint, properSegmentIntersection, routeBudgetMetrics, segmentIntersectsRect } from '../archify/renderers/shared/geometry.mjs';
+import { connectionLabelBoxAt, createArchitectureRouter, createRouter } from '../blueprint-lens/renderers/architecture/routing.mjs';
+import { reservedLabelRect } from '../blueprint-lens/renderers/shared/automatic-labels.mjs';
+import { labelPoint, properSegmentIntersection, routeBudgetMetrics, segmentIntersectsRect } from '../blueprint-lens/renderers/shared/geometry.mjs';
 
 function fixture() {
   const boxes = new Map(Array.from({ length: 6 }, (_, index) => {

@@ -17,15 +17,15 @@ import {
   parseStylesheet,
   resolveThemeVariables,
   substituteVariables,
-} from '../archify/renderers/shared/svg-bake.mjs';
-import { exportOutputPaths, exportSvgArtifacts } from '../archify/renderers/shared/svg-export.mjs';
+} from '../blueprint-lens/renderers/shared/svg-bake.mjs';
+import { exportOutputPaths, exportSvgArtifacts } from '../blueprint-lens/renderers/shared/svg-export.mjs';
 import { createScratchDirectory } from './helpers/scratch-directory.mjs';
 import { parseXml } from './helpers/xml.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(here, '..', 'archify');
-const cli = path.join(skillRoot, 'bin', 'archify.mjs');
-const scratch = createScratchDirectory(path.join(os.tmpdir(), 'archify-svg-bake-'));
+const skillRoot = path.resolve(here, '..', 'blueprint-lens');
+const cli = path.join(skillRoot, 'bin', 'blueprint-lens.mjs');
+const scratch = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-svg-bake-'));
 const styles = loadViewerStyles();
 
 const EXAMPLES = {
@@ -72,7 +72,7 @@ test('every standalone diagram type bakes into strict XML, Camo-safe SVG in both
       const attributes = rootAttributes(svg);
       assert.equal(attributes.xmlns, 'http://www.w3.org/2000/svg');
       assert.equal(attributes['data-theme'], theme);
-      assert.equal(attributes['data-archify-bake'], 'static');
+      assert.equal(attributes['data-blueprint-lens-bake'], 'static');
       assert.equal(attributes['data-animation'], undefined);
       assert.equal(attributes.viewBox, rootAttributes(canonical).viewBox, 'viewBox is preserved');
       const [, , width, height] = attributes.viewBox.split(/\s+/);
@@ -86,9 +86,9 @@ test('every standalone diagram type bakes into strict XML, Camo-safe SVG in both
       assert.doesNotMatch(css, /:hover/, 'hover rules are stripped');
       assert.doesNotMatch(css, /\.diagram-container/, 'viewer canvas selectors are rescoped');
       assert.doesNotMatch(svg, /<animate\b/, 'default export is static');
-      assert.match(svg, /<rect class="archify-bake-background"/);
-      assert.match(svg, /<metadata id="archify-software-notices">/);
-      assert.doesNotMatch(svg, /archify-payloads-data|SRC \d/, 'no reader-only payload or beacon markup');
+      assert.match(svg, /<rect class="blueprint-lens-bake-background"/);
+      assert.match(svg, /<metadata id="blueprint-lens-software-notices">/);
+      assert.doesNotMatch(svg, /blueprint-lens-payloads-data|SRC \d/, 'no reader-only payload or beacon markup');
       for (const verdict of RISK_VERDICTS) assert.ok(!svg.includes(verdict), `${verdict} must not appear`);
     }
   }
@@ -144,7 +144,7 @@ test('an authored meta.visual_preset survives the bake unless an explicit preset
   assert.equal(authored.preset, 'blueprint', 'the receipt reports the preset that was baked');
   const svg = fs.readFileSync(authored.outputs[0].path, 'utf8');
   assert.equal(rootAttributes(svg)['data-preset'], 'blueprint');
-  assert.equal(svg.match(/<rect class="archify-bake-background"[^>]*fill="([^"]+)"/)[1], blueprint.get('--bg'));
+  assert.equal(svg.match(/<rect class="blueprint-lens-bake-background"[^>]*fill="([^"]+)"/)[1], blueprint.get('--bg'));
 
   const overridden = await exportSvgArtifacts({ type: 'sequence', input: inputPath, output: path.join(scratch, 'authored-preset-override'), theme: 'dark', preset: 'editorial' });
   assert.equal(overridden.preset, 'editorial');
@@ -190,7 +190,7 @@ test('--animate-flow adds a finite, freezing pulse only for sequence and dataflo
     const svg = bakeSvg(canonical, { theme: 'light', diagramType: type, animateFlow: true, styles });
     assert.doesNotThrow(() => parseXml(svg));
     assert.deepEqual(assertCamoSafeSvg(svg, { assert: false }).problems, []);
-    assert.equal(rootAttributes(svg)['data-archify-bake'], 'animate-flow');
+    assert.equal(rootAttributes(svg)['data-blueprint-lens-bake'], 'animate-flow');
     assert.equal(rootAttributes(svg).viewBox, rootAttributes(canonical).viewBox);
     const animates = [...svg.matchAll(/<animate\b[^>]*>/g)].map((match) => match[0]);
     assert.ok(animates.length > 0);
@@ -209,7 +209,7 @@ test('--animate-flow adds a finite, freezing pulse only for sequence and dataflo
     const canonical = extractCanonicalSvg(renderHtml(type));
     const svg = bakeSvg(canonical, { theme: 'light', diagramType: type, animateFlow: true, styles });
     assert.doesNotMatch(svg, /<animate\b/, `${type} never animates`);
-    assert.equal(rootAttributes(svg)['data-archify-bake'], 'static');
+    assert.equal(rootAttributes(svg)['data-blueprint-lens-bake'], 'static');
   }
 });
 
@@ -241,12 +241,12 @@ test('assertCamoSafeSvg rejects scripts, javascript URLs, handlers, external ref
 test('baking leaves every href outside sibling HTML drilldown navigation for the Camo check', () => {
   const root = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 10 10">';
   for (const [body, expected] of [
-    ['<a data-archify-drilldown="1" href="https://example.com/detail.html"/>', 'svg/external-href'],
-    ['<a data-archify-drilldown="1" href="../detail.html"/>', 'svg/external-href'],
-    ['<a data-archify-drilldown="1" href="javascript:void(0)"/>', 'svg/javascript-url'],
+    ['<a data-blueprint-lens-drilldown="1" href="https://example.com/detail.html"/>', 'svg/external-href'],
+    ['<a data-blueprint-lens-drilldown="1" href="../detail.html"/>', 'svg/external-href'],
+    ['<a data-blueprint-lens-drilldown="1" href="javascript:void(0)"/>', 'svg/javascript-url'],
     ['<a href="detail.html"/>', 'svg/external-href'],
-    ['<image data-archify-drilldown="1" href="detail.html"/>', 'svg/external-href'],
-    ['<a data-archify-drilldown="1" href="detail.html" xlink:href="other.html"/>', 'svg/external-href'],
+    ['<image data-blueprint-lens-drilldown="1" href="detail.html"/>', 'svg/external-href'],
+    ['<a data-blueprint-lens-drilldown="1" href="detail.html" xlink:href="other.html"/>', 'svg/external-href'],
     ['<use xlink:href="https://example.com/defs.svg#shape"/>', 'svg/external-href'],
   ]) {
     const baked = bakeSvg(`${root}${body}</svg>`, { theme: 'light', styles });
@@ -303,7 +303,7 @@ test('export-svg writes theme-named files atomically with a receipt the browser 
 });
 
 test('export-svg preserves drilldown nodes without exporting their HTML navigation', async () => {
-  const { parse: parseSvg } = await import('../archify/story/vendor/html-parser.mjs');
+  const { parse: parseSvg } = await import('../blueprint-lens/story/vendor/html-parser.mjs');
   const name = 'drilldown-integrations.architecture.json';
   const input = path.join(skillRoot, 'examples', name);
   const canonical = extractCanonicalSvg(renderHtml('architecture', name));
@@ -321,14 +321,14 @@ test('export-svg preserves drilldown nodes without exporting their HTML navigati
     assert.equal(entry.camo.ok, true);
     const elements = walkNodes(parseSvg(svg));
     const drilldown = elements.find(node => node.tagName === 'a'
-      && node.attrs?.some(attr => attr.name === 'data-archify-drilldown' && attr.value === '1'));
+      && node.attrs?.some(attr => attr.name === 'data-blueprint-lens-drilldown' && attr.value === '1'));
     assert.ok(drilldown, 'the drilldown anchor wrapper survives baking');
     const attrs = Object.fromEntries(drilldown.attrs.map(({ name: key, value }) => [key, value]));
-    assert.equal(attrs.class, 'archify-drilldown-link');
+    assert.equal(attrs.class, 'blueprint-lens-drilldown-link');
     assert.equal(attrs.href, undefined);
     const descendants = walkNodes(drilldown);
     assert.ok(descendants.some(node => node.attrs?.some(attr => attr.name === 'data-node-id' && attr.value === 'gateway')));
-    assert.ok(descendants.some(node => node.attrs?.some(attr => attr.name === 'class' && attr.value === 'archify-drilldown-mark')));
+    assert.ok(descendants.some(node => node.attrs?.some(attr => attr.name === 'class' && attr.value === 'blueprint-lens-drilldown-mark')));
   }
 });
 

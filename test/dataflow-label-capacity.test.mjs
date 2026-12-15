@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { flowLabelSize, wrapBlockedFlowLabels } from '../archify/renderers/dataflow/label-capacity.mjs';
-import { rectsOverlap, segmentRectClearanceWithin } from '../archify/renderers/shared/geometry.mjs';
+import { flowLabelSize, wrapBlockedFlowLabels } from '../blueprint-lens/renderers/dataflow/label-capacity.mjs';
+import { rectsOverlap, segmentRectClearanceWithin } from '../blueprint-lens/renderers/shared/geometry.mjs';
 
 function fixture(text = '保存 / 复制结果') {
   const relation = { id: 'output', label: text };

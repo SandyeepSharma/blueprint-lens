@@ -13,12 +13,12 @@ import {
   defaultFinalizeReceiptPath,
   defaultFinalizeSummaryPath,
   runFinalize,
-} from '../archify/bin/finalize.mjs';
-import { CAPTURE_VIEWPORTS, VISUAL_CHECK_VIEWPORTS } from '../archify/bin/visual-check.mjs';
+} from '../blueprint-lens/bin/finalize.mjs';
+import { CAPTURE_VIEWPORTS, VISUAL_CHECK_VIEWPORTS } from '../blueprint-lens/bin/visual-check.mjs';
 import { bipartiteArchitectureSpec } from './helpers/dense-fixture.mjs';
 
 function workspace(t) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-finalize-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-finalize-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   return directory;
 }
@@ -167,7 +167,7 @@ test('Explainer finalize rejects incomplete browser receipts without Chrome', as
   function replay(observed) {
     const receipts = { deliver: delivery, check: checked, 'browser-check': observed };
     return runFinalize({
-      cliPath: '/fake/archify.mjs', type: 'explainer', input, output, browserCheck: true, updateNotice: false,
+      cliPath: '/fake/blueprint-lens.mjs', type: 'explainer', input, output, browserCheck: true, updateNotice: false,
       runCommand: ({ stage }) => result(receipts[stage]),
     });
   }
@@ -228,7 +228,7 @@ test('finalize reuses delivery validation, runs one build, and keeps full stage 
   };
 
   const finalized = await runFinalize({
-    cliPath: '/fake/archify.mjs',
+    cliPath: '/fake/blueprint-lens.mjs',
     type: 'architecture',
     input,
     output,
@@ -253,7 +253,7 @@ test('finalize reuses delivery validation, runs one build, and keeps full stage 
   assert.equal(finalized.summary.codeAnalysisOffer.diagramButton, false);
   assert.equal(finalized.summary.codeAnalysisOffer.quality, 'showcase');
   assert.deepEqual(finalized.summary.codeAnalysisOffer.start.argv, [
-    process.execPath, '/fake/archify.mjs', 'start', directory, '--ir', input, '--quality', 'showcase',
+    process.execPath, '/fake/blueprint-lens.mjs', 'start', directory, '--ir', input, '--quality', 'showcase',
   ]);
   assert.equal('linkedDiagrams' in finalized.summary.codeAnalysisOffer, false);
   assert.equal('stages' in finalized.summary, false);
@@ -299,7 +299,7 @@ test('finalize offers Architecture Diagnosis only for supported repository-backe
       return result(passingBrowserCheck({ output, artifact: delivery.artifact, deliveryReceiptId: delivery.receiptId, outDir }));
     };
     const finalized = await runFinalize({
-      cliPath: '/fake/archify.mjs', type, input, output, outDir, repoRoot, quality, runCommand,
+      cliPath: '/fake/blueprint-lens.mjs', type, input, output, outDir, repoRoot, quality, runCommand,
       checkMissingAnalysisDependencies: checkDependencies,
     });
     assert.equal(finalized.exitCode, 0);
@@ -335,7 +335,7 @@ test('finalize offers Architecture Diagnosis only for supported repository-backe
   assert.equal(architecture.codeAnalysisOffer.dependencies, 'missing');
   assert.equal(architecture.codeAnalysisOffer.quality, 'standard');
   assert.deepEqual(architecture.codeAnalysisOffer.start.argv, [
-    process.execPath, '/fake/archify.mjs', 'start', directory, '--ir', input, '--quality', 'standard',
+    process.execPath, '/fake/blueprint-lens.mjs', 'start', directory, '--ir', input, '--quality', 'standard',
   ]);
   assert.equal('prepare' in architecture.codeAnalysisOffer, false);
   assert.equal('alignWithDiagram' in architecture.codeAnalysisOffer, false);
@@ -381,7 +381,7 @@ test('finalize stops at the failed gate and persists actionable failure evidence
   fs.writeFileSync(input, '{}');
   const calls = [];
   const finalized = await runFinalize({
-    cliPath: '/fake/archify.mjs',
+    cliPath: '/fake/blueprint-lens.mjs',
     type: 'architecture',
     input,
     output,
@@ -716,7 +716,7 @@ test('merged viewport-overflow diagnostics preserve each subject, evidence, and 
   ];
 
   const finalized = await runFinalize({
-    cliPath: '/fake/archify.mjs',
+    cliPath: '/fake/blueprint-lens.mjs',
     type: 'architecture',
     input,
     output,
@@ -753,7 +753,7 @@ test('finalize refuses a receipt path that aliases a gate sidecar', async t => {
   let invoked = false;
 
   await assert.rejects(() => runFinalize({
-    cliPath: '/fake/archify.mjs',
+    cliPath: '/fake/blueprint-lens.mjs',
     type: 'architecture',
     input,
     output,
@@ -773,7 +773,7 @@ test('finalize binds a passing validate receipt to the unchanged candidate', asy
   const candidateSha256 = createHash('sha256').update(source).digest('hex');
   const calls = [];
   const pass = await runFinalize({
-    cliPath: '/fake/archify.mjs',
+    cliPath: '/fake/blueprint-lens.mjs',
     type: 'architecture',
     input,
     output,
@@ -795,7 +795,7 @@ test('finalize binds a passing validate receipt to the unchanged candidate', asy
 
   fs.writeFileSync(input, `${source}\n`);
   await assert.rejects(() => runFinalize({
-    cliPath: '/fake/archify.mjs',
+    cliPath: '/fake/blueprint-lens.mjs',
     type: 'architecture',
     input,
     output: path.join(directory, 'changed.html'),
@@ -824,7 +824,7 @@ test('finalize fails closed when a stage exits zero without a valid passing rece
     fs.writeFileSync(input, '{}');
     const calls = [];
     const finalized = await runFinalize({
-      cliPath: '/fake/archify.mjs',
+      cliPath: '/fake/blueprint-lens.mjs',
       type: 'architecture',
       input,
       output,
@@ -853,7 +853,7 @@ test('showcase delivery warnings name the checker issue without advancing to lat
     detail: '[composition/viewport-height] Preserve every node and compact vertical spacing to fit the Reader.',
   };
   const finalized = await runFinalize({
-    cliPath: '/fake/archify.mjs', type: 'architecture', input, output,
+    cliPath: '/fake/blueprint-lens.mjs', type: 'architecture', input, output,
     runCommand: ({ stage }) => {
       calls.push(stage);
       const delivery = passingDelivery({ input, output, source });
@@ -882,7 +882,7 @@ test('showcase warning diagnostic never masks a mismatched delivery artifact', a
   const source = '{}';
   fs.writeFileSync(input, source);
   const finalized = await runFinalize({
-    cliPath: '/fake/archify.mjs', type: 'architecture', input, output,
+    cliPath: '/fake/blueprint-lens.mjs', type: 'architecture', input, output,
     runCommand: () => {
       const delivery = passingDelivery({ input, output, source });
       delivery.validation.warnings = 1;
@@ -905,7 +905,7 @@ test('showcase warning count without matching issue details still fails with a q
   fs.writeFileSync(input, source);
   const calls = [];
   const finalized = await runFinalize({
-    cliPath: '/fake/archify.mjs', type: 'workflow', input, output,
+    cliPath: '/fake/blueprint-lens.mjs', type: 'workflow', input, output,
     runCommand: ({ stage }) => {
       calls.push(stage);
       const delivery = passingDelivery({ input, output, source, type: 'workflow' });
@@ -924,7 +924,7 @@ test('public deliver and finalize CLI propagate a real workflow viewport warning
   const directory = workspace(t);
   const input = path.join(directory, 'warning.workflow.json');
   const output = path.join(directory, 'warning.html');
-  const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+  const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
   fs.writeFileSync(input, `${JSON.stringify({
     schema_version: 1,
     diagram_type: 'workflow',
@@ -983,7 +983,7 @@ test('finalize rejects an interleaved delivery whose check proves another artifa
   const calls = [];
 
   const finalized = await runFinalize({
-    cliPath: '/fake/archify.mjs',
+    cliPath: '/fake/blueprint-lens.mjs',
     type: 'architecture',
     input,
     output,
@@ -1024,7 +1024,7 @@ test('finalize verifies the artifact and delivery sidecar after browser evidence
   let delivery;
 
   const finalized = await runFinalize({
-    cliPath: '/fake/archify.mjs',
+    cliPath: '/fake/blueprint-lens.mjs',
     type: 'architecture',
     input,
     output,
@@ -1062,7 +1062,7 @@ test('a successful finalize receipt keeps the delivery identity after its final 
 
   try {
     const finalized = await runFinalize({
-      cliPath: '/fake/archify.mjs',
+      cliPath: '/fake/blueprint-lens.mjs',
       type: 'architecture',
       input,
       output,
@@ -1112,7 +1112,7 @@ test('finalize rejects a delivery sidecar replaced after the browser receipt', a
   let delivery;
 
   const finalized = await runFinalize({
-    cliPath: '/fake/archify.mjs',
+    cliPath: '/fake/blueprint-lens.mjs',
     type: 'architecture',
     input,
     output,
@@ -1153,7 +1153,7 @@ test('finalize rejects a delivery type mismatch before checking a different diag
   const calls = [];
 
   const finalized = await runFinalize({
-    cliPath: '/fake/archify.mjs',
+    cliPath: '/fake/blueprint-lens.mjs',
     type: 'architecture',
     input,
     output,
@@ -1201,7 +1201,7 @@ test('finalize binds the prepared Explainer, input and final sidecar to the deli
     let delivery;
     let sidecar;
     const finalized = await runFinalize({
-      cliPath: '/fake/archify.mjs', type: 'explainer', input, output, preparedExplainer,
+      cliPath: '/fake/blueprint-lens.mjs', type: 'explainer', input, output, preparedExplainer,
       runCommand: ({ stage }) => {
         stages.push(stage);
         if (stage === 'deliver') {
@@ -1246,9 +1246,9 @@ test('public Explainer finalize binds a relative input through a symlinked direc
   const directory = fs.realpathSync(workspace(t));
   const drafts = path.join(directory, 'drafts');
   fs.mkdirSync(drafts);
-  fs.copyFileSync(new URL('../archify/examples/delivery.explainer.json', import.meta.url), path.join(drafts, 'page.json'));
+  fs.copyFileSync(new URL('../blueprint-lens/examples/delivery.explainer.json', import.meta.url), path.join(drafts, 'page.json'));
   fs.symlinkSync(drafts, path.join(directory, 'linked'), 'junction');
-  const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+  const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
   const finalized = spawnSync(process.execPath, [
     cli, 'finalize', 'explainer', './linked/page.json', 'page.html', '--quality', 'standard', '--json', '--no-update-notice',
   ], { cwd: directory, encoding: 'utf8', timeout: 30000 });
@@ -1271,7 +1271,7 @@ test('finalize rejects a final delivery sidecar whose type no longer matches the
   let delivery;
 
   const finalized = await runFinalize({
-    cliPath: '/fake/archify.mjs',
+    cliPath: '/fake/blueprint-lens.mjs',
     type: 'architecture',
     input,
     output,
@@ -1305,7 +1305,7 @@ test('finalize rejects a showcase delivery whose count does not match the comple
   let delivery;
 
   const finalized = await runFinalize({
-    cliPath: '/fake/archify.mjs',
+    cliPath: '/fake/blueprint-lens.mjs',
     type: 'architecture',
     input,
     output,
@@ -1360,7 +1360,7 @@ test('finalize requires the canonical check and browser artifact paths without i
     fs.writeFileSync(input, source);
     let delivery;
     const finalized = await runFinalize({
-      cliPath: '/fake/archify.mjs',
+      cliPath: '/fake/blueprint-lens.mjs',
       type: 'architecture',
       input,
       output,
@@ -1432,7 +1432,7 @@ test('finalize requires complete passing browser evidence coverage', async t => 
     fs.writeFileSync(input, source);
     let delivery;
     const finalized = await runFinalize({
-      cliPath: '/fake/archify.mjs',
+      cliPath: '/fake/blueprint-lens.mjs',
       type: 'architecture',
       input,
       output,
@@ -1499,7 +1499,7 @@ test('finalize rejects incomplete or mismatched successful protocol receipts', a
     let delivery;
     const calls = [];
     const finalized = await runFinalize({
-      cliPath: '/fake/archify.mjs',
+      cliPath: '/fake/blueprint-lens.mjs',
       type: 'architecture',
       input,
       output,
@@ -1535,7 +1535,7 @@ test('finalize rechecks delivery barriers and the frozen candidate after the bro
     fs.writeFileSync(input, source);
     let delivery;
     const finalized = await runFinalize({
-      cliPath: '/fake/archify.mjs', type: 'architecture', input, output,
+      cliPath: '/fake/blueprint-lens.mjs', type: 'architecture', input, output,
       ...(scenario === 'pending-delivery' ? { inspectDelivery: () => ({
         ok: false, status: 'pending', diagnostics: [{
           code: 'delivery/provenance-pending', severity: 'error', message: 'A new delivery is pending.',
@@ -1563,7 +1563,7 @@ test('default finalize JSON preserves complete verified workflow repairs', t => 
   const input = path.join(directory, 'shared-endpoint.json');
   const output = path.join(directory, 'shared-endpoint.html');
   const receipt = path.join(directory, 'receipt.json');
-  const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+  const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
   const source = {
     schema_version: 2,
     diagram_type: 'workflow',
@@ -1613,8 +1613,8 @@ test('default finalize JSON preserves complete verified workflow repairs', t => 
 
 test('runFinalize reads the capture limit from the supplied env, not process.env', { timeout: 180000 }, async (t) => {
   const here = path.dirname(fileURLToPath(import.meta.url));
-  const skillRoot = path.join(here, '..', 'archify');
-  const cliPath = path.join(skillRoot, 'bin', 'archify.mjs');
+  const skillRoot = path.join(here, '..', 'blueprint-lens');
+  const cliPath = path.join(skillRoot, 'bin', 'blueprint-lens.mjs');
   const directory = workspace(t);
   const input = path.join(directory, 'env-capture.architecture.json');
   fs.writeFileSync(input, JSON.stringify(bipartiteArchitectureSpec(10)));
@@ -1631,15 +1631,15 @@ test('runFinalize reads the capture limit from the supplied env, not process.env
   // test fails loudly instead of passing without exercising the regression.
   // Restore, rather than clear, the variables this test overrides so a
   // preconfigured environment cannot be damaged for later tests.
-  const previousCheckMaxBuffer = process.env.ARCHIFY_CHECK_MAX_BUFFER;
-  const previousChrome = process.env.ARCHIFY_CHROME;
-  process.env.ARCHIFY_CHECK_MAX_BUFFER = String(5 * 1024 * 1024);
-  process.env.ARCHIFY_CHROME = missingChrome;
+  const previousCheckMaxBuffer = process.env.BLUEPRINT_LENS_CHECK_MAX_BUFFER;
+  const previousChrome = process.env.BLUEPRINT_LENS_CHROME;
+  process.env.BLUEPRINT_LENS_CHECK_MAX_BUFFER = String(5 * 1024 * 1024);
+  process.env.BLUEPRINT_LENS_CHROME = missingChrome;
   t.after(() => {
-    if (previousCheckMaxBuffer === undefined) delete process.env.ARCHIFY_CHECK_MAX_BUFFER;
-    else process.env.ARCHIFY_CHECK_MAX_BUFFER = previousCheckMaxBuffer;
-    if (previousChrome === undefined) delete process.env.ARCHIFY_CHROME;
-    else process.env.ARCHIFY_CHROME = previousChrome;
+    if (previousCheckMaxBuffer === undefined) delete process.env.BLUEPRINT_LENS_CHECK_MAX_BUFFER;
+    else process.env.BLUEPRINT_LENS_CHECK_MAX_BUFFER = previousCheckMaxBuffer;
+    if (previousChrome === undefined) delete process.env.BLUEPRINT_LENS_CHROME;
+    else process.env.BLUEPRINT_LENS_CHROME = previousChrome;
   });
 
   const finalized = await runFinalize({
@@ -1651,8 +1651,8 @@ test('runFinalize reads the capture limit from the supplied env, not process.env
     cwd: skillRoot,
     env: {
       ...process.env,
-      ARCHIFY_CHECK_MAX_BUFFER: String(10 * 1024 * 1024),
-      ARCHIFY_CHROME: missingChrome,
+      BLUEPRINT_LENS_CHECK_MAX_BUFFER: String(10 * 1024 * 1024),
+      BLUEPRINT_LENS_CHROME: missingChrome,
     },
   });
 
@@ -1672,8 +1672,8 @@ test('runFinalize reads the capture limit from the supplied env, not process.env
     cwd: skillRoot,
     env: {
       ...process.env,
-      ARCHIFY_CHECK_MAX_BUFFER: String(5 * 1024 * 1024),
-      ARCHIFY_CHROME: missingChrome,
+      BLUEPRINT_LENS_CHECK_MAX_BUFFER: String(5 * 1024 * 1024),
+      BLUEPRINT_LENS_CHROME: missingChrome,
     },
   });
 
@@ -1716,7 +1716,7 @@ test('finalize narrows only the source end_line and completes every gate once on
   fs.writeFileSync(input, original);
   const stages = [];
   let delivery;
-  const finalized = await runFinalize({ cliPath: '/fake/archify.mjs', type: 'architecture', input, output,
+  const finalized = await runFinalize({ cliPath: '/fake/blueprint-lens.mjs', type: 'architecture', input, output,
     runCommand: ({ stage }) => {
       stages.push(stage);
       if (stages.length === 1) return result({ ok: false, command: 'deliver', stage: 'input', diagnostics: [rangeDiagnostic()] }, 1);
@@ -1751,7 +1751,7 @@ test('finalize preserves noncanonical source candidates byte for byte without re
     const output = path.join(directory, 'diagram.html');
     fs.writeFileSync(input, original);
     let deliveries = 0;
-    const finalized = await runFinalize({ cliPath: '/fake/archify.mjs', type: 'architecture', input, output,
+    const finalized = await runFinalize({ cliPath: '/fake/blueprint-lens.mjs', type: 'architecture', input, output,
       runCommand: () => {
         deliveries++;
         return result({ ok: false, command: 'deliver', stage: 'input', diagnostics: [rangeDiagnostic()] }, 1);
@@ -1783,7 +1783,7 @@ test('finalize leaves invalid, empty, missing, mismatched and mixed source diagn
     const original = rangeDraft();
     fs.writeFileSync(input, original);
     let deliveries = 0;
-    const finalized = await runFinalize({ cliPath: '/fake/archify.mjs', type: 'architecture', input, output,
+    const finalized = await runFinalize({ cliPath: '/fake/blueprint-lens.mjs', type: 'architecture', input, output,
       runCommand: () => { deliveries++; return result({ ok: false, command: 'deliver', stage: 'input', diagnostics }, 1); } });
     assert.equal(deliveries, 1);
     assert.equal(finalized.summary.autoRepair, undefined);
@@ -1803,7 +1803,7 @@ for (const terminal of ['retry-validate', 'check', 'browser-check', 'command-exc
     let deliveries = 0;
     let delivery;
     const failed = { code: 'test/later-failure', severity: 'error', message: 'later failure' };
-    const options = { cliPath: '/fake/archify.mjs', type: 'architecture', input, output, receiptPath,
+    const options = { cliPath: '/fake/blueprint-lens.mjs', type: 'architecture', input, output, receiptPath,
       ...(terminal === 'browser-exception' ? { runBrowserCheck: () => { throw new Error('browser callback failed'); }, resolveChrome: () => null } : {}),
       ...(['pending-provenance', 'external-candidate', 'foreign-sidecar'].includes(terminal) ? { inspectDelivery: () => {
         if (terminal === 'external-candidate') fs.writeFileSync(input, external);
@@ -1853,7 +1853,7 @@ for (const replacement of ['in-place bytes', 'new identity']) {
     const edited = replacement === 'new identity' ? original : '{"external":true}';
     fs.writeFileSync(input, original);
     let deliveries = 0;
-    const finalized = await runFinalize({ cliPath: '/fake/archify.mjs', type: 'architecture', input, output,
+    const finalized = await runFinalize({ cliPath: '/fake/blueprint-lens.mjs', type: 'architecture', input, output,
       runCommand: () => {
         deliveries++;
         if (replacement === 'new identity') {
@@ -1887,7 +1887,7 @@ test('finalize restores a source repair published with a cleanup warning and exp
     return rmdir.apply(this, args);
   };
   try {
-    await assert.rejects(runFinalize({ cliPath: '/fake/archify.mjs', type: 'architecture', input, output,
+    await assert.rejects(runFinalize({ cliPath: '/fake/blueprint-lens.mjs', type: 'architecture', input, output,
       runCommand: () => { deliveries++; return result({ ok: false, command: 'deliver', stage: 'input', diagnostics: [rangeDiagnostic()] }, 1); } }),
     error => error.finalizeCode === 'finalize/candidate-publication'
       && error.finalizeEvidence.autoRepair.outcome === 'reverted'
@@ -1919,7 +1919,7 @@ test('finalize preserves a same-inode sidecar edit during repair rollback', asyn
   };
   let finalized;
   try {
-    finalized = await runFinalize({ cliPath: '/fake/archify.mjs', type: 'architecture', input, output,
+    finalized = await runFinalize({ cliPath: '/fake/blueprint-lens.mjs', type: 'architecture', input, output,
       runCommand: ({ stage }) => {
         if (stage === 'deliver') {
           if (++deliveries === 1) return result({ ok: false, command: 'deliver', stage: 'input', diagnostics: [rangeDiagnostic()] }, 1);

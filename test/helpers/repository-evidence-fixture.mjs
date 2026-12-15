@@ -6,21 +6,21 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createScratchDirectory } from './scratch-directory.mjs';
 
-export const skillRoot = fileURLToPath(new URL('../../archify/', import.meta.url));
-export const cli = path.join(skillRoot, 'bin', 'archify.mjs');
+export const skillRoot = fileURLToPath(new URL('../../blueprint-lens/', import.meta.url));
+export const cli = path.join(skillRoot, 'bin', 'blueprint-lens.mjs');
 
 export function git(repo, ...args) {
   return execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).trim();
 }
 
 export function fixture() {
-  const root = createScratchDirectory(path.join(os.tmpdir(), 'archify-evidence-repo-'));
+  const root = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-evidence-repo-'));
   fs.mkdirSync(path.join(root, 'src'), { recursive: true });
   fs.writeFileSync(path.join(root, 'src', 'router.js'), 'export function route(input) {\n  return input.kind;\n}\n');
   fs.writeFileSync(path.join(root, 'src', 'store.js'), 'export const store = new Map();\n');
   git(root, 'init');
-  git(root, 'config', 'user.name', 'Archify Tests');
-  git(root, 'config', 'user.email', 'archify@example.test');
+  git(root, 'config', 'user.name', 'Blueprint Lens Tests');
+  git(root, 'config', 'user.email', 'blueprint-lens@example.test');
   git(root, 'remote', 'add', 'origin', 'git@github.com:example/evidence-repo.git');
   git(root, 'add', '.');
   git(root, 'commit', '-m', 'fixture');
@@ -48,7 +48,7 @@ export function run(args) {
 }
 
 export function evidencePayload(html) {
-  const match = html.match(/<script id="archify-source-evidence-data" type="application\/json">([\s\S]*?)<\/script>/);
+  const match = html.match(/<script id="blueprint-lens-source-evidence-data" type="application\/json">([\s\S]*?)<\/script>/);
   assert.ok(match, 'verified evidence payload missing');
   return JSON.parse(match[1]);
 }

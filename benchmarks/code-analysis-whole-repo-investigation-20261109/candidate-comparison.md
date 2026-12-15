@@ -1,4 +1,4 @@
-# Candidate comparison on Archify itself
+# Candidate comparison on Blueprint Lens itself
 
 The old entry is commit `2877c1576610fe171c562f37cc53c5d6bb77e91a`. The new entry
 is this branch. Both ran on the same checkout with `--language ts`.
@@ -48,7 +48,7 @@ was given findings, files, a language or a maintenance target.
 | Files/artifacts read | ~18 | ~20 |
 | `findings.json` read | 850 KB | 758 KB |
 | First lead | vendor-path complexity findings | `compileDataflow.build` (top priority) |
-| Other leads | `scripts` ↔ `website` cycle; `commandDeliver` | `semanticErrors`; `archify` internal-leak signal |
+| Other leads | `scripts` ↔ `website` cycle; `commandDeliver` | `semanticErrors`; `blueprint-lens` internal-leak signal |
 | Source verification | yes, all three | yes, all three + a 64-test dataflow run |
 | False-defect readings | none; complexity and coverage treated as signals/scope | none; same, plus module-level `impact` critique |
 
@@ -56,7 +56,7 @@ The new session used `investigation.leads` for the first lead and `ruleCounts`
 to notice that 445 of 448 findings are one rule. It rejected all three leads it
 verified: `compileDataflow.build` is an orchestrating closure with ~40 named
 helpers and passing tests; `semanticErrors` is one independent check per schema
-rule; the `archify` internal-leak signal is expected for a private CLI package
+rule; the `blueprint-lens` internal-leak signal is expected for a private CLI package
 with no library entry point.
 
 The session did not get cheaper: 49 tool uses and 2.20 M tokens are close to the
@@ -74,7 +74,7 @@ the self-contained first lead, not a large context reduction.
 - The new entry still ranks by complexity because complexity supplies almost
   all findings. `ruleCounts` exposes coupling signals, but a session that reads
   only the three leads can miss them.
-- `impact` is module-level: every lead in the `archify` module has `fanIn 9` and
+- `impact` is module-level: every lead in the `blueprint-lens` module has `fanIn 9` and
   `files 141`, so only the complexity `size` differs between them.
 - The candidate session was run on a copy without this benchmark directory, so
   it could not read these answers. The copy predates the final `ruleCounts`

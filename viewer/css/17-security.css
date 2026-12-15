@@ -38,7 +38,7 @@
 .security-overlay {
   position: absolute;
   left: 1rem;
-  bottom: calc(4.15rem + var(--archify-nav-reserve));
+  bottom: calc(4.15rem + var(--blueprint-lens-nav-reserve));
   z-index: 24;
   width: min(22rem, calc(100% - 2rem));
   max-height: min(26rem, 60vh);

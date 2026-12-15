@@ -7,14 +7,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { findChrome } from '../archify/bin/visual-check.mjs';
+import { findChrome } from '../blueprint-lens/bin/visual-check.mjs';
 import { desktopBrowser } from './helpers/desktop-browser.mjs';
 
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
 
 test('clicking a component with details opens the details panel without taking keyboard focus', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run real-browser component details checks.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run real-browser component details checks.',
 }, async (t) => {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-details-browser-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
@@ -52,7 +52,7 @@ test('clicking a component with details opens the details panel without taking k
   await send('Page.navigate', { url: pathToFileURL(output).href + '?theme=dark' });
   await loaded;
   await run('document.fonts.ready');
-  await run('Archify.viewerChromeLayout.whenStable()');
+  await run('BlueprintLens.viewerChromeLayout.whenStable()');
 
   async function clickAt(selector) {
     const point = await run(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
@@ -66,7 +66,7 @@ test('clicking a component with details opens the details panel without taking k
     const face = document.getElementById('focus-explanation');
     const link = face.querySelector('.semantic-passport-details-links a');
     return {
-      active: Archify.focus.active(), explaining: Archify.focus.explaining(),
+      active: BlueprintLens.focus.active(), explaining: BlueprintLens.focus.explaining(),
       eyebrow: document.getElementById('focus-explanation-eyebrow').textContent,
       title: document.getElementById('focus-explanation-title').textContent,
       labels: [...face.querySelectorAll('.semantic-passport-details-label')].map(e => e.textContent),
@@ -93,10 +93,10 @@ test('clicking a component with details opens the details panel without taking k
   assert.deepEqual(opened.link, { text: 'Personas', href: 'https://example.com/personas', target: '_blank', rel: 'noopener noreferrer' });
   assert.equal(opened.explainHidden, false);
   assert.equal(opened.focusOnPanel, false, 'auto-open leaves keyboard focus on the diagram');
-  if (process.env.ARCHIFY_TEST_EVIDENCE_DIR) {
-    fs.mkdirSync(process.env.ARCHIFY_TEST_EVIDENCE_DIR, { recursive: true });
+  if (process.env.BLUEPRINT_LENS_TEST_EVIDENCE_DIR) {
+    fs.mkdirSync(process.env.BLUEPRINT_LENS_TEST_EVIDENCE_DIR, { recursive: true });
     const capture = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
-    fs.writeFileSync(path.join(process.env.ARCHIFY_TEST_EVIDENCE_DIR, 'component-details-1440x900.png'), Buffer.from(capture.data, 'base64'));
+    fs.writeFileSync(path.join(process.env.BLUEPRINT_LENS_TEST_EVIDENCE_DIR, 'component-details-1440x900.png'), Buffer.from(capture.data, 'base64'));
   }
 
   const svg = await run(`document.querySelector('.diagram-container > svg').outerHTML`);

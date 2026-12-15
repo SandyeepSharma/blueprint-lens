@@ -7,11 +7,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertFontCss, assertOfflineArtifact, inspectDocuments } from './helpers/offline-fonts.mjs';
 
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
 const repoRoot = path.resolve(skillRoot, '..');
-import { softwareNotices, softwareNoticesHtml } from '../archify/renderers/shared/software-notices.mjs';
+import { softwareNotices, softwareNoticesHtml } from '../blueprint-lens/renderers/shared/software-notices.mjs';
 
-const cli = path.join(skillRoot, 'bin/archify.mjs');
+const cli = path.join(skillRoot, 'bin/blueprint-lens.mjs');
 const template = fs.readFileSync(path.join(skillRoot, 'assets/template.html'), 'utf8');
 const DIAGRAMS = [
   ['architecture', 'web-app.architecture.json', 'web-app-rendered.html'],
@@ -52,7 +52,7 @@ test('each compare srcdoc must carry its own font and reject external resources'
 });
 
 test('a freshly delivered artifact of every type reaches no external origin', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-offline-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-offline-'));
   try {
     for (const [type, input] of DIAGRAMS) {
       const output = path.join(dir, `${type}.html`);
@@ -61,7 +61,7 @@ test('a freshly delivered artifact of every type reaches no external origin', ()
       const html = fs.readFileSync(output, 'utf8');
       assertOfflineArtifact(html, type);
       assert.ok(Buffer.byteLength(html.slice(0, html.indexOf('<meta charset='))) < 1024, 'charset must remain near the document start');
-      assert.equal(JSON.parse(html.match(/id="archify-software-notices">([\s\S]*?)<\/script>/)[1]), softwareNotices);
+      assert.equal(JSON.parse(html.match(/id="blueprint-lens-software-notices">([\s\S]*?)<\/script>/)[1]), softwareNotices);
     }
     const output = path.join(dir, 'compare.html');
     const result = spawnSync(process.execPath, [cli, 'compare', 'architecture', path.join(skillRoot, 'examples/checkout-platform.base.architecture.json'), path.join(skillRoot, 'examples/checkout-platform.head.architecture.json'), output, '--json'], { encoding: 'utf8' });
@@ -77,7 +77,7 @@ test('every checked-in viewer artifact carries its font and reaches no external 
   const tracked = spawnSync('git', ['ls-files', '-z', '--', 'docs', 'examples'], { cwd: repoRoot, encoding: 'utf8' });
   assert.equal(tracked.status, 0, tracked.stderr);
   const artifacts = tracked.stdout.split('\0').filter((entry) => entry.endsWith('.html'))
-    .filter((entry) => /Archify\.readerLayout/.test(fs.readFileSync(path.join(repoRoot, entry), 'utf8')));
+    .filter((entry) => /BlueprintLens\.readerLayout/.test(fs.readFileSync(path.join(repoRoot, entry), 'utf8')));
   for (const required of ['examples/checkout-platform-delta.html', ...DIAGRAMS.map(([, , output]) => `examples/${output}`)]) {
     assert.ok(artifacts.includes(required), `missing delivery-chain artifact: ${required}`);
   }
@@ -85,16 +85,16 @@ test('every checked-in viewer artifact carries its font and reaches no external 
 });
 
 test('standalone software notices preserve both licenses as non-executable text', () => {
-  const payload = softwareNoticesHtml.match(/<script type="application\/json" id="archify-software-notices">([\s\S]*)<\/script>/)[1];
+  const payload = softwareNoticesHtml.match(/<script type="application\/json" id="blueprint-lens-software-notices">([\s\S]*)<\/script>/)[1];
   assert.equal(JSON.parse(payload), softwareNotices);
   for (const name of ['NOTICE', 'LICENSE', 'LICENSE-MIT', 'THIRD_PARTY_NOTICES.md']) {
     const canonical = fs.readFileSync(path.join(repoRoot, name), 'utf8').trimEnd();
     assert.ok(softwareNotices.includes(`${name}\n${canonical}`), `${name} must retain its complete text`);
   }
   assert.match(softwareNotices, /Copyright \(c\) 2025 Cocoon AI/);
-  for (const name of ['archify-repo-grid', 'archify-repo', 'maka-architecture', 'rag-pipeline', 'web-app']) {
+  for (const name of ['blueprint-lens-repo-grid', 'blueprint-lens-repo', 'maka-architecture', 'rag-pipeline', 'web-app']) {
     const html = fs.readFileSync(path.join(repoRoot, 'examples', `${name}.html`), 'utf8');
-    const embedded = html.match(/id="archify-software-notices">([\s\S]*?)<\/script>/)?.[1];
+    const embedded = html.match(/id="blueprint-lens-software-notices">([\s\S]*?)<\/script>/)?.[1];
     assert.ok(embedded, `${name} must carry software notices`);
     assert.equal(JSON.parse(embedded), softwareNotices, `${name} must carry current license text`);
   }

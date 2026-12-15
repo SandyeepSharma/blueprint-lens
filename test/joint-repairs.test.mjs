@@ -4,7 +4,7 @@ import test from 'node:test';
 import { diagramCheck } from './helpers/scene-repairs.mjs';
 import { showcase } from './helpers/showcase-validation.mjs';
 
-const readExample = name => JSON.parse(fs.readFileSync(new URL(`../archify/examples/${name}.json`, import.meta.url), 'utf8'));
+const readExample = name => JSON.parse(fs.readFileSync(new URL(`../blueprint-lens/examples/${name}.json`, import.meta.url), 'utf8'));
 const bundle = 'optional-reference-bundle';
 const cardBacked = 'optional-card-backed-label';
 

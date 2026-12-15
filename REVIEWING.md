@@ -1,4 +1,4 @@
-# Reviewing Archify changes
+# Reviewing Blueprint Lens changes
 
 Use this guide for initial and revised PR reviews. Judge the user value, implementation and ongoing maintenance cost, and impact on existing behavior. [Contributing](CONTRIBUTING.md#choose-evidence-by-impact) describes contribution and evidence requirements.
 
@@ -67,7 +67,7 @@ Finish when the agreed outcome is delivered, relevant evidence is sufficient, an
 
 ## Integrating a sole generated ZIP conflict
 
-When integration is authorized and the reviewed source is ready, the optional helper can handle a conflict limited to `archify.zip`. Fetch the target branch, check out the candidate in a clean linked worktree on a branch, and record both full commit SHAs. With the canonical build runtime on `PATH`, first inspect:
+When integration is authorized and the reviewed source is ready, the optional helper can handle a conflict limited to `blueprint-lens.zip`. Fetch the target branch, check out the candidate in a clean linked worktree on a branch, and record both full commit SHAs. With the canonical build runtime on `PATH`, first inspect:
 
 ```sh
 node scripts/integrate-pr-zip.mjs --base origin/dev --expect-head FULL_PR_HEAD --expect-base FETCHED_DEV_SHA

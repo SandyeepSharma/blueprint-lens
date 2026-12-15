@@ -7,8 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-passport-explanation-'));
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-passport-explanation-'));
 
 const CASES = {
   architecture: ['web-app.architecture.json', 'components'],
@@ -38,7 +38,7 @@ function write(mode, diagram, name) {
 }
 
 function validate(mode, input) {
-  const result = spawnSync(process.execPath, [path.join(skillRoot, 'bin/archify.mjs'), 'validate', mode, input, '--json'], { encoding: 'utf8' });
+  const result = spawnSync(process.execPath, [path.join(skillRoot, 'bin/blueprint-lens.mjs'), 'validate', mode, input, '--json'], { encoding: 'utf8' });
   return { status: result.status, receipt: JSON.parse(result.stdout || '{}') };
 }
 
@@ -74,7 +74,7 @@ test('explanations ride in one JSON block outside the SVG and never enter the ca
   for (const mode of Object.keys(CASES)) {
     const { diagram, id } = withExplanation(mode);
     const html = render(mode, write(mode, diagram, 'render'));
-    const block = html.match(/<script id="archify-explanations-data" type="application\/json">([\s\S]*?)<\/script>/);
+    const block = html.match(/<script id="blueprint-lens-explanations-data" type="application\/json">([\s\S]*?)<\/script>/);
     assert.ok(block, `${mode}: explanations block missing`);
     const payload = JSON.parse(block[1]);
     assert.deepEqual(payload, { [id]: PROSE }, mode);
@@ -87,8 +87,8 @@ test('explanations ride in one JSON block outside the SVG and never enter the ca
 test('documents without explanations emit no data block and keep the Explain action hidden', () => {
   for (const mode of Object.keys(CASES)) {
     const html = render(mode, write(mode, example(mode), 'plain'));
-    assert.doesNotMatch(html, /<script id="archify-explanations-data"/, mode);
-    assert.doesNotMatch(html, /ARCHIFY:EXPLANATIONS_DATA/, `${mode}: placeholder must be consumed`);
+    assert.doesNotMatch(html, /<script id="blueprint-lens-explanations-data"/, mode);
+    assert.doesNotMatch(html, /BLUEPRINT_LENS:EXPLANATIONS_DATA/, `${mode}: placeholder must be consumed`);
     assert.match(html, /id="btn-focus-explain" type="button" hidden/, mode);
   }
 });
@@ -97,7 +97,7 @@ test('the whitespace-only explanation is dropped by the renderer rather than shi
   const { diagram } = withExplanation('architecture', '   \n\n  ');
   // Schema minLength admits a padded string; the renderer must still not ship blank prose.
   const html = render('architecture', write('architecture', diagram, 'blank'));
-  assert.doesNotMatch(html, /<script id="archify-explanations-data"/);
+  assert.doesNotMatch(html, /<script id="blueprint-lens-explanations-data"/);
 });
 
 test('zh-CN localizes the Explain action without translating authored prose', () => {

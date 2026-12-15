@@ -15,8 +15,8 @@ pull request was opened against either repository.
 Reproduce the analyses:
 
 ```sh
-node archify/bin/archify.mjs code-analysis check /path/to/requests --language py --out out/requests --json
-node archify/bin/archify.mjs code-analysis check /path/to/clap --language rust --out out/clap --json
+node blueprint-lens/bin/blueprint-lens.mjs code-analysis check /path/to/requests --language py --out out/requests --json
+node blueprint-lens/bin/blueprint-lens.mjs code-analysis check /path/to/clap --language rust --out out/clap --json
 ```
 
 `external/comparison.json` records the counts, priorities, rule counts and

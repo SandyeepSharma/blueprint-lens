@@ -4,15 +4,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs';
-import { startAnalysisView } from '../archify/modules/code-analysis/bin/serve.mjs';
+import { ChromeVisualBrowser, findChrome } from '../blueprint-lens/bin/visual-check.mjs';
+import { startAnalysisView } from '../blueprint-lens/modules/code-analysis/bin/serve.mjs';
 
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
 
 test('AI task reader: evidence first, live validation, clipboard fallback, downloads and offline snapshots', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run Code Analysis browser coverage.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run Code Analysis browser coverage.',
 }, async t => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-task-reader-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-task-reader-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const root = path.join(scratch, 'repo'), out = path.join(scratch, 'view');
   const filename = 'deeply_nested_business_dispatch_with_a_long_but_legitimate_module_name.py';
@@ -51,7 +51,7 @@ test('AI task reader: evidence first, live validation, clipboard fallback, downl
     const loaded = browser.cdp.waitFor('Page.loadEventFired', session);
     await send('Page.navigate', { url }); await loaded;
   };
-  const evidenceDir = process.env.ARCHIFY_ANALYSIS_UI_EVIDENCE_DIR;
+  const evidenceDir = process.env.BLUEPRINT_LENS_ANALYSIS_UI_EVIDENCE_DIR;
   if (evidenceDir) fs.mkdirSync(evidenceDir, { recursive: true });
   const screenshot = async name => {
     if (!evidenceDir) return;
@@ -97,7 +97,7 @@ test('AI task reader: evidence first, live validation, clipboard fallback, downl
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   await wait("!document.querySelector('#bauify-detail .task-copy').disabled");
   assert.match(await run("document.querySelector('#bauify-detail .task-status').textContent"), /matches the current working tree/);
-  await run("var selected = JSON.parse(document.getElementById('bauify-analysis').textContent).findings.find(f => f.id === document.querySelector('#bauify-detail .ai-task').getAttribute('data-task-id')); window.__archifyBuildTask(selected.id, selected.reviewTarget).then(p => { window.fixtureTask = p; })");
+  await run("var selected = JSON.parse(document.getElementById('bauify-analysis').textContent).findings.find(f => f.id === document.querySelector('#bauify-detail .ai-task').getAttribute('data-task-id')); window.__blueprintLensBuildTask(selected.id, selected.reviewTarget).then(p => { window.fixtureTask = p; })");
   assert.match(await run("document.querySelector('#bauify-detail .task-preview').value"), /dispatch_workflow_with_a_long_descriptive_name/);
   // Clipboard rejection retains a selectable exact copy of the server Markdown.
   await run("Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('denied'); } } }); document.querySelector('#bauify-detail .task-copy').click()");
@@ -122,14 +122,14 @@ test('AI task reader: evidence first, live validation, clipboard fallback, downl
   await run("document.querySelector('#bauify-detail .task-refresh').click()");
   await wait("/cited file is missing/.test(document.querySelector('#bauify-detail .task-status').textContent)");
   fs.renameSync(sourceFile + '.saved', sourceFile);
-  await run("window.liveBuilder = window.__archifyBuildTask; window.__archifyBuildTask = async () => { throw new TypeError('network unavailable'); }; document.querySelector('#bauify-detail .task-refresh').click()");
+  await run("window.liveBuilder = window.__blueprintLensBuildTask; window.__blueprintLensBuildTask = async () => { throw new TypeError('network unavailable'); }; document.querySelector('#bauify-detail .task-refresh').click()");
   await wait("/Local service unavailable.*Snapshot only/.test(document.querySelector('#bauify-detail .task-status').textContent)");
   for (const status of [403, 409, 422]) {
-    await run(`window.__archifyBuildTask = async () => { var e = new Error('request rejected ${status}'); e.status = ${status}; throw e; }; document.querySelector('#bauify-detail .task-refresh').click()`);
+    await run(`window.__blueprintLensBuildTask = async () => { var e = new Error('request rejected ${status}'); e.status = ${status}; throw e; }; document.querySelector('#bauify-detail .task-refresh').click()`);
     await wait("/Could not prepare task/.test(document.querySelector('#bauify-detail .task-status').textContent)");
     assert.equal(await run("document.querySelector('#bauify-detail .task-copy').disabled"), true, 'do not hide HTTP rejection behind stale snapshot');
   }
-  await run("window.__archifyBuildTask = async () => { var p=structuredClone(window.fixtureTask); p.task.source.snapshotId='different-snapshot'; return p; }; document.querySelector('#bauify-detail .task-refresh').click()");
+  await run("window.__blueprintLensBuildTask = async () => { var p=structuredClone(window.fixtureTask); p.task.source.snapshotId='different-snapshot'; return p; }; document.querySelector('#bauify-detail .task-refresh').click()");
   await wait("/newer analysis snapshot/.test(document.querySelector('#bauify-detail .task-status').textContent)");
   assert.equal(await run("document.querySelector('#bauify-detail .task-copy').disabled"), true, 'a stable ID must not mix old page evidence with a newer task');
   assert.equal(await run("taskRequests.length > 0 && taskRequests.every(r => r.expected && r.ids.every(id => r.expected[id] === JSON.parse(document.getElementById('bauify-analysis').textContent).findings.find(f => f.id === id).reviewTarget))"), true, 'native preview, quick copy, refresh and download requests bind the claim displayed by the page');
@@ -185,9 +185,9 @@ test('AI task reader: evidence first, live validation, clipboard fallback, downl
 });
 
 test('external task reader: source identity and the displayed claim survive same-source re-analysis', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run Code Analysis browser coverage.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run Code Analysis browser coverage.',
 }, async t => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-external-task-reader-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-external-task-reader-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const root = path.join(scratch, 'repo'), out = path.join(scratch, 'view');
   fs.mkdirSync(root);
@@ -252,10 +252,10 @@ test('external task reader: source identity and the displayed claim survive same
     for (const [width, height] of [[1440, 900], [390, 844]]) {
       await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
       assert.equal(await run("document.getElementById('bauify-overview').scrollWidth <= document.getElementById('bauify-overview').clientWidth"), true, 'source labels stay within the reader');
-      if (process.env.ARCHIFY_ANALYSIS_UI_EVIDENCE_DIR) {
-        fs.mkdirSync(process.env.ARCHIFY_ANALYSIS_UI_EVIDENCE_DIR, { recursive: true });
+      if (process.env.BLUEPRINT_LENS_ANALYSIS_UI_EVIDENCE_DIR) {
+        fs.mkdirSync(process.env.BLUEPRINT_LENS_ANALYSIS_UI_EVIDENCE_DIR, { recursive: true });
         const shot = await send('Page.captureScreenshot', { format: 'png' });
-        fs.writeFileSync(path.join(process.env.ARCHIFY_ANALYSIS_UI_EVIDENCE_DIR, `external-sources-${width}.png`), Buffer.from(shot.data, 'base64'));
+        fs.writeFileSync(path.join(process.env.BLUEPRINT_LENS_ANALYSIS_UI_EVIDENCE_DIR, `external-sources-${width}.png`), Buffer.from(shot.data, 'base64'));
       }
     }
   });
@@ -334,7 +334,7 @@ test('external task reader: source identity and the displayed claim survive same
   });
 
   await t.test('live task actions reject a changed claim without falling back to the captured task', async () => {
-    await run("window.__archifyShowFinding(JSON.parse(document.getElementById('bauify-analysis').textContent).findings.find(f => f.external?.sourceId === 'web-eslint').id); Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.copiedTask = text; } } }); document.querySelector('.preview-external-task').click()");
+    await run("window.__blueprintLensShowFinding(JSON.parse(document.getElementById('bauify-analysis').textContent).findings.find(f => f.external?.sourceId === 'web-eslint').id); Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.copiedTask = text; } } }); document.querySelector('.preview-external-task').click()");
     await wait("!document.querySelector('#bauify-detail .task-copy').disabled");
     assert.match(await run("document.querySelector('#bauify-detail .task-preview').value"), /Original claim visible on this page/);
     await run("document.querySelector('#bauify-detail .task-copy').click()");
@@ -358,7 +358,7 @@ test('external task reader: source identity and the displayed claim survive same
     assert.equal(await run("document.querySelector('#bauify-detail .task-download').disabled"), true);
     assert.equal(await run("document.querySelector('#bauify-detail .task-preview').value"), '');
     assert.equal(await run('window.copiedTask'), copied, 'a rejected live task cannot copy a different or fallback claim');
-    await run("window.__archifyBuildTask = undefined; document.querySelector('#bauify-detail .task-refresh').click()");
+    await run("window.__blueprintLensBuildTask = undefined; document.querySelector('#bauify-detail .task-refresh').click()");
     await wait("!document.querySelector('#bauify-detail .task-copy').disabled");
     assert.match(await run("document.querySelector('#bauify-detail .task-status').textContent"), /Offline report.*Snapshot only/);
     assert.match(await run("document.querySelector('#bauify-detail .task-preview').value"), /Original claim visible on this page/);
@@ -380,10 +380,10 @@ test('external task reader: source identity and the displayed claim survive same
   const multiple = sarifPayload.findings.find(finding => finding.external?.ruleId === 'multiple-primary');
   const reloaded = browser.cdp.waitFor('Page.loadEventFired', session);
   await send('Page.navigate', { url: view.url + '?analysis=open' }); await reloaded;
-  await wait("typeof window.__archifyShowFinding === 'function'");
+  await wait("typeof window.__blueprintLensShowFinding === 'function'");
 
   await t.test('SARIF related-only locations stay labelled context when the primary is unavailable', async () => {
-    await run(`window.__archifyShowFinding(${JSON.stringify(related.id)})`);
+    await run(`window.__blueprintLensShowFinding(${JSON.stringify(related.id)})`);
     assert.match(await run("document.getElementById('bauify-detail').innerText"), /primary.*unavailable/i);
     assert.equal(await run("document.querySelectorAll('#bauify-detail .external-related').length"), 1);
     assert.match(await run("document.querySelector('.external-related summary').textContent"), /Related location.*main\.mjs/);
@@ -395,7 +395,7 @@ test('external task reader: source identity and the displayed claim survive same
   });
 
   await t.test('SARIF multiple primaries are not labelled related; older unlabelled snapshots retain their layout', async () => {
-    await run(`window.__archifyShowFinding(${JSON.stringify(multiple.id)})`);
+    await run(`window.__blueprintLensShowFinding(${JSON.stringify(multiple.id)})`);
     assert.equal(await run("document.querySelectorAll('#bauify-detail .external-evidence').length"), 2);
     assert.equal(await run("document.querySelectorAll('#bauify-detail .external-related').length"), 0, 'the second primary is not a related citation');
     const legacy = structuredClone(sarifPayload);
@@ -404,7 +404,7 @@ test('external task reader: source identity and the displayed claim survive same
     fs.writeFileSync(legacyFile, sarifHtml.replace(embedded[1], () => JSON.stringify(legacy).replace(/<\//g, '<\\/')));
     const loaded = browser.cdp.waitFor('Page.loadEventFired', session);
     await send('Page.navigate', { url: pathToFileURL(legacyFile).href }); await loaded;
-    await run(`window.__archifyShowFinding(${JSON.stringify(multiple.id)})`);
+    await run(`window.__blueprintLensShowFinding(${JSON.stringify(multiple.id)})`);
     assert.equal(await run("document.querySelectorAll('#bauify-detail .external-related').length"), 1, 'legacy snapshots without role retain the prior first-primary convention');
     assert.equal(await run("document.querySelectorAll('#bauify-detail > .external-evidence').length"), 1);
   });

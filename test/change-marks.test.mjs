@@ -5,15 +5,15 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { changeReviewFor, changeLegendEntries, changeMarkerDefinitions, changeMarkerFor, frameChangeBadgePos, nodeChangeBadgePos, reviewLegendEntries, CHANGE_STATES } from '../archify/renderers/shared/change-marks.mjs';
-import { layoutReportFromSvg } from '../archify/renderers/shared/layout-report.mjs';
+import { changeReviewFor, changeLegendEntries, changeMarkerDefinitions, changeMarkerFor, frameChangeBadgePos, nodeChangeBadgePos, reviewLegendEntries, CHANGE_STATES } from '../blueprint-lens/renderers/shared/change-marks.mjs';
+import { layoutReportFromSvg } from '../blueprint-lens/renderers/shared/layout-report.mjs';
 import { createScratchDirectory } from './helpers/scratch-directory.mjs';
 import { extractSvgs, parseXml } from './helpers/xml.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(here, '..', 'archify');
-const cli = path.join(skillRoot, 'bin', 'archify.mjs');
-const scratch = createScratchDirectory(path.join(os.tmpdir(), 'archify-change-marks-'));
+const skillRoot = path.resolve(here, '..', 'blueprint-lens');
+const cli = path.join(skillRoot, 'bin', 'blueprint-lens.mjs');
+const scratch = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-change-marks-'));
 
 const EXAMPLES = {
   architecture: 'brand-aware-delivery.architecture.json',
@@ -237,12 +237,12 @@ for (const type of ['sequence', 'dataflow']) {
     edges[0].id = edges[0].id || 'flow-first';
     edges[1].id = edges[1].id || 'flow-second';
     const plain = render(type, document, `${type}-payload-none`);
-    assert.doesNotMatch(plain.html, /<script id="archify-payloads-data"/, 'no payloads means no payload block');
+    assert.doesNotMatch(plain.html, /<script id="blueprint-lens-payloads-data"/, 'no payloads means no payload block');
 
     edges[0].payload = { summary: 'Secret-free review sample', contentType: 'application/json', before: { token: 'legacy-before-value' }, after: { token: 'rotated-after-value' } };
     edges[1].payload = { sample: { marker: 'sample-only-marker' } };
     const withPayload = render(type, document, `${type}-payload-some`);
-    const block = withPayload.html.match(/<script id="archify-payloads-data" type="application\/json">([\s\S]*?)<\/script>/);
+    const block = withPayload.html.match(/<script id="blueprint-lens-payloads-data" type="application\/json">([\s\S]*?)<\/script>/);
     assert.ok(block, 'payload block is emitted once payloads exist');
     const payloads = JSON.parse(block[1]);
     assert.deepEqual(Object.keys(payloads).sort(), [edges[0].id, edges[1].id].sort());
@@ -270,7 +270,7 @@ for (const type of ['sequence', 'dataflow', 'lifecycle']) {
     const first = run();
     assert.equal(first.status, 0, first.stdout + first.stderr);
     const report = JSON.parse(first.stdout);
-    assert.equal(report.contract, `archify-${type}-layout-v1`);
+    assert.equal(report.contract, `blueprint-lens-${type}-layout-v1`);
     assert.equal(report.diagram_type, type);
     assert.equal(report.viewBox.length, 2);
     assert.ok(report.nodes.length >= 2 && report.nodes.every((node) => Number.isFinite(node.x) && Number.isFinite(node.width)));

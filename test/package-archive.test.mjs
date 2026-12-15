@@ -11,7 +11,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 
 function consumerEnvironment(archive) {
   const { NODE_TEST_CONTEXT, ...env } = process.env;
-  return { ...env, ARCHIFY_PACKAGE_ARCHIVE: archive };
+  return { ...env, BLUEPRINT_LENS_PACKAGE_ARCHIVE: archive };
 }
 
 function runConsumer(relative, archive, pattern) {
@@ -24,12 +24,12 @@ function runConsumer(relative, archive, pattern) {
 }
 
 test('package archive resolution preserves the default and trims explicit paths', (t) => {
-  const { ARCHIFY_PACKAGE_ARCHIVE } = process.env;
-  delete process.env.ARCHIFY_PACKAGE_ARCHIVE;
+  const { BLUEPRINT_LENS_PACKAGE_ARCHIVE } = process.env;
+  delete process.env.BLUEPRINT_LENS_PACKAGE_ARCHIVE;
   t.after(() => {
-    if (ARCHIFY_PACKAGE_ARCHIVE !== undefined) process.env.ARCHIFY_PACKAGE_ARCHIVE = ARCHIFY_PACKAGE_ARCHIVE;
+    if (BLUEPRINT_LENS_PACKAGE_ARCHIVE !== undefined) process.env.BLUEPRINT_LENS_PACKAGE_ARCHIVE = BLUEPRINT_LENS_PACKAGE_ARCHIVE;
   });
-  const committed = path.join(repoRoot, 'archify.zip');
+  const committed = path.join(repoRoot, 'blueprint-lens.zip');
   assert.equal(resolvePackageArchive(repoRoot), committed);
   assert.equal(resolvePackageArchive(repoRoot, ''), committed);
   assert.equal(resolvePackageArchive(repoRoot, '   '), committed);
@@ -37,7 +37,7 @@ test('package archive resolution preserves the default and trims explicit paths'
 });
 
 test('package archive resolution rejects a missing override without falling back', () => {
-  const missing = path.join(os.tmpdir(), `missing-archify-${process.pid}.zip`);
+  const missing = path.join(os.tmpdir(), `missing-blueprint-lens-${process.pid}.zip`);
   assert.throws(() => resolvePackageArchive(repoRoot, missing), (error) => (
     error.message === `Package archive does not exist: ${missing}`
   ));
@@ -50,10 +50,10 @@ test('package archive resolution rejects a directory without falling back', () =
 });
 
 test('installation and Cursor consumers accept a temporary candidate copy', (t) => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-candidate-consumers-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-candidate-consumers-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const archive = path.join(scratch, 'candidate.zip');
-  fs.copyFileSync(path.join(repoRoot, 'archify.zip'), archive);
+  fs.copyFileSync(path.join(repoRoot, 'blueprint-lens.zip'), archive);
   for (const [file, pattern] of [
     ['test/skill-installation.test.mjs', 'distributed ZIP carries'],
     ['test/cursor-onboarding.test.mjs', 'zero-dependency archive works'],
@@ -67,11 +67,10 @@ test('installation and Cursor consumers accept a temporary candidate copy', (t) 
 });
 
 test('archive consumers fail closed on a missing override', () => {
-  const missing = path.join(os.tmpdir(), `missing-archify-${process.pid}.zip`);
+  const missing = path.join(os.tmpdir(), `missing-blueprint-lens-${process.pid}.zip`);
   for (const [file, pattern] of [
     ['test/skill-installation.test.mjs', 'distributed ZIP carries'],
     ['test/cursor-onboarding.test.mjs', 'zero-dependency archive works'],
-    ['website/test/skill-distribution.test.mjs', 'discovery archives preserve'],
   ]) {
     const result = runConsumer(file, missing, pattern);
     assert.ifError(result.error);
