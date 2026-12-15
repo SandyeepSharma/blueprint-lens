@@ -88,7 +88,46 @@ async function commandGuide(args) {
   console.log(json ? JSON.stringify(result, null, 2) : guide.formatScenarioRecommendation(result));
 }
 
+async function commandBrandImport(args) {
+  const usageLine = 'Usage: blueprint-lens brands import <icon.png|icon.svg> --title <name> --source <icon package> [--size px] [--json]';
+  const options = {};
+  const positional = [];
+  let json = false;
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index];
+    if (arg === '--json') json = true;
+    else if (arg === '--title' || arg === '--source' || arg === '--size') {
+      const value = args[index + 1];
+      if (value === undefined || value.startsWith('--')) fail(`${arg} needs a value.\n${usageLine}`);
+      options[arg.slice(2)] = value;
+      index += 1;
+    } else if (arg.startsWith('--')) fail(`Unknown brands import option "${arg}".\n${usageLine}`);
+    else positional.push(arg);
+  }
+  if (positional.length !== 1) fail(usageLine);
+  const { importBrandIcon } = await import('./brand-import.mjs');
+  let imported;
+  try {
+    imported = await importBrandIcon(path.resolve(positional[0]), {
+      title: options.title,
+      source: options.source,
+      size: options.size === undefined ? undefined : Number(options.size),
+    });
+  } catch (error) {
+    fail(error.message);
+  }
+  const result = {
+    schemaVersion: 1,
+    ok: true,
+    command: 'brands import',
+    brand: imported.brand,
+    evidence: { ...imported.evidence, sha256: imported.brand.sha256, bytes: Buffer.from(imported.brand.image.split(',')[1], 'base64').length },
+  };
+  console.log(json ? JSON.stringify(result, null, 2) : JSON.stringify(result.brand));
+}
+
 async function commandBrands(args) {
+  if (args[0] === 'import') return commandBrandImport(args.slice(1));
   const json = args.includes('--json');
   const unknown = args.filter((arg) => arg.startsWith('--') && arg !== '--json');
   if (unknown.length) fail(`Unknown brands option "${unknown[0]}".`);

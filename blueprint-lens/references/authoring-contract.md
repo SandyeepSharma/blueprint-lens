@@ -657,7 +657,10 @@ Use only when no renderer can run. Start from `assets/template.html`, keep seman
 
 For domain-specific diagrams, set an optional `icon` on architecture components,
 workflow/dataflow nodes, sequence participants, or lifecycle states. Choose
-`calendar`, `clock`, `person`, `briefcase`, `flag`, or `moon` for everyday concepts;
+`calendar`, `clock`, `person`, `briefcase`, `flag`, or `moon` for everyday concepts,
+and `server`, `router`, `switch`, `firewall`, `loadbalancer`, `storage`, `container`,
+`function`, `gateway`, `monitoring`, `network`, `mainframe`, or `enterprise` for
+infrastructure without a brand logo ([Generic icons](brand-marks.md#generic-icons));
 the complete catalog (including existing technical and lifecycle symbols) is
 `common.schema.json#/$defs/nodeIcon`. Use `icon: "none"` to hide the corner symbol.
 Omitting `icon` keeps the type-based default; lifecycle `start`, `active`, and
