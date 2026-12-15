@@ -30,6 +30,24 @@ questions for the reader: **what is this component, and why is it here?**
 - **Reader context:** component details, connection details, and a security overlay
   (Blueprint Lens additions)
 
+## What Blueprint Lens adds
+
+Blueprint Lens keeps everything the original project does well: validated diagrams, a
+real-browser quality gate, and a single offline HTML file. On top of that, it adds the
+context that architects, reviewers, and security teams ask for in a design review.
+
+| Capability | Original project | Blueprint Lens |
+|---|---|---|
+| **Component details** | An optional free-text explanation for each node | A structured side panel: *What it is*, *Why it exists*, owner, tech stack, criticality, and links to the runbook, repository, or dashboard |
+| **Connection details** | A label on each arrow | Click an arrow to see protocol, port, sync or async, authentication, encryption, and data classification |
+| **Security overlay** | Not available | Flags internet-facing components that hold sensitive data and unencrypted connections that carry it, and lists every finding in one panel |
+| **Session flows** | General sequence and lifecycle diagrams | Ready-made guidance and examples for login, token refresh, logout, and session states |
+| **Technology logos** | 107 brand logos | 167 brand logos, with more infrastructure, CI/CD, and security tools |
+
+Every addition is optional: a diagram without the new fields renders exactly as before.
+The new fields stay out of exported images, so a shared SVG or PNG never exposes owners,
+links, or security findings. Comparison as of December 2026.
+
 ## Roadmap
 
 | # | Feature | Status | Description |

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/user/blueprint-lens/blueprint-lens/examples/c4-checkout/context.architecture.json",
+    "sha256": "d8c98058c3a15034ec10680243c60adc90f1a8dbb37308f649bc9eddf493bb4e",
+    "bytes": 1735
+  },
+  "artifact": {
+    "path": "/home/user/blueprint-lens/examples/c4-checkout-workspace.views/context.html",
+    "sha256": "155254c2a27bd7207d1851a7b371ad99a7ae8216784f79eea493bb0e538227f0",
+    "bytes": 982671
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/user/blueprint-lens/examples/c4-checkout-workspace.views/context.finalize.json",
+    "summaryReceipt": "/home/user/blueprint-lens/examples/c4-checkout-workspace.views/context.finalize-summary.json",
+    "browserCheckReceipt": "/home/user/blueprint-lens/examples/c4-checkout-workspace.views/context.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2595,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}
