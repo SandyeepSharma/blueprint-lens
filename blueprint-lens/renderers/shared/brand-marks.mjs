@@ -494,6 +494,64 @@ function validIcoImageRanges(buffer) {
   return true;
 }
 
+function isPng(buffer) {
+  return buffer.length >= 45
+    && buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+    && buffer.readUInt32BE(8) === 13
+    && buffer.toString('ascii', 12, 16) === 'IHDR'
+    && buffer.readUInt32BE(16) > 0
+    && buffer.readUInt32BE(20) > 0
+    && buffer.toString('ascii', buffer.length - 8, buffer.length - 4) === 'IEND';
+}
+
+// Blueprint Lens: official icons (for example AWS or Azure architecture icons)
+// that the author downloaded under the owner's terms. They travel inside the
+// candidate as an unmodified PNG pinned by digest, so rendering needs no
+// network and Blueprint Lens never redistributes the icon set itself.
+export const MAX_IMPORTED_BRAND_BYTES = 64 * 1024;
+export const MAX_IMPORTED_BRAND_PIXELS = 512;
+
+export function checkImportedBrandPng(buffer) {
+  if (!isPng(buffer)) return 'the image is not a complete PNG file';
+  if (buffer.length > MAX_IMPORTED_BRAND_BYTES) return `the PNG is ${buffer.length} bytes; the limit is ${MAX_IMPORTED_BRAND_BYTES} (use the 32, 48 or 64 px variant from the icon package)`;
+  const width = buffer.readUInt32BE(16);
+  const height = buffer.readUInt32BE(20);
+  if (width > MAX_IMPORTED_BRAND_PIXELS || height > MAX_IMPORTED_BRAND_PIXELS) return `the PNG is ${width}x${height} px; the limit is ${MAX_IMPORTED_BRAND_PIXELS} px per side`;
+  return null;
+}
+
+export function importedBrandFromPng(buffer, { title, source }) {
+  const problem = checkImportedBrandPng(buffer);
+  if (problem) throw new Error(`brand import failed: ${problem}`);
+  return {
+    image: `data:image/png;base64,${buffer.toString('base64')}`,
+    sha256: createHash('sha256').update(buffer).digest('hex'),
+    title,
+    source,
+  };
+}
+
+function resolveImportedBrand(brand) {
+  const buffer = Buffer.from(String(brand.image).replace(/^data:image\/png;base64,/, ''), 'base64');
+  const problem = checkImportedBrandPng(buffer);
+  if (problem) return { problem };
+  const sha256 = createHash('sha256').update(buffer).digest('hex');
+  if (sha256 !== brand.sha256) return { problem: `digest changed: expected ${brand.sha256}, received ${sha256}` };
+  return {
+    resolved: {
+      id: `imported-${sha256.slice(0, 12)}`,
+      title: brand.title,
+      category: 'official-icon',
+      kind: 'remote',
+      status: 'imported',
+      source: brand.source,
+      dataUrl: `data:image/png;base64,${buffer.toString('base64')}`,
+      sha256,
+      contentType: 'image/png',
+    },
+  };
+}
+
 async function imageData(response) {
   const contentType = (response.headers.get('content-type') || '').split(';')[0].trim().toLocaleLowerCase('en-US');
   const allowed = new Set([
@@ -509,13 +567,7 @@ async function imageData(response) {
   }
   const buffer = await readLimited(response, MAX_IMAGE_BYTES);
   const signatureMatches = contentType === 'image/png'
-    ? buffer.length >= 45
-      && buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
-      && buffer.readUInt32BE(8) === 13
-      && buffer.toString('ascii', 12, 16) === 'IHDR'
-      && buffer.readUInt32BE(16) > 0
-      && buffer.readUInt32BE(20) > 0
-      && buffer.toString('ascii', buffer.length - 8, buffer.length - 4) === 'IEND'
+    ? isPng(buffer)
     : (contentType === 'image/jpeg'
       ? buffer.length >= 20
         && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff
@@ -646,6 +698,16 @@ export async function prepareDiagramBrandMarks(diagramType, diagram) {
   const deadline = Date.now() + captureTimeoutMilliseconds();
   await mapConcurrent(nodes, MAX_CAPTURE_CONCURRENCY, async (node, index) => {
     if (!node.brand) return;
+    if (typeof node.brand === 'object' && node.brand.image !== undefined) {
+      const { resolved, problem } = resolveImportedBrand(node.brand);
+      if (problem) {
+        unknown.push(`/${collection}/${index}/brand imported icon ${problem.startsWith('digest changed') ? problem : `is not usable: ${problem}`}`);
+        return;
+      }
+      node[RESOLVED_MARK] = resolved;
+      RESOLVED_BY_NODE.set(node, resolved);
+      return;
+    }
     if (typeof node.brand === 'object') {
       const url = asUrl(node.brand.url);
       const resolved = url ? await remoteBrand(url.href, remoteByUrl, deadline) : null;
@@ -677,15 +739,18 @@ export async function prepareDiagramBrandMarks(diagramType, diagram) {
   });
   if (unknown.length) {
     throwDiagnosticError(`Brand mark validation failed:\n- ${unknown.join('\n- ')}`, unknown.map((message) => ({
-      code: message.includes('is an unpinned URL') ? 'brand/unpinned-url'
-        : (message.includes('digest changed') ? 'brand/digest-mismatch'
-          : (message.includes('could not reproduce') ? 'brand/capture-unavailable' : 'brand/unknown')),
+      code: message.includes('imported icon') ? 'brand/imported-invalid'
+        : (message.includes('is an unpinned URL') ? 'brand/unpinned-url'
+          : (message.includes('digest changed') ? 'brand/digest-mismatch'
+            : (message.includes('could not reproduce') ? 'brand/capture-unavailable' : 'brand/unknown'))),
       severity: 'error',
       message,
       subject: { diagramType, collection },
       evidence: {},
       supportedFixes: message.includes('is an unpinned URL')
         ? ['run `blueprint-lens brands capture <url> --json` and author the returned digest-pinned brand object']
+        : message.includes('imported icon')
+          ? ['rerun `blueprint-lens brands import <icon.png|icon.svg> --title <name> --source <icon package> --json` and author the returned brand object unchanged']
         : ['choose an ID from `blueprint-lens brands`', 'run `blueprint-lens brands capture <url> --json` for an unknown official site'],
     })));
   }
@@ -711,7 +776,7 @@ export function brandMetadataFor(node) {
     brand: mark.title,
     brandId: mark.id,
     brandStatus: mark.status,
-    brandSource: mark.sourceUrl,
+    brandSource: mark.sourceUrl ?? mark.source,
   } : {};
 }
 

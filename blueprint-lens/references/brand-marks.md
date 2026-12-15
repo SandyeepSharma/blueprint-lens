@@ -71,7 +71,74 @@ does; `brand` explains whose product it is.
    ```
 
 4. If there is no match and no user-provided URL, omit `brand`. Do not invent a
-   URL or silently assign a visually similar company.
+   URL or silently assign a visually similar company. A neutral `icon` can still
+   say what the box is; see [Generic icons](#generic-icons).
+
+## Official icon packs (AWS, Azure and others)
+
+The catalogue has no AWS or Azure service icons: their owners publish them as
+downloadable packages under their own terms (AWS Architecture Icons; Microsoft
+Azure architecture icons), which allow use in architecture diagrams but not
+redistribution in a tool like this one. Blueprint Lens therefore never ships
+them. When the user has downloaded an official package and names an icon file
+from it, import that one file:
+
+```bash
+node bin/blueprint-lens.mjs brands import "<package>/Arch_Amazon-Simple-Storage-Service_64.png" --title "Amazon S3" --source "AWS Architecture Icons" --json
+```
+
+Put the returned `brand` object in the node unchanged:
+
+```json
+{
+  "id": "uploads",
+  "type": "database",
+  "label": "Upload bucket",
+  "brand": {
+    "image": "data:image/png;base64,…",
+    "sha256": "…",
+    "title": "Amazon S3",
+    "source": "AWS Architecture Icons"
+  }
+}
+```
+
+- A PNG is embedded byte for byte. Prefer the package's 32, 48 or 64 px PNG;
+  the limit is 64 KiB and 512 px per side.
+- An SVG (Azure ships SVG only) is drawn once at `--size` pixels (default 64,
+  from 16 to 256) in headless Chrome as an image, which runs no scripts, and the
+  result is embedded. The artwork is scaled, never recoloured or edited, as the
+  owners' terms require. Importing an SVG needs Chrome or Chromium.
+- Rendering checks the PNG and its digest offline; a changed or damaged image
+  fails with `brand/imported-invalid` instead of drawing something else.
+- `--source` names the icon package so reviewers can trace where the icon came
+  from. The user is responsible for downloading the package and accepting its
+  terms; never fetch, guess or redraw an official icon.
+
+## Generic icons
+
+Some owners do not allow their logos in third-party tools (for example Cisco,
+SAP, Oracle, Apple, Fedora and Let's Encrypt), so the catalogue leaves them out.
+Name the product in the label and choose a neutral `icon` for what the box is:
+
+| Box | `icon` |
+|---|---|
+| Physical or virtual server, VM, host | `server` |
+| Router, edge router | `router` |
+| Network switch | `switch` |
+| Firewall, WAF | `firewall` |
+| Load balancer, reverse proxy | `loadbalancer` |
+| Object, file or block storage | `storage` |
+| Container, pod | `container` |
+| Serverless function | `function` |
+| API gateway, ingress | `gateway` |
+| Monitoring, observability | `monitoring` |
+| Network, VPN, WAN | `network` |
+| Mainframe | `mainframe` |
+| ERP, CRM or other enterprise application (for example SAP, Oracle E-Business Suite) | `enterprise` |
+
+Icons are drawn by Blueprint Lens and carry no vendor identity, so they are
+safe for any product. A node may have both a `brand` and an `icon`.
 
 Known-brand URLs resolve to the bundled vector instead of using the network.
 For discovered icon `href` attributes, capture decodes the basic named references

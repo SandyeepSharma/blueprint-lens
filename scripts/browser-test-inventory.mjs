@@ -73,4 +73,5 @@ export const browserTestFiles = [
   'component-details-browser.test.mjs', // Blueprint Lens
   'security-overlay-browser.test.mjs', // BlueprintLens
   'c4-workspace-browser.test.mjs',
+  'brand-import-browser.test.mjs',
 ];

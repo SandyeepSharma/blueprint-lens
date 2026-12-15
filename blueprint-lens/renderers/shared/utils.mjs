@@ -85,6 +85,23 @@ const SIGIL_SHAPE = {
             <rect x="6.1" y="6.1" width="3.8" height="3.8" rx=".5" class="sigil-fill"/>`,
   neutral: `<rect x="3" y="3" width="10" height="10" rx="2"/>
             <circle cx="8" cy="8" r="1.2" class="sigil-fill"/>`,
+  // Blueprint Lens: neutral infrastructure symbols for products whose owners
+  // restrict logo use (and for any box that needs no vendor identity).
+  server: `<rect x="2.5" y="2.5" width="11" height="4.5" rx="1"/><rect x="2.5" y="9" width="11" height="4.5" rx="1"/>
+            <circle cx="5" cy="4.75" r=".75" class="sigil-fill"/><circle cx="5" cy="11.25" r=".75" class="sigil-fill"/>`,
+  router: `<circle cx="8" cy="8" r="5.6"/><path d="M8 3.6v3M8 12.4v-3M3.6 8h3M12.4 8h-3"/>`,
+  switch: `<rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M4.5 6.5h7L10 5.2M11.5 9.5h-7L6 10.8"/>`,
+  firewall: `<rect x="2" y="3" width="12" height="10" rx="1"/><path d="M2 6.3h12M2 9.7h12M6 3v3.3M10 6.3v3.4M6 9.7V13"/>`,
+  loadbalancer: `<circle cx="4" cy="8" r="1.7"/><path d="M5.7 8H8M8 4v8M8 4h5M8 8h5M8 12h5"/>`,
+  storage: `<path d="M3 4.2h10l-1.2 9.3H4.2Z"/><path d="M3 4.2c0-1 2.2-1.7 5-1.7s5 .7 5 1.7"/>`,
+  container: `<path d="M8 2 13.5 5v6L8 14 2.5 11V5Z"/><path d="M2.5 5 8 8l5.5-3M8 8v6"/>`,
+  function: `<path d="M11 2.5c-1.8 0-2.5 1-2.8 2.7l-1.1 5.6c-.3 1.7-1 2.7-2.6 2.7M5 7h5.5"/>`,
+  gateway: `<path d="M3 13.5V7a5 5 0 0 1 10 0v6.5M2 13.5h12"/><path d="M6.5 13.5V9.5h3v4"/>`,
+  monitoring: `<rect x="2" y="2.5" width="12" height="9" rx="1.5"/><path d="M4.5 9 7 6.5l2 1.5 2.5-3M6 14h4M8 11.5V14"/>`,
+  network: `<circle cx="8" cy="3.5" r="1.5"/><circle cx="3.5" cy="12" r="1.5"/><circle cx="12.5" cy="12" r="1.5"/>
+            <path d="M7.3 4.8 4.2 10.7M8.7 4.8l3.1 5.9M5 12h6"/>`,
+  mainframe: `<rect x="4" y="2" width="8" height="12" rx="1"/><path d="M6 5h4M6 7.5h4M6 10h4"/>`,
+  enterprise: `<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M2.5 6.2h11M6.2 6.2v7.3M8.5 8.5h3M8.5 11h3"/>`,
 };
 
 // A quiet, renderer-owned corner symbol (type default or authored icon). It is

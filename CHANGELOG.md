@@ -12,6 +12,8 @@ Blueprint Lens is built on an open source codebase. Versions up to and including
 - Renamed the project, Skills, CLI, package and runtime identifiers to Blueprint Lens.
 - Added 113 everyday IT logos (280 in total), including Git, Linux distributions, Java (OpenJDK), Maven, Gradle, npm, Tomcat, Confluence and network vendors; owners that restrict logo use are left out.
 - Added the C4 workspace (`finalize c4`): one page with tabs for each C4 zoom level and supporting view, zoom links between levels, and copyable prompts for tabs not generated yet.
+- Added `brands import` for official AWS and Azure icons: the user downloads the package, and one icon file is embedded unmodified as a hash-pinned PNG. Blueprint Lens never ships the icon sets.
+- Added 13 generic infrastructure icons (`server`, `router`, `switch`, `firewall`, `loadbalancer`, `storage`, `container`, `function`, `gateway`, `monitoring`, `network`, `mainframe`, `enterprise`) for products whose owners restrict logo use.
 
 ## [Unreleased]
 

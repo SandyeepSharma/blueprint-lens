@@ -51,7 +51,7 @@ const COMMAND_USAGE = {
   'browser-check': '<output.html> [--json|--summary] [--require-provenance] [--out-dir <dir>]',
   'visual-check': '<output.html> [--json|--summary] [--require-provenance] [--out-dir <dir>]',
   guide: '[scenario or question] [--json] [--lang en|zh]',
-  brands: ['[name, alias, domain, or category] [--json]', 'capture <url> [--json]'],
+  brands: ['[name, alias, domain, or category] [--json]', 'capture <url> [--json]', 'import <icon.png|icon.svg> --title <name> --source <icon package> [--size px] [--json]'],
   examples: '',
   doctor: '',
   demo: '[output-directory]',
