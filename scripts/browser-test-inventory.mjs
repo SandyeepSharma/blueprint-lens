@@ -31,7 +31,6 @@ export const browserTestFiles = [
   'passport-payload-browser.test.mjs',
   'svg-export-img-browser.test.mjs',
   'drilldown-context-browser.test.mjs',
-  'c4-workspace-browser.test.mjs',
   'crossover-state-browser.test.mjs',
   'semantic-passport-move-browser.test.mjs',
   'export-browser.test.mjs',
@@ -73,4 +72,5 @@ export const browserTestFiles = [
   'tree-timeline-showcase-layout.test.mjs',
   'component-details-browser.test.mjs', // Blueprint Lens
   'security-overlay-browser.test.mjs', // BlueprintLens
+  'c4-workspace-browser.test.mjs',
 ];
