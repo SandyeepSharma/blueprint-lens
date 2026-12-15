@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "skillId": "blueprint-lens",
   "channel": "stable",
-  "version": "3.4.0",
+  "version": "3.4.1",
   "source": {
     "repository": "https://github.com/SandyeepSharma/blueprint-lens"
   },
