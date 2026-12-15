@@ -5,7 +5,7 @@
   "status": "pass",
   "type": "explainer",
   "quality": "showcase",
-  "startedAt": "2026-12-15T22:52:08.690Z",
+  "startedAt": "2026-12-15T23:39:01.446Z",
   "specification": {
     "path": "/home/user/blueprint-lens/docs/cases/explainer/p99-tail-latency.blueprint-lens.md",
     "sha256": "edb7076ee9868383d0ff7e66443e3a89d7d445c17076ee04add0c8a17bea069f",
@@ -13,7 +13,7 @@
   },
   "artifact": {
     "path": "/home/user/blueprint-lens/docs/cases/explainer/p99-tail-latency.html",
-    "sha256": "7104454ed1e1dfbe557b3e68045c627d6ce417ab7aedf828abc560323125e0fb",
+    "sha256": "a225ad1a0ec88307b385de89be9dab88bec61970018381f9ecc389c80f6e5323",
     "bytes": 651882
   },
   "stages": {
@@ -58,7 +58,7 @@
     "deliver": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 618,
+      "durationMs": 597,
       "command": [
         "/opt/node22/bin/node",
         "/home/user/blueprint-lens/blueprint-lens/bin/blueprint-lens.mjs",
@@ -72,14 +72,14 @@
       ],
       "receipt": {
         "schemaVersion": 1,
-        "receiptId": "9ef26d08-455e-4640-99b4-c5bc44ad1b4b",
+        "receiptId": "94e171c0-3402-44c0-a96d-a9a2a5f77bd7",
         "ok": true,
         "command": "deliver",
         "type": "explainer",
         "input": "/home/user/blueprint-lens/docs/cases/explainer/p99-tail-latency.blueprint-lens.md",
         "output": "/home/user/blueprint-lens/docs/cases/explainer/p99-tail-latency.html",
         "explainer": {
-          "preparedSha256": "b847c3b14d47f34c9ee754b8ae512c566d79c7f21459204e48cf1d3a31d8cacb",
+          "preparedSha256": "c37933cbca572692de5254d167204ca1c72a32e90332a240121cf4d424cbde3b",
           "dependencies": [
             {
               "kind": "diagram-spec",
@@ -95,7 +95,7 @@
           "bytes": 4251
         },
         "artifact": {
-          "sha256": "7104454ed1e1dfbe557b3e68045c627d6ce417ab7aedf828abc560323125e0fb",
+          "sha256": "a225ad1a0ec88307b385de89be9dab88bec61970018381f9ecc389c80f6e5323",
           "bytes": 651882
         },
         "validation": {
@@ -122,7 +122,7 @@
     "check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 261,
+      "durationMs": 255,
       "command": [
         "/opt/node22/bin/node",
         "/home/user/blueprint-lens/blueprint-lens/bin/blueprint-lens.mjs",
@@ -135,7 +135,7 @@
         "file": "/home/user/blueprint-lens/docs/cases/explainer/p99-tail-latency.html",
         "family": "explainer",
         "artifact": {
-          "sha256": "7104454ed1e1dfbe557b3e68045c627d6ce417ab7aedf828abc560323125e0fb",
+          "sha256": "a225ad1a0ec88307b385de89be9dab88bec61970018381f9ecc389c80f6e5323",
           "bytes": 651882
         },
         "checks": [
@@ -188,7 +188,7 @@
                 "ok": true,
                 "file": "<explainer:p99-triage>",
                 "artifact": {
-                  "sha256": "083758541202dbe0cca4d0232291b73c7eee42ecca370575755e6a448d6537e5",
+                  "sha256": "0a8f82cb39830ea90b29555b7c79a5a27bdce56b8d59b81118b7df2df4d65c11",
                   "bytes": 982019
                 },
                 "checks": [
@@ -310,7 +310,7 @@
           ]
         },
         "provenance": "current",
-        "deliveryReceiptId": "9ef26d08-455e-4640-99b4-c5bc44ad1b4b"
+        "deliveryReceiptId": "94e171c0-3402-44c0-a96d-a9a2a5f77bd7"
       }
     }
   },
@@ -324,8 +324,8 @@
     "summaryReceipt": "/home/user/blueprint-lens/docs/cases/explainer/p99-tail-latency.finalize-summary.json"
   },
   "visualReview": "not-requested",
-  "finishedAt": "2026-12-15T22:52:10.013Z",
-  "durationMs": 1322,
+  "finishedAt": "2026-12-15T23:39:02.712Z",
+  "durationMs": 1265,
   "update": {
     "status": "unavailable",
     "installedVersion": null,

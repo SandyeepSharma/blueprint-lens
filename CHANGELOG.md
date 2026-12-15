@@ -9,9 +9,10 @@ Blueprint Lens is built on an open source codebase. Versions up to and including
 
 ## [Unreleased]
 
-## [3.4.0] — 2026-12-15
+## [3.4.1] — 2026-12-16
 
-The first Blueprint Lens release.
+The first Blueprint Lens release. The `v3.4.0` tag was created but never published,
+because its release build failed (see Fixed).
 
 ### Added
 
@@ -25,6 +26,10 @@ The first Blueprint Lens release.
 ### Changed
 
 - Renamed the project, Skills, CLI, package and runtime identifiers to Blueprint Lens.
+
+### Fixed
+
+- CI and release workflows pin Node 22.23.5. A plain `node-version: 22` now installs Node 22.24, whose bundled zlib 1.4 cannot build the canonical `blueprint-lens.zip`, so the v3.4.0 release and CI on `main` failed before building anything.
 
 ## [3.3.5] — 2026-12-06
 

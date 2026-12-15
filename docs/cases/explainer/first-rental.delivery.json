@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "receiptId": "101975a4-162d-49aa-8ef2-8ee856e70a04",
+  "receiptId": "be9f1867-1787-4619-8086-e24c060e39c3",
   "status": "current",
   "command": "deliver",
   "type": "explainer",
@@ -11,11 +11,11 @@
     "bytes": 4589
   },
   "artifact": {
-    "sha256": "55dc841808c94d612248861846686d9ae1c4ed5bc776d26f6c45460e6b9b7c72",
+    "sha256": "23a754ce53c47c89b92c43474a71299f93bde011d02e593972b549fd8154010f",
     "bytes": 660629
   },
   "explainer": {
-    "preparedSha256": "75e6f5b45a6417bd8e361c60e4b62c859ce26762ef65ea54b9624b75fe818a4d",
+    "preparedSha256": "a2de08d70558b6994b3b95b33dc5fb052d2848968db84bd4cc9d1cbeb9513efc",
     "dependencies": [
       {
         "kind": "diagram-spec",
