@@ -1,14 +1,18 @@
 # Built-in brand marks
 
-Blueprint Lens ships a bounded catalogue of 167 commonly used brands for architecture,
+Blueprint Lens ships a bounded catalogue of 280 commonly used brands for architecture,
 workflow, sequence, data-flow, and lifecycle nodes. The mark is optional authored
 identity: it never replaces the node's semantic `type`, color, label, or
 relationships.
 
 Blueprint Lens adds infrastructure, CI/CD, service-mesh, identity, observability,
 and data marks (for example NGINX, Vault, Istio, Tekton, SonarQube, OpenTelemetry)
-and removes the Vue.js mark, whose non-commercial license does not suit commercial use.
-AWS and Azure are not in Simple Icons; see their official architecture icon sets.
+plus everyday IT marks such as Git, Linux distributions, Java (OpenJDK), Maven, Gradle,
+npm, Apache HTTP Server, Tomcat, Confluence, and network vendors. It removes the Vue.js
+mark, whose non-commercial license does not suit commercial use, and leaves out marks
+whose owners restrict use (for example Let's Encrypt, Fedora, Apple, Cisco, and SAP).
+AWS, Azure, other Microsoft products, Slack, Oracle, and IBM are not in Simple Icons;
+see their official architecture icon sets and brand terms.
 
 Unknown sites are handled by an explicit two-stage workflow. Run
 `node bin/blueprint-lens.mjs brands capture <url> --json`, then author the returned
