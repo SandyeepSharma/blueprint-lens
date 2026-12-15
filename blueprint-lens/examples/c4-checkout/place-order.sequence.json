@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Place an order",
+    "output": "place-order.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "buyer",
+      "type": "external",
+      "label": "Buyer"
+    },
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "Storefront"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Checkout API"
+    },
+    {
+      "id": "psp",
+      "type": "external",
+      "label": "Payment provider"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Orders DB"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "buyer",
+      "to": "web",
+      "y": 160,
+      "label": "Pay now"
+    },
+    {
+      "id": "m2",
+      "from": "web",
+      "to": "api",
+      "y": 190,
+      "label": "POST /orders",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m3",
+      "from": "api",
+      "to": "psp",
+      "y": 220,
+      "label": "authorise card",
+      "variant": "security"
+    },
+    {
+      "id": "m4",
+      "from": "psp",
+      "to": "api",
+      "y": 250,
+      "label": "approved",
+      "variant": "return"
+    },
+    {
+      "id": "m5",
+      "from": "api",
+      "to": "db",
+      "y": 280,
+      "label": "insert order"
+    },
+    {
+      "id": "m6",
+      "from": "api",
+      "to": "web",
+      "y": 310,
+      "label": "201 Created",
+      "variant": "return"
+    },
+    {
+      "id": "m7",
+      "from": "web",
+      "to": "buyer",
+      "y": 340,
+      "label": "Order confirmed",
+      "variant": "return"
+    }
+  ]
+}

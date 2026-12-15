@@ -244,7 +244,8 @@ async function dispatchCommand(command, args) {
         await commandPatch(args, cliPath);
         break;
       case 'finalize':
-        await commandFinalize(args, cliPath);
+        if (args[0] === 'c4') await (await import('../c4/workspace.mjs')).commandFinalizeC4(args.slice(1), cliPath);
+        else await commandFinalize(args, cliPath);
         break;
       case 'preview':
         await commandPreview(args);

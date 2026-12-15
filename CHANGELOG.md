@@ -10,6 +10,7 @@ Blueprint Lens is built on an open source codebase. Versions up to and including
 - Added component details, connection details, a Security overlay, session flow examples and more infrastructure and CI/CD logos.
 - Added one-prompt agent installation ([INSTALL.md](INSTALL.md)).
 - Renamed the project, Skills, CLI, package and runtime identifiers to Blueprint Lens.
+- Added the C4 workspace (`finalize c4`): one page with tabs for each C4 zoom level and supporting view, zoom links between levels, and copyable prompts for tabs not generated yet.
 
 ## [Unreleased]
 

@@ -39,6 +39,7 @@ questions for the reader: **what is this component, and why is it here?**
 | 3 | **Session flow diagrams** | Done | Login, token refresh, and logout as a sequence ([OIDC example](blueprint-lens/examples/oidc-session.sequence.json)) and session states as a lifecycle ([example](blueprint-lens/examples/session-states.lifecycle.json)) |
 | 4 | **Connection details on click** | Done | Protocol, port, sync/async, authentication, encryption, and data classification for each arrow |
 | 5 | **Security overlay** | Done | Badges for internet-facing and sensitive components, red dashed unencrypted connections, and a findings list ([example](blueprint-lens/examples/secure-web-app.architecture.json)) |
+| 6 | **C4 workspace** | Done | One page with tabs for L1 system context, L2 containers, L3 components and L4 code, plus deployment, dynamic and landscape views. Click a box to zoom to the next level; empty tabs offer a copyable prompt ([example](examples/c4-checkout-workspace.html), [guide](blueprint-lens/references/c4-workspace.md)) |
 
 ## Install into your AI agent
 
