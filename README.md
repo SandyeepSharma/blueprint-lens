@@ -29,6 +29,8 @@ questions for the reader: **what is this component, and why is it here?**
 - **Built-in technology logos** for common cloud, data, AI, and CI/CD tools
 - **Reader context:** component details, connection details, and a security overlay
   (Blueprint Lens additions)
+- **C4 workspace:** every C4 zoom level and supporting view in one tabbed page
+  (Blueprint Lens addition)
 
 ## What Blueprint Lens adds
 
@@ -42,11 +44,26 @@ context that architects, reviewers, and security teams ask for in a design revie
 | **Connection details** | A label on each arrow | Click an arrow to see protocol, port, sync or async, authentication, encryption, and data classification |
 | **Security overlay** | Not available | Flags internet-facing components that hold sensitive data and unencrypted connections that carry it, and lists every finding in one panel |
 | **Session flows** | General sequence and lifecycle diagrams | Ready-made guidance and examples for login, token refresh, logout, and session states |
-| **Technology logos** | 107 brand logos | 167 brand logos, with more infrastructure, CI/CD, and security tools |
+| **Technology logos** | 107 brand logos | 280 brand logos, adding everyday IT tools (Git, Linux, Java, Maven, Tomcat, Confluence) and more infrastructure, CI/CD, and security tools |
+| **C4 model** | Not available | One offline page with a tab for each C4 level (context, containers, components, code) plus deployment, dynamic, and landscape views; click a component to zoom in a level |
 
 Every addition is optional: a diagram without the new fields renders exactly as before.
 The new fields stay out of exported images, so a shared SVG or PNG never exposes owners,
 links, or security findings. Comparison as of December 2026.
+
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/blueprint-lens-project-flow-dark.svg">
+  <img src="docs/assets/blueprint-lens-project-flow-light.svg" alt="Blueprint Lens flow: a request goes through SKILL.md to candidate.json, then finalize runs validate + deliver, check and browser-check before publishing a standalone HTML diagram; a failed gate goes back for repair" width="900">
+</picture>
+
+Your agent picks a diagram type from `SKILL.md` and writes a typed JSON candidate.
+`finalize` then runs its gates in order (validate + deliver, strict `check`, real-browser
+`browser-check`) and stops at the first failure, so the agent can repair the candidate and
+run it again. Open the [interactive version](docs/project-flow.html) to click any step and
+see the source code behind it. This diagram was made with Blueprint Lens; its source is
+[`docs/diagrams/project-flow.workflow.json`](docs/diagrams/project-flow.workflow.json).
 
 ## Roadmap
 
@@ -57,6 +74,7 @@ links, or security findings. Comparison as of December 2026.
 | 3 | **Session flow diagrams** | Done | Login, token refresh, and logout as a sequence ([OIDC example](blueprint-lens/examples/oidc-session.sequence.json)) and session states as a lifecycle ([example](blueprint-lens/examples/session-states.lifecycle.json)) |
 | 4 | **Connection details on click** | Done | Protocol, port, sync/async, authentication, encryption, and data classification for each arrow |
 | 5 | **Security overlay** | Done | Badges for internet-facing and sensitive components, red dashed unencrypted connections, and a findings list ([example](blueprint-lens/examples/secure-web-app.architecture.json)) |
+| 6 | **C4 workspace** | Done | One page with tabs for L1 system context, L2 containers, L3 components and L4 code, plus deployment, dynamic and landscape views. Click a box to zoom to the next level; empty tabs offer a copyable prompt ([example](examples/c4-checkout-workspace.html), [guide](blueprint-lens/references/c4-workspace.md)) |
 
 ## Install into your AI agent
 

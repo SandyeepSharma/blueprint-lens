@@ -12,3 +12,10 @@ node_modules/
 /blueprint-lens/.validator-check-*/
 __pycache__/
 *.py[cod]
+
+# C4 workspace evidence (per-view HTML and receipts with absolute paths)
+/examples/*.views/
+/examples/*.c4-receipt.json
+
+# Blueprint Lens working folders (candidates, receipts, review evidence)
+/.blueprint-lens/

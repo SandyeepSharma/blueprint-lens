@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Checkout Platform — System context",
+    "output": "context.html",
+    "quality_profile": "showcase"
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "buyer", "type": "external", "label": "Buyer", "sublabel": "Shops on web + mobile", "icon": "person" },
+    { "id": "ops", "type": "external", "label": "Support agent", "sublabel": "Refunds + order help", "icon": "person" },
+    {
+      "id": "platform", "type": "backend", "label": "Checkout Platform", "sublabel": "Carts, orders, payments",
+      "details": {
+        "what": "The software system this workspace describes: it turns a cart into a paid, fulfilled order.",
+        "why": "Owns the revenue path, so it is drawn as one box here and opened up in the L2 container view.",
+        "criticality": "critical"
+      }
+    },
+    { "id": "psp", "type": "external", "label": "Payment provider", "sublabel": "Card authorisation" },
+    { "id": "mail", "type": "external", "label": "Email service", "sublabel": "Order receipts" },
+    { "id": "wms", "type": "external", "label": "Warehouse system", "sublabel": "Picks + ships orders" }
+  ],
+  "connections": [
+    { "id": "buy", "from": "buyer", "to": "platform", "label": "places orders", "variant": "emphasis" },
+    { "id": "support", "from": "ops", "to": "platform", "label": "manages orders" },
+    { "id": "pay", "from": "platform", "to": "psp", "label": "authorises payment", "variant": "security" },
+    { "id": "notify", "from": "platform", "to": "mail", "label": "sends receipts", "variant": "dashed" },
+    { "id": "ship", "from": "platform", "to": "wms", "label": "requests shipment", "variant": "dashed" }
+  ]
+}

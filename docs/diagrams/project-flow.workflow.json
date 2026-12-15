@@ -1,0 +1,459 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Blueprint Lens: from request to verified diagram",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": "docs/project-flow.html",
+    "repository": {
+      "url": "https://github.com/SandyeepSharma/blueprint-lens",
+      "provider": "github",
+      "revision": "48db90376e6def5502dc2a9697330849f073e68d"
+    },
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Skill + viewer files"
+        },
+        "backend": {
+          "label": "Processing step"
+        },
+        "security": {
+          "label": "Gate or failure"
+        },
+        "database": {
+          "label": "Source evidence"
+        },
+        "external": {
+          "label": "User"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "agent",
+      "label": "Agent + Skill"
+    },
+    {
+      "id": "gates",
+      "label": "finalize gates (CLI)"
+    },
+    {
+      "id": "repair",
+      "label": "Failure + repair",
+      "variant": "exception"
+    },
+    {
+      "id": "viewer",
+      "label": "Viewer + artifact"
+    }
+  ],
+  "phases": [
+    {
+      "id": "author",
+      "label": "Author",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "verify",
+      "label": "Render + verify",
+      "fromCol": 2,
+      "toCol": 4,
+      "variant": "emphasis"
+    },
+    {
+      "id": "ship",
+      "label": "Deliver",
+      "fromCol": 5,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "mainPath": [
+    "request",
+    "skill",
+    "candidate",
+    "finalize",
+    "deliver",
+    "check",
+    "browser",
+    "html"
+  ],
+  "nodes": [
+    {
+      "id": "request",
+      "lane": "agent",
+      "col": 0,
+      "type": "external",
+      "label": "User request",
+      "sublabel": "prompt or Mermaid"
+    },
+    {
+      "id": "skill",
+      "lane": "agent",
+      "col": 1,
+      "type": "frontend",
+      "label": "SKILL.md",
+      "sublabel": "Type router: 10 types",
+      "explanation": "The agent loads the Skill, picks one of ten diagram types from the Type router, then reads that type's schema, example and the authoring defaults.",
+      "sources": [
+        {
+          "path": "blueprint-lens/SKILL.md",
+          "line": 37,
+          "end_line": 44,
+          "label": "native authoring steps"
+        },
+        {
+          "path": "blueprint-lens/SKILL.md",
+          "line": 62,
+          "end_line": 67,
+          "label": "Type router"
+        }
+      ]
+    },
+    {
+      "id": "candidate",
+      "lane": "agent",
+      "col": 2,
+      "type": "backend",
+      "label": "candidate.json",
+      "sublabel": "typed JSON IR",
+      "explanation": "The agent writes one complete candidate against the type's JSON schema, including repository evidence when the diagram explains a real codebase.",
+      "sources": [
+        {
+          "path": "blueprint-lens/SKILL.md",
+          "line": 43,
+          "end_line": 43,
+          "label": "write the candidate"
+        },
+        {
+          "path": "blueprint-lens/schemas/workflow.schema.json",
+          "line": 1,
+          "end_line": 14,
+          "label": "example schema"
+        }
+      ]
+    },
+    {
+      "id": "repo",
+      "lane": "agent",
+      "col": 3,
+      "type": "database",
+      "label": "Repository",
+      "sublabel": "--repo-root evidence",
+      "explanation": "Optional: with --repo-root, the renderer verifies every cited source range against the pinned commit before it renders.",
+      "sources": [
+        {
+          "path": "blueprint-lens/renderers/shared/cli.mjs",
+          "line": 90,
+          "end_line": 90,
+          "label": "verifyRepositoryEvidence"
+        }
+      ]
+    },
+    {
+      "id": "finalize",
+      "lane": "gates",
+      "col": 2,
+      "type": "backend",
+      "label": "finalize",
+      "sublabel": "runs gates in order",
+      "tag": "stops at first fail",
+      "explanation": "The CLI dispatches finalize, which runs deliver, check and browser-check as child CLI runs, in that order, and stops at the first gate that does not pass.",
+      "sources": [
+        {
+          "path": "blueprint-lens/bin/blueprint-lens.mjs",
+          "line": 246,
+          "end_line": 248,
+          "label": "CLI dispatch"
+        },
+        {
+          "path": "blueprint-lens/bin/finalize.mjs",
+          "line": 1168,
+          "end_line": 1169,
+          "label": "stage loop"
+        }
+      ]
+    },
+    {
+      "id": "deliver",
+      "lane": "gates",
+      "col": 3,
+      "type": "backend",
+      "label": "validate + deliver",
+      "sublabel": "schema, render HTML",
+      "explanation": "deliver validates the candidate (schema, cross-collection rules, showcase quality, source evidence), runs the type's renderer and writes the HTML atomically from the viewer template.",
+      "sources": [
+        {
+          "path": "blueprint-lens/bin/finalize.mjs",
+          "line": 573,
+          "end_line": 574,
+          "label": "validate/deliver args"
+        },
+        {
+          "path": "blueprint-lens/renderers/shared/cli.mjs",
+          "line": 85,
+          "end_line": 91,
+          "label": "validate + template"
+        },
+        {
+          "path": "blueprint-lens/bin/cli/delivery-command.mjs",
+          "line": 567,
+          "end_line": 573,
+          "label": "run renderer"
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "lane": "gates",
+      "col": 4,
+      "type": "security",
+      "label": "check",
+      "sublabel": "strict provenance",
+      "sources": [
+        {
+          "path": "blueprint-lens/bin/finalize.mjs",
+          "line": 575,
+          "end_line": 575,
+          "label": "check args"
+        },
+        {
+          "path": "blueprint-lens/bin/cli/artifact-commands.mjs",
+          "line": 202,
+          "end_line": 206,
+          "label": "commandCheck"
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "lane": "gates",
+      "col": 5,
+      "type": "security",
+      "label": "browser-check",
+      "sublabel": "real Chromium",
+      "sources": [
+        {
+          "path": "blueprint-lens/bin/finalize.mjs",
+          "line": 576,
+          "end_line": 579,
+          "label": "browser-check args"
+        },
+        {
+          "path": "blueprint-lens/bin/cli/browser-evidence.mjs",
+          "line": 172,
+          "end_line": 174,
+          "label": "commandBrowserCheck"
+        }
+      ]
+    },
+    {
+      "id": "failed",
+      "lane": "repair",
+      "col": 2,
+      "type": "security",
+      "label": "Gate failed",
+      "sublabel": "non-zero + receipt",
+      "explanation": "On a failing gate, finalize records the failed stage and diagnostics in its receipt and exits non-zero.",
+      "sources": [
+        {
+          "path": "blueprint-lens/bin/finalize.mjs",
+          "line": 1332,
+          "end_line": 1340,
+          "label": "record failed stage"
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "lane": "repair",
+      "col": 1,
+      "type": "backend",
+      "label": "Repair candidate",
+      "sublabel": "agent edits JSON",
+      "tag": "1 auto line-range fix",
+      "explanation": "finalize retries once by itself only when every diagnostic is a source line range past the end of a file. Any other failure goes back to the agent, which edits the candidate and reruns finalize.",
+      "sources": [
+        {
+          "path": "blueprint-lens/bin/finalize.mjs",
+          "line": 1344,
+          "end_line": 1360,
+          "label": "one automatic retry"
+        },
+        {
+          "path": "blueprint-lens/bin/finalize.mjs",
+          "line": 933,
+          "end_line": 939,
+          "label": "retry condition"
+        },
+        {
+          "path": "blueprint-lens/SKILL.md",
+          "line": 54,
+          "end_line": 54,
+          "label": "agent repair step"
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "lane": "viewer",
+      "col": 2,
+      "type": "frontend",
+      "label": "viewer/*",
+      "sublabel": "JS + CSS sources",
+      "sources": [
+        {
+          "path": "viewer"
+        }
+      ]
+    },
+    {
+      "id": "template",
+      "lane": "viewer",
+      "col": 3,
+      "type": "frontend",
+      "label": "template.html",
+      "sublabel": "generate:viewer",
+      "sources": [
+        {
+          "path": "scripts/generate-viewer.mjs",
+          "line": 63,
+          "end_line": 65,
+          "label": "build template"
+        }
+      ]
+    },
+    {
+      "id": "html",
+      "lane": "viewer",
+      "col": 5,
+      "type": "frontend",
+      "label": "Standalone HTML",
+      "sublabel": "details, security, export",
+      "explanation": "One offline HTML file: click a component or connection for details, toggle the Security overlay, switch themes and export SVG, PNG or WebM.",
+      "sources": [
+        {
+          "path": "viewer/security-overlay.js",
+          "line": 1,
+          "end_line": 9,
+          "label": "Security overlay"
+        },
+        {
+          "path": "viewer/export.js"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "ask",
+      "from": "request",
+      "to": "skill"
+    },
+    {
+      "id": "route",
+      "from": "skill",
+      "to": "candidate",
+      "label": "pick type"
+    },
+    {
+      "id": "run",
+      "from": "candidate",
+      "to": "finalize",
+      "label": "finalize",
+      "variant": "emphasis"
+    },
+    {
+      "id": "evidence",
+      "from": "repo",
+      "to": "deliver",
+      "label": "verify sources",
+      "variant": "dashed"
+    },
+    {
+      "id": "gate1",
+      "from": "finalize",
+      "to": "deliver",
+      "variant": "emphasis"
+    },
+    {
+      "id": "gate2",
+      "from": "deliver",
+      "to": "check",
+      "label": "pass",
+      "variant": "emphasis"
+    },
+    {
+      "id": "gate3",
+      "from": "check",
+      "to": "browser",
+      "label": "pass",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ship",
+      "from": "browser",
+      "to": "html",
+      "label": "pass",
+      "variant": "emphasis"
+    },
+    {
+      "id": "build",
+      "from": "sources",
+      "to": "template",
+      "label": "build"
+    },
+    {
+      "id": "inline",
+      "from": "template",
+      "to": "deliver",
+      "label": "inlined"
+    },
+    {
+      "id": "fail",
+      "from": "finalize",
+      "to": "failed",
+      "label": "any gate fails",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "hand",
+      "from": "failed",
+      "to": "fix",
+      "variant": "security"
+    },
+    {
+      "id": "retry",
+      "from": "fix",
+      "to": "finalize",
+      "label": "edit, rerun",
+      "variant": "dashed",
+      "role": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Other entry points",
+      "items": [
+        "code-analysis prepare: repo health workbench",
+        "story svg / stage / video: guided playback",
+        "finalize explainer: one-page explainer",
+        "blueprint-lens-pr: pr validate / build / attach"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "What a pass proves",
+      "items": [
+        "Schema, quality and source evidence passed",
+        "HTML provenance and a real browser render passed"
+      ]
+    }
+  ]
+}
