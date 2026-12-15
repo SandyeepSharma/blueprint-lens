@@ -10,6 +10,7 @@ Blueprint Lens is built on an open source codebase. Versions up to and including
 - Added component details, connection details, a Security overlay, session flow examples and more infrastructure and CI/CD logos.
 - Added one-prompt agent installation ([INSTALL.md](INSTALL.md)).
 - Renamed the project, Skills, CLI, package and runtime identifiers to Blueprint Lens.
+- Added 113 everyday IT logos (280 in total), including Git, Linux distributions, Java (OpenJDK), Maven, Gradle, npm, Tomcat, Confluence and network vendors; owners that restrict logo use are left out.
 
 ## [Unreleased]
 

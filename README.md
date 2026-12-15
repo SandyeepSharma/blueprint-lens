@@ -35,7 +35,7 @@ questions for the reader: **what is this component, and why is it here?**
 | # | Feature | Status | Description |
 |---|---------|--------|-------------|
 | 1 | **Component details on click** | Done | A side panel showing *What it is*, *Why it exists*, owner, tech stack, criticality, and links (runbook, repository, dashboard) |
-| 2 | **More infrastructure and CI/CD logos** | Done (AWS and Azure pending) | Nginx, Vault, Istio, Envoy, Kong, Tekton, FluxCD, SonarQube, Artifactory, Trivy, Keycloak, OpenTelemetry, and more |
+| 2 | **More infrastructure, CI/CD and everyday IT logos** | Done (AWS and Azure pending) | 280 built-in logos: Git, GitHub, GitLab, Docker, Kubernetes, Linux, Java, Maven, npm, Tomcat, Nginx, Vault, Istio, Tekton, SonarQube, Confluence, and more ([full list](blueprint-lens/brand-marks/catalog.json)) |
 | 3 | **Session flow diagrams** | Done | Login, token refresh, and logout as a sequence ([OIDC example](blueprint-lens/examples/oidc-session.sequence.json)) and session states as a lifecycle ([example](blueprint-lens/examples/session-states.lifecycle.json)) |
 | 4 | **Connection details on click** | Done | Protocol, port, sync/async, authentication, encryption, and data classification for each arrow |
 | 5 | **Security overlay** | Done | Badges for internet-facing and sensitive components, red dashed unencrypted connections, and a findings list ([example](blueprint-lens/examples/secure-web-app.architecture.json)) |
