@@ -12,7 +12,7 @@ import {
   validateCanonicalUtcTimestamp,
   validateLocalRelease,
   validateStableUpdateManifest,
-} from '../archify/scripts/update-contract.mjs';
+} from '../blueprint-lens/scripts/update-contract.mjs';
 
 function localRelease(overrides = {}) {
   return {
@@ -40,18 +40,18 @@ function stableManifest(overrides = {}) {
     },
     artifact: { sha256: 'b'.repeat(64) },
     summary: 'Contract fixture.',
-    releaseNotes: 'https://github.com/tt-a1i/archify/releases/tag/v2.16.0',
+    releaseNotes: 'https://github.com/SandyeepSharma/blueprint-lens/releases/tag/v2.16.0',
     severity: 'normal',
     ...overrides,
   };
 }
 
 test('shared release constants identify the only trusted updater source', () => {
-  assert.equal(SKILL_ID, 'archify');
-  assert.equal(EXPECTED_REPOSITORY, 'https://github.com/tt-a1i/archify');
+  assert.equal(SKILL_ID, 'blueprint-lens');
+  assert.equal(EXPECTED_REPOSITORY, 'https://github.com/SandyeepSharma/blueprint-lens');
   assert.equal(
     DEFAULT_MANIFEST_URL,
-    'https://archify.si/skill-updates/archify/stable.json',
+    'https://raw.githubusercontent.com/SandyeepSharma/blueprint-lens/main/docs/skill-updates/blueprint-lens/stable.json',
   );
 });
 
@@ -100,8 +100,8 @@ test('local release identity is exact and channel-consistent', () => {
   assert.throws(() => validateLocalRelease(localRelease({ channel: 'development' })), UpdateContractError);
   assert.throws(() => validateLocalRelease(localRelease({ version: '02.16.0' })), UpdateContractError);
   for (const updateManifestUrl of [
-    'https://tt-a1i.github.io/archify/skill-updates/archify/stable.json',
-    'https://archify.si/skill-updates/archify/stable.json?fallback=1',
+    'https://sandyeepsharma.github.io/blueprint-lens/skill-updates/blueprint-lens/stable.json',
+    'https://raw.githubusercontent.com/SandyeepSharma/blueprint-lens/main/docs/skill-updates/blueprint-lens/stable.json?fallback=1',
   ]) {
     assert.throws(() => validateLocalRelease(localRelease({ updateManifestUrl })), UpdateContractError);
   }
@@ -129,9 +129,9 @@ test('stable manifests enforce one exact schema and canonical release identity',
     stableManifest({ artifact: { sha256: 'b'.repeat(64), extra: true } }),
     stableManifest({ summary: '\u202eunsafe' }),
     stableManifest({ severity: 'urgent' }),
-    stableManifest({ releaseNotes: 'https://github.com:443/tt-a1i/archify/releases/tag/v2.16.0' }),
-    stableManifest({ releaseNotes: 'https://github.com/tt-a1i/archify/releases/tag/v2.16.0?' }),
-    stableManifest({ releaseNotes: 'https://GITHUB.COM/tt-a1i/archify/releases/tag/v2.16.0' }),
+    stableManifest({ releaseNotes: 'https://github.com:443/SandyeepSharma/blueprint-lens/releases/tag/v2.16.0' }),
+    stableManifest({ releaseNotes: 'https://github.com/SandyeepSharma/blueprint-lens/releases/tag/v2.16.0?' }),
+    stableManifest({ releaseNotes: 'https://GITHUB.COM/SandyeepSharma/blueprint-lens/releases/tag/v2.16.0' }),
   ];
   for (const value of invalid) {
     assert.throws(() => validateStableUpdateManifest(value), UpdateContractError);

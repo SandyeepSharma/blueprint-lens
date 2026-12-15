@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "generator": "scripts/build-readme-showcase.mjs",
+  "output": "docs/assets/blueprint-lens-live-proof.gif",
+  "width": 960,
+  "height": 540,
+  "fps": 10,
+  "frameCount": 54,
+  "durationSeconds": 5.4,
+  "bytes": 837019,
+  "sha256": "2555ff44c39bab69e4dd74f1805133c24465efb05ee601553e8abd2cb71275ab",
+  "scenes": [
+    {
+      "id": "signal-flow",
+      "artifact": "docs/gallery/artifacts/agent-tool-call.workflow.html",
+      "artifactSha256": "bcf49add67258e3c17315a9c1ba3b64760ede593c4e89d51d3b0a664810004c6",
+      "hash": "#focus=planner&reach=downstream",
+      "eyebrow": "WORKFLOW · SIGNAL FLOW",
+      "title": "Agent Tool Call",
+      "receipt": "12 nodes · 11 edges · 9/9 checks"
+    },
+    {
+      "id": "blueprint",
+      "artifact": "docs/gallery/artifacts/production-deployment.architecture.html",
+      "artifactSha256": "02d24934aee99ca0b3573aca1f3c0c22f749525cc495f8a5479880aeb48b977c",
+      "hash": "#lens=backend~database",
+      "eyebrow": "ARCHITECTURE · BLUEPRINT",
+      "title": "Production Deployment",
+      "receipt": "12 nodes · 12 edges · 9/9 checks"
+    },
+    {
+      "id": "classic",
+      "artifact": "docs/gallery/artifacts/cache-miss.sequence.html",
+      "artifactSha256": "e4c2216fc80f8aa42ec011cf5c986c9e599a581bbd2e622771de2ced2992e73c",
+      "hash": "#route=web~db",
+      "eyebrow": "SEQUENCE · CLASSIC",
+      "title": "Cache Miss Request",
+      "receipt": "7 participants · 12 messages · 9/9 checks"
+    }
+  ]
+}

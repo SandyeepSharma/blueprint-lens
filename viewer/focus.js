@@ -3,7 +3,7 @@
        Renderer IDs become deep-linkable semantic hooks without turning the
        standalone artifact into a canvas editor.
        ============================================================ */
-    Archify.focus = (function () {
+    BlueprintLens.focus = (function () {
       var html = document.documentElement;
       var container = document.querySelector('.diagram-container');
       var svg = container.querySelector('svg');
@@ -165,8 +165,8 @@
         resetReachabilityButtons();
         reachStatus.textContent = '';
         reachStatus.hidden = true;
-        if (Archify.exportMenu && typeof Archify.exportMenu.syncReachShare === 'function') {
-          Archify.exportMenu.syncReachShare();
+        if (BlueprintLens.exportMenu && typeof BlueprintLens.exportMenu.syncReachShare === 'function') {
+          BlueprintLens.exportMenu.syncReachShare();
         }
         if (options.updateUrl === true && activeIds.length === 1) {
           try {
@@ -241,8 +241,8 @@
           hops: result.maxDepth
         });
         reachStatus.hidden = false;
-        if (Archify.exportMenu && typeof Archify.exportMenu.syncReachShare === 'function') {
-          Archify.exportMenu.syncReachShare();
+        if (BlueprintLens.exportMenu && typeof BlueprintLens.exportMenu.syncReachShare === 'function') {
+          BlueprintLens.exportMenu.syncReachShare();
         }
         if (options.updateUrl !== false) {
           try {
@@ -250,8 +250,8 @@
               encodeURIComponent(activeIds[0]) + '&reach=' + direction);
           } catch (_) {}
         }
-        if (options.reveal !== false && Archify.view && typeof Archify.view.reveal === 'function') {
-          Archify.view.reveal(result.nodeIds, { includeNeighbors: false, reason: 'reachability' });
+        if (options.reveal !== false && BlueprintLens.view && typeof BlueprintLens.view.reveal === 'function') {
+          BlueprintLens.view.reveal(result.nodeIds, { includeNeighbors: false, reason: 'reachability' });
         }
         placeRelationshipLens();
         return true;
@@ -358,8 +358,8 @@
         repositoryLink.removeAttribute('href');
         repositoryLink.removeAttribute('aria-label');
         repositoryLink.textContent = '';
-        var sources = Archify.sourceEvidence.node(id);
-        var repository = Archify.sourceEvidence.repository();
+        var sources = BlueprintLens.sourceEvidence.node(id);
+        var repository = BlueprintLens.sourceEvidence.repository();
         if (!repository || !sources.length) {
           evidence.hidden = true;
           return;
@@ -396,12 +396,12 @@
         evidence.hidden = false;
       }
       function explanationFor(id) {
-        return Archify.explanations && typeof Archify.explanations.node === 'function' ? Archify.explanations.node(id) : null;
+        return BlueprintLens.explanations && typeof BlueprintLens.explanations.node === 'function' ? BlueprintLens.explanations.node(id) : null;
       }
       /* Modified by Blueprint Lens: structured component details (what, why,
          owner, stack, criticality, links) share the explanation face. */
       function detailsFor(id) {
-        return Archify.explanations && typeof Archify.explanations.details === 'function' ? Archify.explanations.details(id) : null;
+        return BlueprintLens.explanations && typeof BlueprintLens.explanations.details === 'function' ? BlueprintLens.explanations.details(id) : null;
       }
       function hasReaderContext(id) {
         return !!(explanationFor(id) || detailsFor(id));
@@ -490,7 +490,7 @@
         if (text) appendDetailsSection('viewer.passport.details.notes', detailsParagraphs(text));
       }
       function payloadFor(edgeId) {
-        return Archify.payloads && typeof Archify.payloads.edge === 'function' ? Archify.payloads.edge(edgeId) : null;
+        return BlueprintLens.payloads && typeof BlueprintLens.payloads.edge === 'function' ? BlueprintLens.payloads.edge(edgeId) : null;
       }
       /* Flatten a payload document into leaf fields keyed by a stable path.
          Object keys are sorted so before/after line up regardless of authored
@@ -569,7 +569,7 @@
         return row;
       }
       function connectionFor(edgeId) {
-        return Archify.connections && typeof Archify.connections.edge === 'function' ? Archify.connections.edge(edgeId) : null;
+        return BlueprintLens.connections && typeof BlueprintLens.connections.edge === 'function' ? BlueprintLens.connections.edge(edgeId) : null;
       }
       function clearConnection() {
         if (!connectionSection) return;
@@ -861,12 +861,12 @@
       }
       /**
        * 渲染时 <a href> 是裸文件名；打开页后再补 ?from=，子图无 parentHref 也能回。
-       * 只改 data-archify-drilldown，不动 Passport / 证据链接。
+       * 只改 data-blueprint-lens-drilldown，不动 Passport / 证据链接。
        */
       function rewriteDrilldownAnchors() {
-        Array.prototype.forEach.call(svg.querySelectorAll('a[data-archify-drilldown]'), function (anchor) {
+        Array.prototype.forEach.call(svg.querySelectorAll('a[data-blueprint-lens-drilldown]'), function (anchor) {
           var authored = anchor.getAttribute('href');
-          anchor.setAttribute('data-archify-authored-href', authored);
+          anchor.setAttribute('data-blueprint-lens-authored-href', authored);
           var next = hrefWithFrom(authored);
           if (next) anchor.setAttribute('href', next);
         });
@@ -1181,7 +1181,7 @@
         );
         return relationshipTokenGeometry(shape, relationshipTokenKind(edge), key, options);
       }
-      Archify.flowTokens = {
+      BlueprintLens.flowTokens = {
         create: createSemanticFlowToken,
         kind: function (edge) { return relationshipTokenKind(edge); },
         path: relationshipTokenPath
@@ -1189,7 +1189,7 @@
       function renderRelationshipPulse(key) {
         removeRelationshipPulse();
         if (!key || document.documentElement.getAttribute('data-embed') === 'true') return false;
-        if (document.hidden || (Archify.motionGovernor && Archify.motionGovernor.isPaused())) return false;
+        if (document.hidden || (BlueprintLens.motionGovernor && BlueprintLens.motionGovernor.isPaused())) return false;
         if (reducedMotionQuery && reducedMotionQuery.matches) return false;
         var matchingEdges = edges().filter(function (edge) {
           return edge.getAttribute('data-edge-key') === key;
@@ -1319,8 +1319,8 @@
       function revealPinnedRelationship(record) {
         function reveal() {
           if (!record || pinnedRelationshipKey !== record.key) return true;
-          if (!Archify.view || typeof Archify.view.reveal !== 'function') return false;
-          Archify.view.reveal([record.from, record.to], { reason: 'relationship-direct' });
+          if (!BlueprintLens.view || typeof BlueprintLens.view.reveal !== 'function') return false;
+          BlueprintLens.view.reveal([record.from, record.to], { reason: 'relationship-direct' });
           return true;
         }
         if (!reveal()) requestAnimationFrame(reveal);
@@ -1378,7 +1378,7 @@
         relationshipHitOverlay.setAttribute('role', 'group');
         relationshipHitOverlay.setAttribute('aria-label', viewerText('viewer.passport.relationship.explorer'));
         var relationshipHelp = document.createElementNS(svgNamespace, 'desc');
-        relationshipHelp.id = 'archify-relationship-help';
+        relationshipHelp.id = 'blueprint-lens-relationship-help';
         relationshipHelp.textContent = viewerText('viewer.passport.relationship.help');
         relationshipHitOverlay.appendChild(relationshipHelp);
         records.forEach(function (record, index) {
@@ -1616,7 +1616,7 @@
         chip.setAttribute('data-manual-placement', 'true');
         chip.style.left = Math.round(clamped.left) + 'px';
         chip.style.top = Math.round(clamped.top) + 'px';
-        if (Archify.radar && typeof Archify.radar.sync === 'function') Archify.radar.sync();
+        if (BlueprintLens.radar && typeof BlueprintLens.radar.sync === 'function') BlueprintLens.radar.sync();
         return true;
       }
       function resetLensPlacement(options) {
@@ -1794,7 +1794,7 @@
           if (valid.length) top = valid[0];
         }
         chip.style.top = Math.round(top) + 'px';
-        if (Archify.radar && typeof Archify.radar.sync === 'function') Archify.radar.sync();
+        if (BlueprintLens.radar && typeof BlueprintLens.radar.sync === 'function') BlueprintLens.radar.sync();
       }
       function requestLensPlacement() {
         if (lensFrame) return;
@@ -1812,8 +1812,8 @@
           ? svg.querySelector('[data-node-id="' + activeIds[0] + '"]')
           : null;
         clearReachability({ updateUrl: false });
-        if (Archify.intentTrace && typeof Archify.intentTrace.clear === 'function') {
-          Archify.intentTrace.clear({ announce: false });
+        if (BlueprintLens.intentTrace && typeof BlueprintLens.intentTrace.clear === 'function') {
+          BlueprintLens.intentTrace.clear({ announce: false });
         }
         hoveredRelationship = null;
         focusedRelationship = null;
@@ -1858,8 +1858,8 @@
         relationsBtn.setAttribute('aria-expanded', 'false');
         chip.removeAttribute('data-relations-expanded');
         if (options.preserveLensPlacement !== true) resetLensPlacement({ reposition: false });
-        if (options.preserveView !== true && Archify.view && typeof Archify.view.reset === 'function') {
-          Archify.view.reset({ automatic: true });
+        if (options.preserveView !== true && BlueprintLens.view && typeof BlueprintLens.view.reset === 'function') {
+          BlueprintLens.view.reset({ automatic: true });
         }
         if (options.updateUrl !== false) {
           try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
@@ -1872,12 +1872,12 @@
 
       function setMany(ids, options) {
         options = options || {};
-        if (Archify.semanticLens && typeof Archify.semanticLens.clearPreview === 'function') Archify.semanticLens.clearPreview();
-        if (Archify.semanticLens && Archify.semanticLens.active()) {
-          Archify.semanticLens.clear({ updateUrl: false, preserveView: true, closePanel: true });
+        if (BlueprintLens.semanticLens && typeof BlueprintLens.semanticLens.clearPreview === 'function') BlueprintLens.semanticLens.clearPreview();
+        if (BlueprintLens.semanticLens && BlueprintLens.semanticLens.active()) {
+          BlueprintLens.semanticLens.clear({ updateUrl: false, preserveView: true, closePanel: true });
         }
-        if (options.preserveRoute !== true && Archify.routeProbe && typeof Archify.routeProbe.clear === 'function') {
-          Archify.routeProbe.clear({ updateUrl: false, restoreFocus: false });
+        if (options.preserveRoute !== true && BlueprintLens.routeProbe && typeof BlueprintLens.routeProbe.clear === 'function') {
+          BlueprintLens.routeProbe.clear({ updateUrl: false, restoreFocus: false });
         }
         var nodeList = nodes();
         var byId = Object.create(null);
@@ -1889,8 +1889,8 @@
         if (!normalized.length) return false;
         // Hash restoration and internal selections use this path too. Reveal
         // tree ancestors before measuring the selected node for its lens.
-        if (Archify.treeBranches && Archify.treeBranches.active) {
-          normalized.forEach(function (id) { Archify.treeBranches.reveal(id); });
+        if (BlueprintLens.treeBranches && BlueprintLens.treeBranches.active) {
+          normalized.forEach(function (id) { BlueprintLens.treeBranches.reveal(id); });
         }
         if (normalized.length === activeIds.length && normalized.every(function (id, index) { return activeIds[index] === id; }) && options.toggle !== false) {
           clear();
@@ -1980,14 +1980,14 @@
           // Alt+单击：即使节点包了原生 <a> 也不跳，只 focus（审稿：探路仍要能选中）
           if (event.altKey) {
             event.preventDefault();
-          } else if (event.target.closest('a[data-archify-drilldown]')) {
+          } else if (event.target.closest('a[data-blueprint-lens-drilldown]')) {
             // 单目标：交给浏览器跟 <a>，不再 set(id) 以免抢导航
             return;
           }
           var id = node.getAttribute('data-node-id');
           set(id);
-          if (activeIds.indexOf(id) !== -1 && Archify.view && typeof Archify.view.reveal === 'function') {
-            Archify.view.reveal([id], { includeNeighbors: true, reason: 'focus' });
+          if (activeIds.indexOf(id) !== -1 && BlueprintLens.view && typeof BlueprintLens.view.reveal === 'function') {
+            BlueprintLens.view.reveal([id], { includeNeighbors: true, reason: 'focus' });
           }
           autoOpenDetails(id);
         }
@@ -2009,8 +2009,8 @@
         event.preventDefault();
         var id = node.getAttribute('data-node-id');
         set(id);
-        if (activeIds.indexOf(id) !== -1 && Archify.view && typeof Archify.view.reveal === 'function') {
-          Archify.view.reveal([id], { includeNeighbors: true, reason: 'focus' });
+        if (activeIds.indexOf(id) !== -1 && BlueprintLens.view && typeof BlueprintLens.view.reveal === 'function') {
+          BlueprintLens.view.reveal([id], { includeNeighbors: true, reason: 'focus' });
         }
         autoOpenDetails(id);
       });
@@ -2051,8 +2051,8 @@
         if (!button) return;
         var id = button.getAttribute('data-relationship-target');
         set(id, { toggle: false });
-        if (Archify.view && typeof Archify.view.reveal === 'function') {
-          Archify.view.reveal([id], { includeNeighbors: true, reason: 'relationship' });
+        if (BlueprintLens.view && typeof BlueprintLens.view.reveal === 'function') {
+          BlueprintLens.view.reveal([id], { includeNeighbors: true, reason: 'relationship' });
         }
         var node = svg.querySelector('[data-node-id="' + id + '"]');
         if (node) {

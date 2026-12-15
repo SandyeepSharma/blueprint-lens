@@ -5,14 +5,14 @@
   "environment": {
     "vscode": "1.144.0",
     "cpptools": "1.35.6",
-    "archifyAdapter": "libclang@Apple clang version 14.0.3 (clang-1403.0.22.14.1)",
-    "archifyAdapterRevision": 4,
+    "blueprintLensAdapter": "libclang@Apple clang version 14.0.3 (clang-1403.0.22.14.1)",
+    "blueprintLensAdapterRevision": 4,
     "selectedDatabaseSha256": "cca404601ed5699431b89930b3fa04a23e68b027210714833f38f0ccc6a635c3",
     "rawFactsSha256": "b1ad08616e6843fcd0bef63787a2942c66486029e78bb4b06b8049f44e23260c",
     "positiveCpptoolsSha256": "81b257e0cb7f2218b9fb61537d7135111216ebcf6b92f4a6a8d0b60c6b9c2ecd",
     "unresolvedCpptoolsSha256": "8b0cc11cab5939cbf5ae8dc1438c00babc093f8cc80bceb6e4dd76510a15176a"
   },
-  "comparison": "VS Code executeDefinitionProvider versus Archify captured direct source targets; navigation candidates are not runtime call edges; header translation-unit association is unverified",
+  "comparison": "VS Code executeDefinitionProvider versus Blueprint Lens captured direct source targets; navigation candidates are not runtime call edges; header translation-unit association is unverified",
   "summary": {
     "selectedTranslationUnits": 32,
     "parsedTranslationUnits": 32,
@@ -47,7 +47,7 @@
         "line": 41,
         "character": 14
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "src/fmt-c.cc",
@@ -75,7 +75,7 @@
         "line": 130,
         "character": 6
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "test/chrono-test.cc",
@@ -103,7 +103,7 @@
         "line": 635,
         "character": 22
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/core.h",
@@ -131,7 +131,7 @@
         "line": 432,
         "character": 18
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "test/format-impl-test.cc",
@@ -159,7 +159,7 @@
         "line": 507,
         "character": 21
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/format.h",
@@ -187,7 +187,7 @@
         "line": 1166,
         "character": 2
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "test/format-test.cc",
@@ -215,7 +215,7 @@
         "line": 2172,
         "character": 25
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/core.h",
@@ -243,7 +243,7 @@
         "line": 225,
         "character": 27
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "test/gtest/gtest/gtest.h",
@@ -271,7 +271,7 @@
         "line": 361,
         "character": 20
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/os.h",
@@ -299,7 +299,7 @@
         "line": 51,
         "character": 2
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "test/gtest-extra.cc",
@@ -327,7 +327,7 @@
         "line": 380,
         "character": 13
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/os.h",
@@ -355,7 +355,7 @@
         "line": 507,
         "character": 14
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/os.h",
@@ -383,7 +383,7 @@
         "line": 615,
         "character": 25
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/os.h",
@@ -411,7 +411,7 @@
         "line": 254,
         "character": 2
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "test/posix-mock-test.cc",
@@ -439,7 +439,7 @@
         "line": 409,
         "character": 38
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "src/os.cc",
@@ -467,7 +467,7 @@
         "line": 38,
         "character": 55
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "test/util.cc",
@@ -495,7 +495,7 @@
         "line": 338,
         "character": 33
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/chrono.h",
@@ -523,7 +523,7 @@
         "line": 1964,
         "character": 39
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/chrono.h",
@@ -551,7 +551,7 @@
         "line": 1036,
         "character": 28
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/core.h",
@@ -579,7 +579,7 @@
         "line": 1669,
         "character": 12
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/core.h",
@@ -607,7 +607,7 @@
         "line": 1131,
         "character": 18
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/format.h",
@@ -635,7 +635,7 @@
         "line": 1330,
         "character": 7
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/core.h",
@@ -663,7 +663,7 @@
         "line": 1907,
         "character": 65
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/core.h",
@@ -691,7 +691,7 @@
         "line": 2327,
         "character": 14
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/core.h",
@@ -719,7 +719,7 @@
         "line": 2792,
         "character": 43
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/core.h",
@@ -747,7 +747,7 @@
         "line": 3095,
         "character": 4
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/format.h",
@@ -775,7 +775,7 @@
         "line": 3461,
         "character": 28
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/format.h",
@@ -803,7 +803,7 @@
         "line": 4083,
         "character": 28
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/core.h",
@@ -831,7 +831,7 @@
         "line": 385,
         "character": 19
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/core.h",
@@ -859,7 +859,7 @@
         "line": 550,
         "character": 38
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "include/fmt/core.h",
@@ -887,7 +887,7 @@
         "line": 436,
         "character": 12
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "test/scan.h",
@@ -915,7 +915,7 @@
         "line": 717,
         "character": 10
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "cpp-direct-source",
         "target": {
           "file": "test/scan.h",
@@ -943,7 +943,7 @@
         "line": 7,
         "character": 10
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "active-include",
         "target": {
           "file": "include/fmt/fmt-c.h"
@@ -970,7 +970,7 @@
         "line": 11,
         "character": 10
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "active-include",
         "target": {
           "file": "test/gtest-extra.h"
@@ -997,7 +997,7 @@
         "line": 12,
         "character": 10
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "active-include",
         "target": {
           "file": "include/fmt/color.h"
@@ -1024,7 +1024,7 @@
         "line": 39,
         "character": 10
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "active-include",
         "target": {
           "file": "test/util.h"
@@ -1051,7 +1051,7 @@
         "line": 14,
         "character": 10
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "active-include",
         "target": {
           "file": "test/util.h"
@@ -1078,7 +1078,7 @@
         "line": 7,
         "character": 10
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "active-include",
         "target": {
           "file": "include/fmt/printf.h"
@@ -1105,7 +1105,7 @@
         "line": 14,
         "character": 10
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "active-include",
         "target": {
           "file": "test/gtest-extra.h"
@@ -1132,7 +1132,7 @@
         "line": 18,
         "character": 10
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "active-include",
         "target": {
           "file": "test/util.h"
@@ -1159,7 +1159,7 @@
         "line": 16,
         "character": 10
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "active-include",
         "target": {
           "file": "include/fmt/format.h"
@@ -1186,7 +1186,7 @@
         "line": 10,
         "character": 10
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "active-include",
         "target": {
           "file": "include/fmt/format.h"
@@ -1213,7 +1213,7 @@
         "line": 26,
         "character": 10
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "active-include",
         "target": {
           "file": "include/fmt/format.h"
@@ -1240,7 +1240,7 @@
         "line": 10,
         "character": 10
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "active-include",
         "target": {
           "file": "include/fmt/format.h"
@@ -1267,7 +1267,7 @@
         "line": 18,
         "character": 10
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "active-include",
         "target": {
           "file": "include/fmt/format.h"
@@ -1294,7 +1294,7 @@
         "line": 10,
         "character": 10
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "active-include",
         "target": {
           "file": "include/fmt/color.h"
@@ -1321,7 +1321,7 @@
         "line": 15,
         "character": 10
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "active-include",
         "target": {
           "file": "test/gtest/gmock/gmock.h"
@@ -1348,7 +1348,7 @@
         "line": 12,
         "character": 10
       },
-      "archify": {
+      "blueprint-lens": {
         "resolution": "active-include",
         "target": {
           "file": "include/fmt/os.h"
@@ -1377,7 +1377,7 @@
       },
       "callee": "format_args",
       "source": "fmt::format_args(format_args, static_cast<int>(num_args)));",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-unbound"
       },
@@ -1404,7 +1404,7 @@
       },
       "callee": "EXPECT_EQ",
       "source": "EXPECT_EQ(fmt::format(L\"{:-<8}\", std::complex<double>(1, 2)), L\"(1+2i)--\");",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-unbound"
       },
@@ -1431,7 +1431,7 @@
       },
       "callee": "data",
       "source": ": value(arg.data(), arg.size()) {}",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-unbound"
       },
@@ -1458,7 +1458,7 @@
       },
       "callee": "value",
       "source": "os << s.value();",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-unbound"
       },
@@ -1485,7 +1485,7 @@
       },
       "callee": "TEST",
       "source": "TEST(args_test, basic) {",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-context-dependent"
       },
@@ -1512,7 +1512,7 @@
       },
       "callee": "TEST",
       "source": "TEST(std_test_xchar, path) {",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-context-dependent"
       },
@@ -1539,7 +1539,7 @@
       },
       "callee": "convert",
       "source": "if (!u.convert({unit.buf, to_unsigned(unit.end - unit.buf)}))",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-context-dependent"
       },
@@ -1566,7 +1566,7 @@
       },
       "callee": "end",
       "source": "return buf.begin() != buf.end();",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-context-dependent"
       },
@@ -1593,7 +1593,7 @@
       },
       "callee": "size",
       "source": "if (buf.size() == buf.capacity()) static_cast<ostream&>(buf).flush();",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-template"
       },
@@ -1620,7 +1620,7 @@
       },
       "callee": "parse",
       "source": "f.parse(parse_ctx);",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-template"
       },
@@ -1647,7 +1647,7 @@
       },
       "callee": "data",
       "source": "return basic_format_args<Context>(data(), static_cast<int>(size()),",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-template"
       },
@@ -1674,7 +1674,7 @@
       },
       "callee": "data",
       "source": "return input.begin() + (buf.begin().base() - input.data());",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-template"
       },
@@ -1701,7 +1701,7 @@
       },
       "callee": "file",
       "source": "read_end = file(fds[0]);",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-macro-expansion"
       },
@@ -1728,7 +1728,7 @@
       },
       "callee": "open_buffered_file",
       "source": "f = open_buffered_file(fd);",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-macro-expansion"
       },
@@ -1755,7 +1755,7 @@
       },
       "callee": "string_view",
       "source": "bool is_background = esc == string_view(\"\\x1b[48;2;\");",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-macro-expansion"
       },
@@ -1782,7 +1782,7 @@
       },
       "callee": "begin",
       "source": "return buf.begin() != buf.end();",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-macro-expansion"
       },
@@ -1809,7 +1809,7 @@
       },
       "callee": "what",
       "source": "std::fputs(e.what(), stderr);",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-virtual-dispatch"
       },
@@ -1848,7 +1848,7 @@
       },
       "callee": "what",
       "source": "fmt::print(\"Format error: {}\\n\", e.what());",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-virtual-dispatch"
       },
@@ -1887,7 +1887,7 @@
       },
       "callee": "do_put",
       "source": "return do_put(out, val, specs);",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-virtual-dispatch"
       },
@@ -1962,7 +1962,7 @@
       },
       "callee": "consume",
       "source": "void advance_to(iterator) { buf_.consume(); }",
-      "archify": {
+      "blueprint-lens": {
         "resolution": "unresolved",
         "reason": "cpp-virtual-dispatch"
       },

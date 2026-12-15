@@ -5,8 +5,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const cli = fileURLToPath(new URL('../../archify/bin/archify.mjs', import.meta.url));
-const env = { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' };
+const cli = fileURLToPath(new URL('../../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
+const env = { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' };
 function run(cwd, file, args) {
   return spawnSync(file, args, { cwd, env, encoding: 'utf8', timeout: 120_000, windowsHide: true });
 }
@@ -17,7 +17,7 @@ function git(root, ...args) {
 }
 
 export function driftFixture(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-drift-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-drift-test-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 4, retryDelay: 80 }));
   const repo = path.join(dir, 'repo');
   fs.mkdirSync(repo);

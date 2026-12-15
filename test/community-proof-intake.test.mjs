@@ -1,4 +1,4 @@
-// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
+// Modified by Blueprint Lens: upstream README assertions read GUIDE.md (README.md is the fork README).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,7 +17,7 @@ test('showcase intake requires reproducible proof, redaction, and explicit publi
 
   for (const field of [
     'id: diagram_type',
-    'id: archify_version',
+    'id: blueprintlens_version',
     'id: agent',
     'id: model',
     'id: prompt',
@@ -36,8 +36,8 @@ test('showcase intake requires reproducible proof, redaction, and explicit publi
   assert.match(template, /repository, documentation, gallery, and project website/i);
   assert.match(template, /required:\s*true/g);
 
-  const submissionUrl = 'https://github.com/tt-a1i/archify/issues/new?template=showcase.yml';
-  for (const readme of ['README_EN.md', 'README_ZH.md', 'README_JA.md']) {
+  const submissionUrl = 'https://github.com/SandyeepSharma/blueprint-lens/issues/new?template=showcase.yml';
+  for (const readme of ['GUIDE.md', 'README_ZH.md', 'README_JA.md']) {
     assert.match(read(readme), new RegExp(submissionUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `${readme}: direct showcase link`);
   }
 });
@@ -46,7 +46,7 @@ test('bug intake captures a minimal deterministic reproduction before visual dia
   const template = read('.github/ISSUE_TEMPLATE/bug-report.yml');
 
   for (const field of [
-    'id: archify_version',
+    'id: blueprintlens_version',
     'id: install_method',
     'id: diagram_type',
     'id: command',
@@ -96,7 +96,7 @@ test('contributor and pull-request guides keep proof changes reproducible and st
   }
   assert.match(
     contributing,
-    /(?:^|\n)scripts\/build-zip\.sh \/tmp\/archify-contrib\.zip(?:\n|$)/,
+    /(?:^|\n)scripts\/build-zip\.sh \/tmp\/blueprint-lens-contrib\.zip(?:\n|$)/,
     'the archive builder must be documented as an executable shell script',
   );
   assert.doesNotMatch(

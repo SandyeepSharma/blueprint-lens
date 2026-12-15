@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Regression test for https://github.com/tt-a1i/archify/issues/1024:
+// Regression test for #1024
 // every export from a diagram with a non-Latin title downloaded as
 // "diagram.png" because diagramFilename() stripped every non-ASCII letter.
 // The function is exercised exactly as shipped: extracted verbatim from

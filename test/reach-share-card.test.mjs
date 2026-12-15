@@ -1,4 +1,4 @@
-// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
+// Modified by Blueprint Lens: upstream README assertions read GUIDE.md (README.md is the fork README).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -8,9 +8,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
 const repoRoot = path.resolve(skillRoot, '..');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-reach-share-card-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-reach-share-card-'));
 
 const CASES = {
   architecture: 'web-app.architecture.json',
@@ -106,7 +106,7 @@ test('Reach styling preserves context, direction, and Blueprint restraint withou
 test('Reach Share Card reuses the 1200x630 seam and publishes a truthful scoped receipt', () => {
   const html = render('architecture', CASES.architecture);
   assert.match(html, /options\.variant !== 'route' && options\.variant !== 'reach'/);
-  assert.match(html, /Archify\.focus\.reachabilitySnapshot\(\)/);
+  assert.match(html, /Blueprint Lens\.focus\.reachabilitySnapshot\(\)/);
   assert.match(html, /renderShareCard\(\{ reachSnapshot: snapshot \}\)/);
   assert.doesNotMatch(html, /function rasterizeReachShareCard|reachShareCard:/);
   assert.match(html, /viewerText\('viewer\.export\.card\.reachSummary'/);
@@ -130,7 +130,7 @@ test('Skill, product docs, and READMEs keep the optional truthful boundary expli
   assert.match(viewer, /authored reachability/i);
   assert.match(viewer, /download-only/i);
 
-  for (const readme of ['README_EN.md', 'README_ZH.md', 'README_JA.md']) {
+  for (const readme of ['GUIDE.md', 'README_ZH.md', 'README_JA.md']) {
     const text = fs.readFileSync(path.join(repoRoot, readme), 'utf8');
     assert.match(text, /Reach Share Card/, readme);
     assert.match(text, /docs\/assets\/mco-runtime-reach-share-card\.png/, readme);

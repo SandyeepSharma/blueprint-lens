@@ -5,11 +5,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { findChrome } from '../archify/bin/visual-check.mjs';
+import { findChrome } from '../blueprint-lens/bin/visual-check.mjs';
 import { desktopBrowser, desktopPointerCheck } from './helpers/desktop-browser.mjs';
 
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
 
 async function clickControl(send, run, id) {
     await run(`document.getElementById(${JSON.stringify(id)}).scrollIntoView({ block: 'nearest' })`);
@@ -23,9 +23,9 @@ async function clickControl(send, run, id) {
   }
 
 test('Semantic Passport flips to an authored explanation and back without moving or exporting it', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run real-browser passport explanation checks.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run real-browser passport explanation checks.',
 }, async (t) => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-passport-explanation-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-passport-explanation-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const diagram = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples/web-app.architecture.json'), 'utf8'));
   diagram.components.find((c) => c.id === 'users').explanation = 'Anyone with the app installed.\n\nThey never hold a key; only a session.';
@@ -54,15 +54,15 @@ test('Semantic Passport flips to an authored explanation and back without moving
   await loaded;
   await checkPointer();
   await run('document.fonts.ready');
-  await run('Archify.viewerChromeLayout.whenStable()');
+  await run('BlueprintLens.viewerChromeLayout.whenStable()');
 
   const click = id => clickControl(send, run, id);
   const state = () => run(`(() => { const chip = document.getElementById('focus-chip'); const face = document.getElementById('focus-explanation'); const r = chip.getBoundingClientRect();
-    return { active: Archify.focus.active(), explaining: Archify.focus.explaining(), attr: chip.getAttribute('data-explaining'), chipHidden: chip.hidden, btnHidden: document.getElementById('btn-focus-explain').hidden,
+    return { active: BlueprintLens.focus.active(), explaining: BlueprintLens.focus.explaining(), attr: chip.getAttribute('data-explaining'), chipHidden: chip.hidden, btnHidden: document.getElementById('btn-focus-explain').hidden,
       faceHidden: face.hidden, paragraphs: face.querySelectorAll('p').length, title: document.getElementById('focus-explanation-title').textContent, left: r.left, top: r.top, height: r.height,
       focused: document.activeElement && document.activeElement.id, errors: pageErrors }; })()`);
 
-  assert.equal(await run(`Archify.focus.set('users')`), true);
+  assert.equal(await run(`BlueprintLens.focus.set('users')`), true);
   const front = await state();
   assert.equal(front.active, 'users');
   assert.equal(front.btnHidden, false, 'Explain is offered for a node with an explanation');
@@ -78,13 +78,13 @@ test('Semantic Passport flips to an authored explanation and back without moving
   assert.equal(flipped.left, front.left, 'the passport does not move when it flips');
   assert.equal(flipped.top, front.top, 'the passport does not move when it flips');
   assert.equal(flipped.focused, 'focus-explanation-back', 'the back link takes focus');
-  if (process.env.ARCHIFY_TEST_EVIDENCE_DIR) {
-    fs.mkdirSync(process.env.ARCHIFY_TEST_EVIDENCE_DIR, { recursive: true });
+  if (process.env.BLUEPRINT_LENS_TEST_EVIDENCE_DIR) {
+    fs.mkdirSync(process.env.BLUEPRINT_LENS_TEST_EVIDENCE_DIR, { recursive: true });
     const capture = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
-    fs.writeFileSync(path.join(process.env.ARCHIFY_TEST_EVIDENCE_DIR, 'short-1440x900.png'), Buffer.from(capture.data, 'base64'));
+    fs.writeFileSync(path.join(process.env.BLUEPRINT_LENS_TEST_EVIDENCE_DIR, 'short-1440x900.png'), Buffer.from(capture.data, 'base64'));
   }
 
-  const exported = await run(`(() => { const clone = Archify.exportMenu && Archify.exportMenu.snapshot ? null : null; const svg = document.querySelector('.diagram-container > svg').outerHTML; return { svg }; })()`);
+  const exported = await run(`(() => { const clone = BlueprintLens.exportMenu && BlueprintLens.exportMenu.snapshot ? null : null; const svg = document.querySelector('.diagram-container > svg').outerHTML; return { svg }; })()`);
   assert.doesNotMatch(exported.svg, /Anyone with the app installed/, 'prose stays outside the canonical SVG');
 
   await click('focus-explanation-back');
@@ -102,7 +102,7 @@ test('Semantic Passport flips to an authored explanation and back without moving
   assert.equal(escaped.explaining, false, 'Escape on the back link closes the explanation');
   assert.equal(escaped.chipHidden, false, 'the passport stays open after Escape on the face');
 
-  assert.equal(await run(`Archify.focus.set('cdn')`), true);
+  assert.equal(await run(`BlueprintLens.focus.set('cdn')`), true);
   const other = await state();
   assert.equal(other.btnHidden, true, 'nodes without an explanation offer no Explain action');
   assert.equal(other.explaining, false);
@@ -110,9 +110,9 @@ test('Semantic Passport flips to an authored explanation and back without moving
 });
 
 test('near-limit explanation keeps Back and keyboard scrolling reachable at reflow and after resize', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run real-browser passport explanation checks.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run real-browser passport explanation checks.',
 }, async t => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-passport-explanation-reflow-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-passport-explanation-reflow-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const diagram = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples/web-app.architecture.json'), 'utf8'));
   const prose = ('A reader needs the complete explanation, with every paragraph available.\n\n').repeat(20).slice(0, 1190);
@@ -135,8 +135,8 @@ test('near-limit explanation keeps Back and keyboard scrolling reachable at refl
   const settle = () => run('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
   const viewport = async (width, height) => {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
-    await run('Archify.readerLayout.whenStable()');
-    await run('Archify.viewerChromeLayout.whenStable()');
+    await run('BlueprintLens.readerLayout.whenStable()');
+    await run('BlueprintLens.viewerChromeLayout.whenStable()');
     await settle();
   };
   const key = async (key, code, virtualKey, modifiers = 0) => {
@@ -149,7 +149,7 @@ test('near-limit explanation keeps Back and keyboard scrolling reachable at refl
     const chip=document.getElementById('focus-chip'), back=document.getElementById('focus-explanation-back'), body=document.getElementById('focus-explanation-body'), explain=document.getElementById('btn-focus-explain');
     const box=element=>{const r=element.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height};};
     return {chip:box(chip),back:box(back),body:box(body),explain:box(explain),lineHeight:parseFloat(getComputedStyle(body.querySelector('p')||body).lineHeight),fontSize:getComputedStyle(body.querySelector('p')||body).fontSize,panelPosition:getComputedStyle(chip).position,pageScroll:scrollY,parentBackVisible:!document.querySelector('.parent-back-bar').hidden,titleVisible:(()=>{const title=document.getElementById('focus-explanation-title'),r=title.getBoundingClientRect();return title.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));})(),viewport:{width:innerWidth,height:innerHeight},scrollHeight:body.scrollHeight,clientHeight:body.clientHeight,scrollTop:body.scrollTop,
-      text:[...body.querySelectorAll('p')].map(p=>p.textContent).join(String.fromCharCode(10, 10)),focused:document.activeElement.id,focusVisible:back.matches(':focus-visible'),explaining:Archify.focus.explaining()};
+      text:[...body.querySelectorAll('p')].map(p=>p.textContent).join(String.fromCharCode(10, 10)),focused:document.activeElement.id,focusVisible:back.matches(':focus-visible'),explaining:BlueprintLens.focus.explaining()};
   })()`);
   const visible = value => {
     assert.ok(value.chip.top >= 0 && value.chip.bottom <= value.viewport.height + 1, JSON.stringify(value));
@@ -165,16 +165,16 @@ test('near-limit explanation keeps Back and keyboard scrolling reachable at refl
   await send('Page.navigate', { url: pathToFileURL(output).href + '?theme=light' });
   await loaded;
   await run('document.fonts.ready');
-  await run('Archify.readerLayout.whenStable()');
-  await run(`Archify.focus.set('users')`);
+  await run('BlueprintLens.readerLayout.whenStable()');
+  await run(`BlueprintLens.focus.set('users')`);
   await settle();
   await click('btn-focus-explain');
   const opened = await state();
-  if (process.env.ARCHIFY_TEST_EVIDENCE_DIR) {
-    fs.mkdirSync(process.env.ARCHIFY_TEST_EVIDENCE_DIR, { recursive: true });
+  if (process.env.BLUEPRINT_LENS_TEST_EVIDENCE_DIR) {
+    fs.mkdirSync(process.env.BLUEPRINT_LENS_TEST_EVIDENCE_DIR, { recursive: true });
     const capture = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
-    fs.writeFileSync(path.join(process.env.ARCHIFY_TEST_EVIDENCE_DIR, 'long-320x300.png'), Buffer.from(capture.data, 'base64'));
-    fs.writeFileSync(path.join(process.env.ARCHIFY_TEST_EVIDENCE_DIR, 'long-320x300.json'), JSON.stringify(opened, null, 2));
+    fs.writeFileSync(path.join(process.env.BLUEPRINT_LENS_TEST_EVIDENCE_DIR, 'long-320x300.png'), Buffer.from(capture.data, 'base64'));
+    fs.writeFileSync(path.join(process.env.BLUEPRINT_LENS_TEST_EVIDENCE_DIR, 'long-320x300.json'), JSON.stringify(opened, null, 2));
   }
   assert.equal(opened.parentBackVisible,true,'the sibling page has its own parent navigation');
   visible(opened);
@@ -208,9 +208,9 @@ test('near-limit explanation keeps Back and keyboard scrolling reachable at refl
   visible(keyboardOpened);
   assert.equal(keyboardOpened.focused, 'focus-explanation-back');
   assert.equal(keyboardOpened.focusVisible, true, 'keyboard activation retains a visible focus indicator');
-  if (process.env.ARCHIFY_TEST_EVIDENCE_DIR) {
+  if (process.env.BLUEPRINT_LENS_TEST_EVIDENCE_DIR) {
     const capture = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
-    fs.writeFileSync(path.join(process.env.ARCHIFY_TEST_EVIDENCE_DIR, 'keyboard-320x300.png'), Buffer.from(capture.data, 'base64'));
+    fs.writeFileSync(path.join(process.env.BLUEPRINT_LENS_TEST_EVIDENCE_DIR, 'keyboard-320x300.png'), Buffer.from(capture.data, 'base64'));
   }
   await key('Escape', 'Escape', 27);
   assert.equal((await state()).focused, 'btn-focus-explain');

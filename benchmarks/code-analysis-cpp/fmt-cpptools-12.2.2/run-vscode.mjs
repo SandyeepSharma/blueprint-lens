@@ -12,7 +12,7 @@ if (!source || !database || !cpptools || !output) {
 }
 const root = fs.realpathSync(source), cdb = fs.realpathSync(database);
 const extension = fs.realpathSync(cpptools), resultPath = path.resolve(output);
-const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-cpptools-fmt-'));
+const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-cpptools-fmt-'));
 fs.mkdirSync(path.join(temporary, 'extensions'));
 try {
   const command = process.env.CODE_CLI || 'code';
@@ -24,9 +24,9 @@ try {
     '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes', root];
   const run = spawnSync(command, args, { encoding: 'utf8', timeout: 600000,
     maxBuffer: 32 * 1024 * 1024,
-    env: { ...process.env, ARCHIFY_FMT_ROOT: root, ARCHIFY_FMT_CDB: cdb,
-      ARCHIFY_FMT_CPPTOOLS_OUTPUT: resultPath,
-      ARCHIFY_FMT_COMPARISON: path.join(here, 'comparison.json'), ARCHIFY_FMT_PROFILE: temporary } });
+    env: { ...process.env, BLUEPRINT_LENS_FMT_ROOT: root, BLUEPRINT_LENS_FMT_CDB: cdb,
+      BLUEPRINT_LENS_FMT_CPPTOOLS_OUTPUT: resultPath,
+      BLUEPRINT_LENS_FMT_COMPARISON: path.join(here, 'comparison.json'), BLUEPRINT_LENS_FMT_PROFILE: temporary } });
   fs.writeFileSync(`${resultPath}.log`, `${run.stdout || ''}${run.stderr || ''}`);
   if (run.error || run.status !== 0) throw Error(`VS Code extension test failed: ${run.error?.message || run.status}`);
   const report = JSON.parse(fs.readFileSync(resultPath, 'utf8'));

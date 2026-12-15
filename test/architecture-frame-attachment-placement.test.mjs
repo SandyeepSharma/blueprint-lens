@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { automaticComponentPositions } from '../archify/renderers/architecture/automatic-placement.mjs';
-import { placeFrameAttachments } from '../archify/renderers/architecture/frame-attachment-placement.mjs';
-import { rectsOverlap } from '../archify/renderers/shared/geometry.mjs';
+import { automaticComponentPositions } from '../blueprint-lens/renderers/architecture/automatic-placement.mjs';
+import { placeFrameAttachments } from '../blueprint-lens/renderers/architecture/frame-attachment-placement.mjs';
+import { rectsOverlap } from '../blueprint-lens/renderers/shared/geometry.mjs';
 
 test('automatic frame placement faces the request and return endpoints across the frame gap', () => {
   const size = [188, 62];

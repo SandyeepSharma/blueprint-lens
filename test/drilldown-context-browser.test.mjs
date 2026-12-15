@@ -5,15 +5,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs';
+import { ChromeVisualBrowser, findChrome } from '../blueprint-lens/bin/visual-check.mjs';
 
-const skillRoot = fileURLToPath(new URL('../archify/', import.meta.url));
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
+const skillRoot = fileURLToPath(new URL('../blueprint-lens/', import.meta.url));
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
 
 test('local sibling navigation preserves reader context, authored overrides and parent context', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME for real local-file navigation.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME for real local-file navigation.',
 }, async t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-drilldown-browser-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-drilldown-browser-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const browser = new ChromeVisualBrowser(chrome);
   t.after(() => browser.close());
@@ -47,7 +47,7 @@ test('local sibling navigation preserves reader context, authored overrides and 
       var click = HTMLAnchorElement.prototype.click;
       URL.createObjectURL = value => { blob = value; return create.call(URL, value); };
       HTMLAnchorElement.prototype.click = function () {};
-      try { await Archify.exportMenu.run('svg'); } finally {
+      try { await BlueprintLens.exportMenu.run('svg'); } finally {
         URL.createObjectURL = create;
         HTMLAnchorElement.prototype.click = click;
       }
@@ -59,10 +59,10 @@ test('local sibling navigation preserves reader context, authored overrides and 
       document.body.appendChild(frame);
       await ready;
       const doc = frame.contentDocument;
-      const anchor = doc.querySelector('a[data-archify-drilldown]');
-      const arrow = doc.querySelector('.archify-drilldown-mark-arrow');
+      const anchor = doc.querySelector('a[data-blueprint-lens-drilldown]');
+      const arrow = doc.querySelector('.blueprint-lens-drilldown-mark-arrow');
       const result = { href: anchor.getAttribute('href'),
-        runtime: anchor.hasAttribute('data-archify-authored-href'),
+        runtime: anchor.hasAttribute('data-blueprint-lens-authored-href'),
         stroke: frame.contentWindow.getComputedStyle(arrow).stroke };
       frame.remove();
       return result;
@@ -71,7 +71,7 @@ test('local sibling navigation preserves reader context, authored overrides and 
     assert.equal(exported.runtime, false);
     assert.notEqual(exported.stroke, 'none', 'exported sibling mark retains its visible arrow');
     const target = await run(`(() => {
-      const a = document.querySelector('a[data-archify-drilldown]');
+      const a = document.querySelector('a[data-blueprint-lens-drilldown]');
       const r = a.getBoundingClientRect();
       return { href: a.getAttribute('href'), x:r.x+r.width/2, y:r.y+r.height/2 };
     })()`);

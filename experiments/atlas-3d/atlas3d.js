@@ -415,7 +415,7 @@
     if (f.kind === 'function' && f.fn != null) { const fn = FN[f.fn]; lines.push(`Location: ${F[fn[0]][0]}:${fn[2]} · complexity ${fn[3]} · nesting ${fn[4]} · ${fn[5]} lines.`); }
     if (f.kind === 'edges') lines.push('Imports:', ...f.edges.slice(0, 20).map(([a, b]) => `- ${F[a][0]} → ${F[b][0]}`), ...(f.edges.length > 20 ? [`- and ${f.edges.length - 20} more`] : []));
     if (d.fix) lines.push(`Suggested first step: ${d.fix}.`);
-    lines.push('Keep behaviour identical. Re-run Archify code analysis afterwards and report what changed.');
+    lines.push('Keep behaviour identical. Re-run Blueprint Lens code analysis afterwards and report what changed.');
     return lines.filter(Boolean).join('\n');
   }
   function selectionCard() {

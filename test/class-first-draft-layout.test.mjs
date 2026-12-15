@@ -6,17 +6,17 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { collectAmbiguousCorridors, properSegmentIntersection, rectsOverlap } from '../archify/renderers/shared/geometry.mjs';
+import { collectAmbiguousCorridors, properSegmentIntersection, rectsOverlap } from '../blueprint-lens/renderers/shared/geometry.mjs';
 import { routeHugs } from './helpers/route-hugs.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
 const renderer = path.join(skillRoot, 'renderers', 'class', 'render-class.mjs');
-const cli = path.join(skillRoot, 'bin', 'archify.mjs');
+const cli = path.join(skillRoot, 'bin', 'blueprint-lens.mjs');
 const fixtures = path.join(__dirname, 'fixtures', 'class-first-draft');
 
 function render(diagram, env = process.env) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-class-first-draft-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-class-first-draft-'));
   const input = path.join(directory, 'candidate.json');
   const output = path.join(directory, 'candidate.html');
   fs.writeFileSync(input, JSON.stringify(diagram));
@@ -69,7 +69,7 @@ for (const name of ['notifications', 'repository', 'shapes']) {
   test(`unpinned class first draft "${name}" passes showcase without a crossing or a repair`, t => {
     const diagram = JSON.parse(fs.readFileSync(path.join(fixtures, `${name}.class.json`), 'utf8'));
     assert.equal(diagram.meta.quality_profile, 'showcase');
-    const env = { ...process.env, ARCHIFY_QUALITY_PROFILE: 'showcase' };
+    const env = { ...process.env, BLUEPRINT_LENS_QUALITY_PROFILE: 'showcase' };
     const result = render(diagram, env);
     t.after(() => fs.rmSync(path.dirname(result.input), { recursive: true, force: true }));
     assert.equal(result.status, 0, result.stdout + result.stderr);

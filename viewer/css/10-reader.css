@@ -35,14 +35,14 @@ html[data-preset="signal-flow"][data-theme="light"] .card {
   .header { margin-bottom: 1rem; }
   .diagram-container {
     padding: 0.875rem;
-    padding-bottom: calc(0.875rem + var(--archify-nav-reserve));
+    padding-bottom: calc(0.875rem + var(--blueprint-lens-nav-reserve));
   }
   .cards { margin-top: 1rem; }
   .card { padding: 1rem; }
 }
 @media (min-width: 768px) and (max-height: 920px) {
   body { padding-block: 1.25rem; }
-  body { --archify-page-top: 1.25rem; }
+  body { --blueprint-lens-page-top: 1.25rem; }
   .header { margin-bottom: 0.875rem; }
   .cards { margin-top: 0.75rem; }
   html[data-nav-stage-rail="true"] body { padding-block: 0.375rem; }
@@ -91,15 +91,15 @@ html[data-preset="editorial"] .card-dot { border-radius: 0; transform: rotate(45
 .reader-rail { display: contents; }
 html[data-reader-rail="true"] .container {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--archify-rail-width);
+  grid-template-columns: minmax(0, 1fr) var(--blueprint-lens-rail-width);
   grid-auto-flow: row dense;
-  column-gap: var(--archify-rail-gap);
+  column-gap: var(--blueprint-lens-rail-gap);
   align-items: start;
 }
 html[data-reader-rail="true"] .container > .header { grid-column: 1 / -1; }
 html[data-reader-rail="true"] .container > .diagram-container { grid-column: 1; }
 /* The rail is at least the diagram's height and may run on to the viewport
-   floor (--archify-rail-max, set by the reader); past that, notes scroll and
+   floor (--blueprint-lens-rail-max, set by the reader); past that, notes scroll and
    the index keeps a usable share instead of collapsing to its header. */
 html[data-reader-rail="true"] .reader-rail {
   display: flex;
@@ -107,7 +107,7 @@ html[data-reader-rail="true"] .reader-rail {
   grid-column: 2;
   align-self: stretch;
   min-height: 0;
-  max-height: var(--archify-rail-max, none);
+  max-height: var(--blueprint-lens-rail-max, none);
 }
 html:is([data-reader-rail="true"], [data-reader-rail="overlay"]) .cards:empty { display: none; }
 html:is([data-reader-rail="true"], [data-reader-rail="overlay"]) .cards {
@@ -163,7 +163,7 @@ html[data-reader-rail="overlay"] .reader-rail {
   bottom: 1rem;
   display: flex;
   flex-direction: column;
-  width: var(--archify-rail-width);
+  width: var(--blueprint-lens-rail-width);
   padding: 0.75rem 1rem 0.5rem;
   border: 1px solid color-mix(in srgb, var(--panel-border) 90%, transparent);
   border-radius: 1rem;
@@ -363,8 +363,8 @@ html[data-motion="still"] .reader-rail { animation: none !important; }
 }
 /* The rail frees the vertical budget, so compact viewports keep the normal
    title spacing instead of the stacked layout's tight stage rail. */
-html[data-reader-rail]:not([data-reader-rail="bottom"]) body { --archify-page-top: 1.5rem; padding-block: 1.5rem; }
-html[data-reader-rail]:not([data-reader-rail="bottom"]) .toolbar { top: calc(var(--archify-page-top) - 0.1875rem); }
+html[data-reader-rail]:not([data-reader-rail="bottom"]) body { --blueprint-lens-page-top: 1.5rem; padding-block: 1.5rem; }
+html[data-reader-rail]:not([data-reader-rail="bottom"]) .toolbar { top: calc(var(--blueprint-lens-page-top) - 0.1875rem); }
 html[data-reader-rail]:not([data-reader-rail="bottom"]) .header { min-height: 0; margin-bottom: 1.125rem; }
 .node-outline-item {
   position: relative;

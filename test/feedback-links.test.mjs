@@ -6,24 +6,24 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildStory } from '../archify/story/tool.mjs';
+import { buildStory } from '../blueprint-lens/story/tool.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = path.join(repoRoot, 'archify/bin/archify.mjs');
+const cli = path.join(repoRoot, 'blueprint-lens/bin/blueprint-lens.mjs');
 const footer = '<footer class="page-feedback';
 const colophon = '<div class="colophon-feedback';
 const storyFooter = '<footer class="story-feedback';
 const links = [
-  'mailto:2801884530@qq.com?subject=Archify%20feedback',
-  'https://github.com/tt-a1i/archify/issues/new/choose',
-  'href="https://github.com/tt-a1i/archify"',
+  'mailto:2801884530@qq.com?subject=Blueprint Lens%20feedback',
+  'https://github.com/SandyeepSharma/blueprint-lens/issues/new/choose',
+  'href="https://github.com/SandyeepSharma/blueprint-lens"',
   'data-copy-email="2801884530@qq.com"',
 ];
 
 function render(t, type, example, mutate) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-feedback-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-feedback-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const spec = JSON.parse(fs.readFileSync(path.join(repoRoot, 'archify/examples', example), 'utf8'));
+  const spec = JSON.parse(fs.readFileSync(path.join(repoRoot, 'blueprint-lens/examples', example), 'utf8'));
   mutate?.(spec);
   const input = path.join(dir, 'in.json');
   const output = path.join(dir, 'out.html');
@@ -54,10 +54,10 @@ test('explainer pages carry the feedback colophon and star card unless meta.feed
 });
 
 test('story studio follows the source diagram feedback setting', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-story-feedback-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-story-feedback-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const renderHtml = (feedbackLinks, name) => {
-    const spec = JSON.parse(fs.readFileSync(path.join(repoRoot, 'archify/examples/web-app.architecture.json'), 'utf8'));
+    const spec = JSON.parse(fs.readFileSync(path.join(repoRoot, 'blueprint-lens/examples/web-app.architecture.json'), 'utf8'));
     if (feedbackLinks === false) spec.meta.feedback_links = false;
     const input = path.join(dir, `${name}.json`);
     const output = path.join(dir, `${name}.html`);

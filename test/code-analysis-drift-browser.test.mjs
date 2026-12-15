@@ -5,16 +5,16 @@ import path from 'node:path';
 import { once } from 'node:events';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs';
+import { ChromeVisualBrowser, findChrome } from '../blueprint-lens/bin/visual-check.mjs';
 import { driftFixture } from './helpers/code-analysis-drift-fixture.mjs';
 
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
 
 test('Architecture drift opens from the toolbar, navigates pinned source and downloads the selected edge', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to verify architecture drift in Chrome.', timeout: 240_000,
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to verify architecture drift in Chrome.', timeout: 240_000,
 }, async t => {
-  const paths = process.env.ARCHIFY_DRIFT_REAL_SAMPLES?.split('|');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-drift-download-'));
+  const paths = process.env.BLUEPRINT_LENS_DRIFT_REAL_SAMPLES?.split('|');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-drift-download-'));
   let browser;
   t.after(async () => {
     if (browser) {
@@ -62,9 +62,9 @@ test('Architecture drift opens from the toolbar, navigates pinned source and dow
   };
   const read = selector => evalValue('document.querySelector(' + JSON.stringify(selector) + ').innerText');
   const take = async name => {
-    if (!process.env.ARCHIFY_DRIFT_BROWSER_EVIDENCE) return;
+    if (!process.env.BLUEPRINT_LENS_DRIFT_BROWSER_EVIDENCE) return;
     const screenshot = await send('Page.captureScreenshot', { format: 'png' });
-    fs.writeFileSync(path.join(process.env.ARCHIFY_DRIFT_BROWSER_EVIDENCE, name + '.png'), Buffer.from(screenshot.data, 'base64'));
+    fs.writeFileSync(path.join(process.env.BLUEPRINT_LENS_DRIFT_BROWSER_EVIDENCE, name + '.png'), Buffer.from(screenshot.data, 'base64'));
   };
 
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -106,8 +106,8 @@ test('Architecture drift opens from the toolbar, navigates pinned source and dow
   const task = JSON.parse(fs.readFileSync(taskPath, 'utf8'));
   assert.deepEqual(task.pair, [actual.from, actual.to]);
   assert.match(task.reportSha256, /^[a-f0-9]{64}$/u);
-  if (process.env.ARCHIFY_DRIFT_BROWSER_EVIDENCE) fs.copyFileSync(taskPath, path.join(process.env.ARCHIFY_DRIFT_BROWSER_EVIDENCE, taskName));
-  if (process.env.ARCHIFY_DRIFT_BROWSER_EVIDENCE) fs.copyFileSync(download, path.join(process.env.ARCHIFY_DRIFT_BROWSER_EVIDENCE, 'architecture-drift.md'));
+  if (process.env.BLUEPRINT_LENS_DRIFT_BROWSER_EVIDENCE) fs.copyFileSync(taskPath, path.join(process.env.BLUEPRINT_LENS_DRIFT_BROWSER_EVIDENCE, taskName));
+  if (process.env.BLUEPRINT_LENS_DRIFT_BROWSER_EVIDENCE) fs.copyFileSync(download, path.join(process.env.BLUEPRINT_LENS_DRIFT_BROWSER_EVIDENCE, 'architecture-drift.md'));
 
   await evalValue('document.querySelector("#architecture-drift-filter").value="all"; document.querySelector("#architecture-drift-filter").dispatchEvent(new Event("change"))');
   await click('[data-drift-pair="' + actual.old + '"]');

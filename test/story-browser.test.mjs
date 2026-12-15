@@ -6,22 +6,22 @@ import path from 'node:path';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import vm from 'node:vm';
-import {ChromeVisualBrowser,findChrome} from '../archify/bin/visual-check.mjs';
+import {ChromeVisualBrowser,findChrome} from '../blueprint-lens/bin/visual-check.mjs';
 import {audioIsComplete,decodeDiagnostics,ffmpegVersion,isFfmpeg80} from './ffmpeg-diagnostics.mjs';
 
-const skill=fileURLToPath(new URL('../archify/',import.meta.url)),chrome=process.env.ARCHIFY_CHROME?findChrome():null;
+const skill=fileURLToPath(new URL('../blueprint-lens/',import.meta.url)),chrome=process.env.BLUEPRINT_LENS_CHROME?findChrome():null;
 // FFmpeg 8.0.x logs one spurious EOF flush line (upstream issue 20954); decodeDiagnostics only drops a trailing occurrence on 8.0, and a repeat or any other decoder line still fails.
-const ffmpegBin=process.env.ARCHIFY_FFMPEG||'';
+const ffmpegBin=process.env.BLUEPRINT_LENS_FFMPEG||'';
 let ffmpegProbe;
 const ffmpegInfo=()=>{if(!ffmpegProbe){let version='',allow=false;if(ffmpegBin){try{const banner=execFileSync(ffmpegBin,['-version'],{encoding:'utf8',timeout:5000});version=ffmpegVersion(banner);allow=isFfmpeg80(banner);}catch{}}ffmpegProbe={version,allow};}return ffmpegProbe;};
-const ffprobeBin=process.env.ARCHIFY_FFPROBE||'ffprobe';
+const ffprobeBin=process.env.BLUEPRINT_LENS_FFPROBE||'ffprobe';
 const audioPackets=file=>{const probe=spawnSync(ffprobeBin,['-v','error','-select_streams','a:0','-count_packets','-show_entries','stream=nb_read_packets','-of','default=nw=1:nk=1',file],{encoding:'utf8',timeout:5000});if(probe.error||probe.status!==0)return {count:NaN,error:probe.stderr?.trim()||probe.error?.message||`ffprobe exited ${probe.status}`};const count=Number.parseInt(probe.stdout?.trim(),10);return {count,error:Number.isInteger(count)?'':`unexpected ffprobe output: ${probe.stdout?.trim()||'<empty>'}`};};
 const decodeAudio=(file,seconds,label,tolerance)=>{const decoded=spawnSync(ffmpegBin,['-v','error','-i',file,'-map','0:a:0','-f','f32le','-ac','2','-ar','48000','-'],{timeout:15000}),info=ffmpegInfo(),log=decodeDiagnostics(decoded.stderr,{allowFlushNoise:info.allow});assert.ok(!decoded.error,`${label} decoder could not run: ${decoded.error?.message||decoded.error}`);assert.equal(decoded.status,0,decoded.stderr?.toString());assert.equal(log.text,'',`${label} decodes without timestamp errors (ffmpeg ${info.version||'unknown'}, tolerated ${log.tolerated})`);const frames=decoded.stdout.length/(2*4),probed=audioPackets(file),packets=probed.count;assert.ok(audioIsComplete(frames,packets),`${label} has ${frames} decoded samples from ${packets} Opus packets (ffmpeg ${info.version||'unknown'})${probed.error?`; ${probed.error}`:''}`);assert.ok(Math.abs(frames/48000-seconds)<tolerance,`${label} decodes for the requested interval (${tolerance}s)`);assert.ok(decoded.stdout.some(byte=>byte!==0),`${label} contains sound`);};
 
 test('MP4 preserves reordered video frames and trims AAC encoder priming',{
-  skip:ffmpegBin?false:'Set ARCHIFY_FFMPEG for the independent container decode check.',
+  skip:ffmpegBin?false:'Set BLUEPRINT_LENS_FFMPEG for the independent container decode check.',
 },async t=>{
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'archify-story-container-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'blueprint-lens-story-container-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   const reference=path.join(dir,'reference.mp4'),output=path.join(dir,'story.mp4');
   const run=(bin,args)=>execFileSync(bin,args,{timeout:15000,maxBuffer:8*1024*1024});
   run(ffmpegBin,['-v','error','-f','lavfi','-i','testsrc2=size=128x72:rate=60:duration=0.4','-f','lavfi','-i','sine=frequency=997:sample_rate=48000:duration=0.4','-t','0.4','-c:v','libx264','-preset','veryfast','-bf','2','-g','12','-profile:v','high','-pix_fmt','yuv420p','-c:a','aac','-ar','48000','-ac','2','-movflags','+faststart',reference]);
@@ -44,9 +44,9 @@ test('MP4 preserves reordered video frames and trims AAC encoder priming',{
   const expectedSound=pcm(reference);assert.equal(expectedSound.length,19200*2*4);assert.deepEqual(pcm(output),expectedSound,'AAC priming is removed without shifting or truncating the requested sound');
 });
 test('attachment preserves localized native state labels and localizes the Story transition',{
-  skip:chrome?false:'Set ARCHIFY_CHROME for the real-browser story check.',
+  skip:chrome?false:'Set BLUEPRINT_LENS_CHROME for the real-browser story check.',
 },async t=>{
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'archify-story-locale-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'blueprint-lens-story-locale-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   const browser=new ChromeVisualBrowser(chrome);t.after(()=>browser.close());const session=await browser.sessionPromise;
   const send=(method,params={})=>browser.cdp.send(method,params,session,30000);
   const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true});assert.equal(r.exceptionDetails,undefined,r.exceptionDetails?.text);return r.result?.value;};
@@ -56,28 +56,28 @@ test('attachment preserves localized native state labels and localizes the Story
   for(const [locale,storyLabel,switchPrefix] of locales){
     const model=JSON.parse(fs.readFileSync(path.join(skill,'examples/agent-tool-call.workflow.json'),'utf8'));model.meta.locale=locale;
     if(locale==='fr')model.meta.translations={'viewer.motion.live':'Animé','viewer.motion.still':'Fixe'};
-    const input=path.join(dir,locale+'.json'),source=path.join(dir,locale+'.html'),brief=path.join(dir,locale+'-brief.json'),output=path.join(dir,locale+'-story.html'),cli=path.join(skill,'bin/archify.mjs');
+    const input=path.join(dir,locale+'.json'),source=path.join(dir,locale+'.html'),brief=path.join(dir,locale+'-brief.json'),output=path.join(dir,locale+'-story.html'),cli=path.join(skill,'bin/blueprint-lens.mjs');
     fs.writeFileSync(input,JSON.stringify(model));execFileSync(process.execPath,[cli,'render','workflow',input,source],{stdio:'pipe'});
     execFileSync(process.execPath,[cli,'story','draft',source,brief,'--json']);
     const plan=JSON.parse(fs.readFileSync(brief,'utf8'));plan.intro='Context';plan.outro='Recap';for(const scene of plan.scenes)for(const point of scene.points)point.text='Node explanation.';
     fs.writeFileSync(brief,JSON.stringify(plan));execFileSync(process.execPath,[cli,'story','attach',source,brief,output,'--json']);
-    await navigate(source);await evaluate('localStorage.removeItem("archify-motion");Archify.motionGovernor.setMode("still",{persist:false})');
-    const expected=await evaluate('({locale:Archify.locale,still:viewerText("viewer.motion.still"),live:viewerText("viewer.motion.live")})');
+    await navigate(source);await evaluate('localStorage.removeItem("blueprint-lens-motion");BlueprintLens.motionGovernor.setMode("still",{persist:false})');
+    const expected=await evaluate('({locale:BlueprintLens.locale,still:viewerText("viewer.motion.still"),live:viewerText("viewer.motion.live")})');
     await navigate(output);
     const read='({label:document.querySelector("#motion-label").textContent,aria:document.querySelector("#btn-motion").getAttribute("aria-label"),title:document.querySelector("#btn-motion").title})';
     let state=await evaluate(read);assert.equal(state.label,expected.still,locale+' retains its native Still label before Story opens');assert.equal(state.aria,switchPrefix+expected.still);
-    await evaluate('Archify.story.setView("live")');state=await evaluate(read);assert.equal(state.label,expected.live);assert.equal(state.aria,switchPrefix+expected.live);
-    await evaluate('Archify.story.setView("story")');state=await evaluate(read);assert.equal(state.label,storyLabel);assert.equal(state.aria,switchPrefix+storyLabel);assert.ok(state.title.includes(expected.live));
+    await evaluate('BlueprintLens.story.setView("live")');state=await evaluate(read);assert.equal(state.label,expected.live);assert.equal(state.aria,switchPrefix+expected.live);
+    await evaluate('BlueprintLens.story.setView("story")');state=await evaluate(read);assert.equal(state.label,storyLabel);assert.equal(state.aria,switchPrefix+storyLabel);assert.ok(state.title.includes(expected.live));
     const chapters=await evaluate(`(()=>{const win=document.querySelector('.story-panel iframe').contentWindow;win.Story.seek(0);const opening=win.document.querySelector('.chapter').textContent;win.Story.seek(win.Story.duration-.1);return [opening,win.document.querySelector('.chapter').textContent];})()`);
     assert.match(chapters[0],/^01 \/ \d+$/,locale+' has a language-neutral opening');assert.match(chapters[1],/^\d+ \/ \d+$/,locale+' has a language-neutral closing');
-    await evaluate('Archify.story.setView("still")');assert.equal((await evaluate(read)).label,expected.still);
+    await evaluate('BlueprintLens.story.setView("still")');assert.equal((await evaluate(read)).label,expected.still);
   }
 });
 test('a public story attaches once, follows native appearance and retains source notes and exports',{
-  skip:chrome?false:'Set ARCHIFY_CHROME for the real-browser story check.',
+  skip:chrome?false:'Set BLUEPRINT_LENS_CHROME for the real-browser story check.',
 },async t=>{
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'archify-story-browser-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
-  const source=path.join(dir,'source.html'),plan=path.join(dir,'brief.json'),output=path.join(dir,'enhanced.html'),cli=path.join(skill,'bin/archify.mjs');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'blueprint-lens-story-browser-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const source=path.join(dir,'source.html'),plan=path.join(dir,'brief.json'),output=path.join(dir,'enhanced.html'),cli=path.join(skill,'bin/blueprint-lens.mjs');
   execFileSync(process.execPath,[cli,'render','workflow',path.join(skill,'examples/agent-tool-call.workflow.json'),source]);
   // Existing native files may carry unconditional reduced-motion rules.
   fs.writeFileSync(source,fs.readFileSync(source,'utf8').replace('</head>','<style>@media (prefers-reduced-motion: reduce){.ambient-edge-flow{--test-motion-policy:legacy;display:none!important;animation:none!important;}svg[data-animation="trace"] [data-animate]{animation:none!important;}}</style></head>'));
@@ -95,11 +95,11 @@ test('a public story attaches once, follows native appearance and retains source
   // This fixture protects motion, audio bounds and cleanup, using portable WebM.
   // Model Linux Chrome's missing AAC encoder; the dedicated test below owns MP4 defaults.
   await send('Page.addScriptToEvaluateOnNewDocument',{source:`if(typeof AudioEncoder!=='undefined'){const supported=AudioEncoder.isConfigSupported.bind(AudioEncoder);AudioEncoder.isConfigSupported=config=>config.codec==='mp4a.40.2'?Promise.resolve({config,supported:false}):supported(config);}`});
-  const motionState=`win=>{const doc=win.document,rule=[...doc.styleSheets].flatMap(sheet=>[...sheet.cssRules]).find(rule=>rule.cssRules?.[0]?.style?.getPropertyValue('--test-motion-policy')==='legacy');return {render:doc.documentElement.hasAttribute('data-motion-render'),reduced:win.Archify.motionGovernor.reducedMotion(),mode:win.Archify.motionGovernor.mode(),media:rule?.media.mediaText,transfers:[...doc.querySelectorAll('.ambient-edge-flow')].flatMap(flow=>flow.getAnimations()).length};}`;
+  const motionState=`win=>{const doc=win.document,rule=[...doc.styleSheets].flatMap(sheet=>[...sheet.cssRules]).find(rule=>rule.cssRules?.[0]?.style?.getPropertyValue('--test-motion-policy')==='legacy');return {render:doc.documentElement.hasAttribute('data-motion-render'),reduced:win.BlueprintLens.motionGovernor.reducedMotion(),mode:win.BlueprintLens.motionGovernor.mode(),media:rule?.media.mediaText,transfers:[...doc.querySelectorAll('.ambient-edge-flow')].flatMap(flow=>flow.getAnimations()).length};}`;
   const reducedPolicy={render:false,reduced:true,mode:'still',media:'(prefers-reduced-motion: reduce)',transfers:0};
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   const sourceLoaded=browser.cdp.waitFor('Page.loadEventFired',session);await send('Page.navigate',{url:pathToFileURL(source).href});await sourceLoaded;
-  await evaluate('Archify.motionGovernor.setMode("live",{persist:false});new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))',true);
+  await evaluate('BlueprintLens.motionGovernor.setMode("live",{persist:false});new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))',true);
   assert.deepEqual(await evaluate(`(${motionState})(window)`),reducedPolicy,'the unenhanced interactive Viewer retains reduced-motion CSS and suppresses native transfers');
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
   const loaded=browser.cdp.waitFor('Page.loadEventFired',session);await send('Page.navigate',{url:pathToFileURL(output).href});await loaded;
@@ -107,18 +107,18 @@ test('a public story attaches once, follows native appearance and retains source
   const snapshot='[...document.querySelectorAll(".diagram-container > svg [data-node-id],.diagram-container > svg [data-edge-from]")].map(node=>[node.dataset.nodeId,node.dataset.edgeId,node.dataset.edgeFrom,node.dataset.edgeTo])';
   const original=await evaluate(snapshot);assert.equal(await evaluate('document.querySelectorAll("iframe").length'),0);
   const exportsBefore=await evaluate('[...document.querySelectorAll("#export-menu [data-format]")].map(button=>[button.dataset.format,button.textContent,button.hidden,button.disabled])');
-  await evaluate('window.nativeNotes=document.querySelector("#reader-rail > .cards");Archify.story.setView("live")',true);
-  await evaluate('document.querySelector("#btn-motion").click()');assert.equal(await evaluate('Archify.motionGovernor.mode()'),'still');
+  await evaluate('window.nativeNotes=document.querySelector("#reader-rail > .cards");BlueprintLens.story.setView("live")',true);
+  await evaluate('document.querySelector("#btn-motion").click()');assert.equal(await evaluate('BlueprintLens.motionGovernor.mode()'),'still');
   const loadingControls=await evaluate('document.querySelector("#btn-motion").click();[...document.querySelectorAll(".story-panel-controls button,.story-panel-controls input")].map(control=>control.disabled)');
   assert.ok(loadingControls.every(Boolean),'playback controls wait until the story is ready');
-  await evaluate('(async()=>{for(let i=0;i<300&&!document.querySelector(".story-panel iframe")?.contentWindow?.storyReady;i++)await new Promise(resolve=>setTimeout(resolve,20));if(!document.querySelector(".story-panel iframe")?.contentWindow?.storyReady)throw Error("Story did not initialize");Archify.story.setSound(false);Archify.story.seek(8);})()',true);
+  await evaluate('(async()=>{for(let i=0;i<300&&!document.querySelector(".story-panel iframe")?.contentWindow?.storyReady;i++)await new Promise(resolve=>setTimeout(resolve,20));if(!document.querySelector(".story-panel iframe")?.contentWindow?.storyReady)throw Error("Story did not initialize");BlueprintLens.story.setSound(false);BlueprintLens.story.seek(8);})()',true);
   assert.equal(await evaluate('document.querySelector(".story-notes")===window.nativeNotes'),true);
   assert.equal(await evaluate('[...document.querySelectorAll(".story-panel-controls button,.story-panel-controls input")].some(control=>control.disabled)'),false);
   const chapters=await evaluate(`(()=>{const win=document.querySelector('.story-panel iframe').contentWindow,read=()=>win.document.querySelector('.chapter').textContent;win.Story.seek(0);const opening=read();win.Story.seek(win.Story.duration-.1);const closing=read();win.Story.seek(8);return {opening,closing,scene:read()};})()`);
   assert.equal(chapters.opening,'01 / 03');assert.equal(chapters.closing,'03 / 03');assert.equal(chapters.scene,'02 / 03 — Read the selected relationship','authored scene labels remain visible');
   assert.equal(await evaluate('document.querySelector(".story-panel iframe").contentDocument.querySelector(".figure-caption").textContent'),'The original endpoints retain their direction.');
   assert.equal(await evaluate('document.querySelector(".story-panel iframe").contentDocument.documentElement.lang'),'en');
-  assert.equal(await evaluate('document.querySelector(".story-panel iframe").contentWindow.Story.plan.eyebrow'),'ARCHIFY');
+  assert.equal(await evaluate('document.querySelector(".story-panel iframe").contentWindow.Story.plan.eyebrow'),'BLUEPRINT_LENS');
   assert.equal(await evaluate('document.querySelector(".story-panel iframe").contentDocument.querySelector(".branch-figure").getAttribute("aria-label")'),'Connections from one node');
   for(const preset of ['classic','signal-flow','blueprint','editorial'])for(const theme of ['light','dark']){
     await evaluate(`document.querySelector('[data-preset-value="${preset}"]').click();if(document.documentElement.dataset.theme!==${JSON.stringify(theme)})document.querySelector('#btn-theme').click();`);
@@ -126,13 +126,13 @@ test('a public story attaches once, follows native appearance and retains source
     const state=await evaluate('(()=>{const win=document.querySelector(".story-panel iframe").contentWindow,doc=win.document,shape=win.getComputedStyle(doc.querySelector(".note-diagram [data-figure-node-id]")),id=doc.querySelector(".note-diagram [data-figure-node-id]").dataset.figureNodeId,native=getComputedStyle(document.querySelector(`.diagram-container > svg [data-node-id="${id}"] rect[data-animate="node"]`));return {preset:doc.documentElement.dataset.preset,theme:doc.documentElement.dataset.theme,time:win.Story.metrics().audioTime,source:[native.fill,native.stroke],figure:[shape.fill,shape.stroke]};})()');
     assert.equal(state.preset,preset);assert.equal(state.theme,theme);assert.equal(state.time,8);assert.deepEqual(state.source,state.figure);
   }
-  const scrub=await evaluate('(()=>{const range=document.querySelector(".story-panel input");range.dispatchEvent(new Event("pointerdown"));range.value=9;range.dispatchEvent(new Event("input"));range.dispatchEvent(new Event("change"));return Archify.story.state().time;})()');assert.equal(scrub,9);
-  const png=await evaluate('(async()=>{const task=Archify.story.exportPNG({time:9});document.querySelector("[data-preset-value=classic]").click();if(document.documentElement.dataset.theme!=="light")document.querySelector("#btn-theme").click();const image=await createImageBitmap(await task),canvas=document.createElement("canvas");canvas.width=canvas.height=1;canvas.getContext("2d").drawImage(image,0,0);const pixel=[...canvas.getContext("2d").getImageData(0,0,1,1).data];return {width:image.width,height:image.height,pixel};})()',true);
+  const scrub=await evaluate('(()=>{const range=document.querySelector(".story-panel input");range.dispatchEvent(new Event("pointerdown"));range.value=9;range.dispatchEvent(new Event("input"));range.dispatchEvent(new Event("change"));return BlueprintLens.story.state().time;})()');assert.equal(scrub,9);
+  const png=await evaluate('(async()=>{const task=BlueprintLens.story.exportPNG({time:9});document.querySelector("[data-preset-value=classic]").click();if(document.documentElement.dataset.theme!=="light")document.querySelector("#btn-theme").click();const image=await createImageBitmap(await task),canvas=document.createElement("canvas");canvas.width=canvas.height=1;canvas.getContext("2d").drawImage(image,0,0);const pixel=[...canvas.getContext("2d").getImageData(0,0,1,1).data];return {width:image.width,height:image.height,pixel};})()',true);
   assert.equal(png.width,1920);assert.equal(png.height,1080);assert.ok(Math.max(...png.pixel.slice(0,3))<70,'export retains the dark appearance selected when it started');
   // Cross the quarter-second audio block boundary and retain a partial tail.
   const videoSeconds=.35;
   const video=await evaluate(`(async()=>{
-    const blob=await Archify.story.exportVideo({start:0,seconds:${videoSeconds}}),url=URL.createObjectURL(blob),video=document.createElement('video');
+    const blob=await BlueprintLens.story.exportVideo({start:0,seconds:${videoSeconds}}),url=URL.createObjectURL(blob),video=document.createElement('video');
     try{
       video.muted=true;video.src=url;
       await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Story video decode timed out')),5000);video.onloadeddata=()=>{clearTimeout(timer);resolve();};video.onerror=()=>{clearTimeout(timer);reject(Error('Story video could not be decoded'));};});
@@ -150,26 +150,26 @@ test('a public story attaches once, follows native appearance and retains source
     const file=path.join(dir,'story.webm');fs.writeFileSync(file,Buffer.from(video.base64,'base64'));
     decodeAudio(file,videoSeconds,'the audio timeline',.05);
   }
-  await evaluate('Archify.exportMenu.run("svg")',true);assert.equal(await evaluate('document.documentElement.dataset.lastExportCanonical'),'true');
+  await evaluate('BlueprintLens.exportMenu.run("svg")',true);assert.equal(await evaluate('document.documentElement.dataset.lastExportCanonical'),'true');
   assert.deepEqual(await evaluate('[...document.querySelectorAll("#export-menu [data-format]")].map(button=>[button.dataset.format,button.textContent,button.hidden,button.disabled])'),exportsBefore);
   assert.deepEqual(await evaluate('[...document.querySelectorAll("#export-menu button[data-story-format]")].map(button=>button.dataset.storyFormat)'),['webm','mp4']);
-  await evaluate('Archify.story.setView("live")',true);assert.deepEqual(await evaluate(snapshot),original);assert.equal(await evaluate('document.querySelector("#reader-rail > .cards")===window.nativeNotes'),true);
-  await evaluate('Promise.all([Archify.story.setView("story"),Archify.story.setView("still")])',true);assert.equal(await evaluate('Archify.story.state().view'),'native');
-  await evaluate('Promise.all([Archify.story.play(),Archify.story.setView("still")])',true);
-  assert.equal(await evaluate('Archify.story.state().view'),'native');assert.equal(await evaluate('Archify.story.state().playing'),false,'switching away cancels a pending play request');
-  await evaluate('Archify.story.setView("story")',true);
+  await evaluate('BlueprintLens.story.setView("live")',true);assert.deepEqual(await evaluate(snapshot),original);assert.equal(await evaluate('document.querySelector("#reader-rail > .cards")===window.nativeNotes'),true);
+  await evaluate('Promise.all([BlueprintLens.story.setView("story"),BlueprintLens.story.setView("still")])',true);assert.equal(await evaluate('BlueprintLens.story.state().view'),'native');
+  await evaluate('Promise.all([BlueprintLens.story.play(),BlueprintLens.story.setView("still")])',true);
+  assert.equal(await evaluate('BlueprintLens.story.state().view'),'native');assert.equal(await evaluate('BlueprintLens.story.state().playing'),false,'switching away cancels a pending play request');
+  await evaluate('BlueprintLens.story.setView("story")',true);
   await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))',true);
   const cameraSamples=`(()=>{const win=document.querySelector('.story-panel iframe').contentWindow,start=win.Story.shots[1].start;return {first:win.Story.seek(start+.1).camera,next:win.Story.seek(start+.8).camera,wash:win.document.querySelector('.transition-light').style.opacity,duration:win.Story.duration};})()`;
   const normal=await evaluate(cameraSamples);assert.notDeepEqual(normal.first,normal.next,'ordinary playback interpolates its camera');
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))',true);
   const reduced=await evaluate(cameraSamples);assert.deepEqual(reduced.first,reduced.next,'reduced-motion playback cuts directly to the target');assert.equal(reduced.wash,'0');assert.equal(reduced.duration,normal.duration);
-  await evaluate('Archify.story.setView("live")',true);
+  await evaluate('BlueprintLens.story.setView("live")',true);
   assert.deepEqual(await evaluate(`(${motionState})(window)`),reducedPolicy,'the enhanced native Viewer also respects reduced motion when Live is requested');
-  await evaluate('Archify.story.setView("story")',true);
+  await evaluate('BlueprintLens.story.setView("story")',true);
   assert.deepEqual(await evaluate(`(${motionState})(document.querySelector('.story-panel iframe').contentWindow)`),reducedPolicy,'interactive Story playback keeps its original reduced-motion policy');
   const rendered=await evaluate(`(async()=>{
-    let result;await Archify.story.exportVideo({format:'webm',seconds:.05,onProgress:()=>{
+    let result;await BlueprintLens.story.exportVideo({format:'webm',seconds:.05,onProgress:()=>{
       if(result)return;const win=document.querySelector('.story-render-frame').contentWindow,start=win.Story.shots[1].start;
       Object.defineProperty(win.document,'hidden',{configurable:true,get:()=>true});win.document.dispatchEvent(new win.Event('visibilitychange'));
       result={first:win.Story.seek(start+.1).camera,next:win.Story.seek(start+.8).camera,wash:win.document.querySelector('.transition-light').style.opacity,
@@ -183,24 +183,24 @@ test('a public story attaches once, follows native appearance and retains source
   assert.deepEqual(await evaluate(`(${motionState})(window)`),reducedPolicy,'export leaves the parent Viewer and its stylesheet unchanged');
   assert.deepEqual(await evaluate(`(${motionState})(document.querySelector('.story-panel iframe').contentWindow)`),reducedPolicy,'export leaves interactive Story playback and its stylesheet unchanged');
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
-  await evaluate('localStorage.setItem("archify-motion","live");Archify.story.setView("still")',true);
-  assert.equal(await evaluate('localStorage.getItem("archify-motion")'),'live','programmatic changes do not overwrite a saved reader preference');
-  await evaluate('document.querySelector("#btn-motion").click()');await evaluate('Archify.story.setView("story")',true);
+  await evaluate('localStorage.setItem("blueprint-lens-motion","live");BlueprintLens.story.setView("still")',true);
+  assert.equal(await evaluate('localStorage.getItem("blueprint-lens-motion")'),'live','programmatic changes do not overwrite a saved reader preference');
+  await evaluate('document.querySelector("#btn-motion").click()');await evaluate('BlueprintLens.story.setView("story")',true);
   await evaluate('document.querySelector("#btn-motion").click()');
-  assert.equal(await evaluate('localStorage.getItem("archify-motion")'),'live','clicking from Story to Live saves the preference');
+  assert.equal(await evaluate('localStorage.getItem("blueprint-lens-motion")'),'live','clicking from Story to Live saves the preference');
   await evaluate('new Promise(resolve=>requestAnimationFrame(resolve))',true);await evaluate('document.querySelector("#btn-motion").click()');
-  assert.equal(await evaluate('localStorage.getItem("archify-motion")'),null,'clicking Still clears the saved Live preference');
+  assert.equal(await evaluate('localStorage.getItem("blueprint-lens-motion")'),null,'clicking Still clears the saved Live preference');
   const reloaded=browser.cdp.waitFor('Page.loadEventFired',session);await send('Page.reload');await reloaded;
-  assert.equal(await evaluate('Archify.motionGovernor.mode()'),'still','the reader selection survives reload');
+  assert.equal(await evaluate('BlueprintLens.motionGovernor.mode()'),'still','the reader selection survives reload');
   const longLoaded=browser.cdp.waitFor('Page.loadEventFired',session);await send('Page.navigate',{url:pathToFileURL(longOutput).href});await longLoaded;
-  await evaluate('Archify.story.setView("story")',true);
+  await evaluate('BlueprintLens.story.setView("story")',true);
   const rejected=await evaluate(`(async()=>{
-    Archify.story.seek(8);const task=Archify.story.exportVideo({format:'webm'});Archify.story.cancelExport();
-    try{await task;return {message:'Unexpected success'};}catch(error){return {message:error.message,frames:document.querySelectorAll('.story-render-frame').length,time:Archify.story.state().time};}
+    BlueprintLens.story.seek(8);const task=BlueprintLens.story.exportVideo({format:'webm'});BlueprintLens.story.cancelExport();
+    try{await task;return {message:'Unexpected success'};}catch(error){return {message:error.message,frames:document.querySelectorAll('.story-render-frame').length,time:BlueprintLens.story.state().time};}
   })()`,true);
   assert.match(rejected.message,/supported buffer budget/,'oversized export is rejected before cancellation or frame encoding');assert.equal(rejected.frames,0);assert.equal(rejected.time,8);
   const supported=await evaluate(`(async()=>{
-    const task=Archify.story.exportVideo({format:'webm',seconds:110});Archify.story.cancelExport();
+    const task=BlueprintLens.story.exportVideo({format:'webm',seconds:110});BlueprintLens.story.cancelExport();
     try{await task;return 'Unexpected success';}catch(error){return error.name;}
   })()`,true);
   assert.equal(supported,'AbortError','a normal full-story range passes preflight without encoding in this cancellation probe');
@@ -246,7 +246,7 @@ test('a public story attaches once, follows native appearance and retains source
     };
     const observer=new MutationObserver(()=>{for(const frame of document.querySelectorAll('.story-render-frame'))if(!frame.dataset.probed){frame.dataset.probed='true';frame.addEventListener('load',installProbe,{once:true});}});
     observer.observe(document.body,{childList:true});
-    let blob;try{blob=await Archify.story.exportVideo({start:1800,seconds:.1,format:'webm'});}finally{observer.disconnect();}
+    let blob;try{blob=await BlueprintLens.story.exportVideo({start:1800,seconds:.1,format:'webm'});}finally{observer.disconnect();}
     const base64=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(blob);});
     return {peak,bytes:blob.size,base64,encoders:[...encoders.values()]};
   })()`,true);
@@ -260,10 +260,10 @@ test('a public story attaches once, follows native appearance and retains source
 });
 
 test('flowless guides stay out of the story opening clock',{
-  skip:chrome?false:'Set ARCHIFY_CHROME for the real-browser story check.',
+  skip:chrome?false:'Set BLUEPRINT_LENS_CHROME for the real-browser story check.',
 },async t=>{
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'archify-story-opening-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
-  const cli=path.join(skill,'bin/archify.mjs');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'blueprint-lens-story-opening-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const cli=path.join(skill,'bin/blueprint-lens.mjs');
   const waterfall=fs.readFileSync(path.join(skill,'../examples/waterfall-checkout-request-rendered.html'),'utf8');
   const svgEnd=waterfall.indexOf('</svg>',waterfall.indexOf('data-waterfall-ui'));
   // A late card plus one long unanimated guide crosses the 6s opening only when that guide is counted.
@@ -282,7 +282,7 @@ test('flowless guides stay out of the story opening clock',{
     for(const scene of brief.scenes)for(const point of scene.points)point.text='Explain this source point.';
     fs.writeFileSync(plan,JSON.stringify(brief));execFileSync(process.execPath,[cli,'story','attach',source,plan,output,'--json']);
     const loaded=browser.cdp.waitFor('Page.loadEventFired',session);await send('Page.navigate',{url:pathToFileURL(output).href});await loaded;
-    return evaluate(`(async()=>{await Archify.story.setView('story');const win=document.querySelector('.story-panel iframe').contentWindow;if(!win.storyReady)throw Error('Story did not initialize');const opening=win.Story.shots[0].motion.opening;return {rate:opening.rate,span:opening.span,wireStart:opening.wireStart};})()`);
+    return evaluate(`(async()=>{await BlueprintLens.story.setView('story');const win=document.querySelector('.story-panel iframe').contentWindow;if(!win.storyReady)throw Error('Story did not initialize');const opening=win.Story.shots[0].motion.opening;return {rate:opening.rate,span:opening.span,wireStart:opening.wireStart};})()`);
   }
   const bundled=await attach('waterfall',waterfall);
   assert.equal(bundled.rate,1,'the bundled waterfall opening stays on the node clock');
@@ -298,10 +298,10 @@ test('flowless guides stay out of the story opening clock',{
 
 
 test('story snapshots preserve appearance across styles, cascade capabilities and authored animations',{
-  timeout:120000,skip:chrome?false:'Set ARCHIFY_CHROME for story snapshot compatibility.'
+  timeout:120000,skip:chrome?false:'Set BLUEPRINT_LENS_CHROME for story snapshot compatibility.'
 },async t=>{
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'archify-story-snapshot-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
-  const cli=path.join(skill,'bin/archify.mjs'),input=path.join(skill,'../examples/workflow-agent-tool-call-rendered.html'),brief=path.join(dir,'brief.json'),output=path.join(dir,'story.html');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'blueprint-lens-story-snapshot-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const cli=path.join(skill,'bin/blueprint-lens.mjs'),input=path.join(skill,'../examples/workflow-agent-tool-call-rendered.html'),brief=path.join(dir,'brief.json'),output=path.join(dir,'story.html');
   const facts=JSON.parse(execFileSync(process.execPath,[cli,'story','scan',input,'--json'],{encoding:'utf8'}));
   fs.writeFileSync(brief,JSON.stringify({version:2,title:'Snapshot compatibility',intro:'Establish the source.',outro:'Return to the whole graph.',scenes:[{title:'Inspect',points:[{anchor:facts.nodes[0].id,title:'Selected node',text:'Read the original node and its context.'}]}]}));
   execFileSync(process.execPath,[cli,'story','attach',input,brief,output,'--json']);
@@ -310,7 +310,7 @@ test('story snapshots preserve appearance across styles, cascade capabilities an
   const evaluate=async expression=>{const result=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});assert.equal(result.exceptionDetails,undefined,result.exceptionDetails?.exception?.description);return result.result.value;};
   await send('Network.enable');await send('Network.setBlockedURLs',{urls:['http://*','https://*']});
   const loaded=browser.cdp.waitFor('Page.loadEventFired',session);await send('Page.navigate',{url:pathToFileURL(output).href});await loaded;
-  const pixels=time=>evaluate(`(async()=>{const image=await createImageBitmap(await Archify.story.exportPNG({time:${time}})),canvas=document.createElement('canvas');try{canvas.width=image.width;canvas.height=image.height;const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);const digest=await crypto.subtle.digest('SHA-256',ctx.getImageData(0,0,canvas.width,canvas.height).data);return [...new Uint8Array(digest)].map(value=>value.toString(16).padStart(2,'0')).join('');}finally{image.close();canvas.width=canvas.height=1;}})()`);
+  const pixels=time=>evaluate(`(async()=>{const image=await createImageBitmap(await BlueprintLens.story.exportPNG({time:${time}})),canvas=document.createElement('canvas');try{canvas.width=image.width;canvas.height=image.height;const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);const digest=await crypto.subtle.digest('SHA-256',ctx.getImageData(0,0,canvas.width,canvas.height).data);return [...new Uint8Array(digest)].map(value=>value.toString(16).padStart(2,'0')).join('');}finally{image.close();canvas.width=canvas.height=1;}})()`);
   const cases=[];
   for(const preset of ['classic','signal-flow','blueprint','editorial'])for(const theme of ['light','dark'])cases.push({preset,theme,time:preset==='classic'?2.5:8.25});
   const appearance=({preset,theme})=>evaluate(`document.querySelector('[data-preset-value="${preset}"]').click();if(document.documentElement.dataset.theme!==${JSON.stringify(theme)})document.querySelector('#btn-theme').click();`);
@@ -337,10 +337,10 @@ test('story snapshots preserve appearance across styles, cascade capabilities an
 });
 
 test('Story keeps WebM as the default and explicit MP4 preserves the file boundary',{
-  timeout:120000,skip:chrome?false:'Set ARCHIFY_CHROME for story MP4 export.'
+  timeout:120000,skip:chrome?false:'Set BLUEPRINT_LENS_CHROME for story MP4 export.'
 },async t=>{
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'archify-story-mp4-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
-  const cli=path.join(skill,'bin/archify.mjs'),input=path.join(skill,'../examples/workflow-agent-tool-call-rendered.html'),brief=path.join(dir,'brief.json'),output=path.join(dir,'story.html');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'blueprint-lens-story-mp4-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const cli=path.join(skill,'bin/blueprint-lens.mjs'),input=path.join(skill,'../examples/workflow-agent-tool-call-rendered.html'),brief=path.join(dir,'brief.json'),output=path.join(dir,'story.html');
   fs.writeFileSync(brief,JSON.stringify({version:2,title:'Follow a tool call',intro:'A request enters the agent.',outro:'The result returns to the caller.',scenes:[{title:'Execute',points:[{anchor:'tool',title:'Use the tool',text:'The runtime executes the selected call.'}]}]}));
   const scan=JSON.parse(execFileSync(process.execPath,[cli,'story','scan',input,'--json'],{encoding:'utf8'}));
   const plan=JSON.parse(fs.readFileSync(brief));plan.scenes[0].points[0].anchor=scan.nodes[0].id;fs.writeFileSync(brief,JSON.stringify(plan));
@@ -349,16 +349,16 @@ test('Story keeps WebM as the default and explicit MP4 preserves the file bounda
   const send=(method,params={})=>browser.cdp.send(method,params,session,60000);
   const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true});assert.equal(r.exceptionDetails,undefined,r.exceptionDetails?.exception?.description);return r.result.value;};
   const loaded=browser.cdp.waitFor('Page.loadEventFired',session);await send('Page.navigate',{url:pathToFileURL(output).href});await loaded;
-  assert.equal(await evaluate('Archify.story.defaults.format'),'webm');
+  assert.equal(await evaluate('BlueprintLens.story.defaults.format'),'webm');
   const pickers=await evaluate(`(async()=>{const options=[];window.showSaveFilePicker=async value=>{options.push(value);throw new DOMException('Canceled','AbortError');};for(const format of ['webm','mp4'])document.querySelector('[data-story-format="'+format+'"]').click();await new Promise(resolve=>setTimeout(resolve,0));return options;})()`);
   assert.deepEqual(pickers.map(picker=>picker.suggestedName.split('.').at(-1)),['webm','mp4']);
   assert.deepEqual(pickers.map(picker=>picker.types[0].accept),[{'video/webm':['.webm']},{'video/mp4':['.mp4']}]);
   const supports=await evaluate("(async()=>typeof AudioEncoder!=='undefined'&&(await AudioEncoder.isConfigSupported({codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:192000})).supported)()");
   if(!supports){
-    const message=await evaluate("(async()=>{try{await Archify.story.exportVideo({format:'mp4',seconds:.1});return '';}catch(error){return error.message;}})()");
+    const message=await evaluate("(async()=>{try{await BlueprintLens.story.exportVideo({format:'mp4',seconds:.1});return '';}catch(error){return error.message;}})()");
     assert.match(message,/H.264 and AAC/);assert.equal(await evaluate('!!document.querySelector(".story-render-frame")'),false);return;
   }
-  const result=await evaluate(`(async()=>{const blob=await Archify.story.exportVideo({format:'mp4',seconds:.1});window.mp4=blob;const bytes=new Uint8Array(await blob.arrayBuffer());return {type:blob.type,header:new TextDecoder().decode(bytes.slice(4,8)),base64:await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(blob);})};})()`);
+  const result=await evaluate(`(async()=>{const blob=await BlueprintLens.story.exportVideo({format:'mp4',seconds:.1});window.mp4=blob;const bytes=new Uint8Array(await blob.arrayBuffer());return {type:blob.type,header:new TextDecoder().decode(bytes.slice(4,8)),base64:await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(blob);})};})()`);
   assert.equal(result.type,'video/mp4');assert.equal(result.header,'ftyp');
   const file=path.join(dir,'story.mp4');fs.writeFileSync(file,Buffer.from(result.base64,'base64'));
   if(ffmpegBin){
@@ -367,15 +367,15 @@ test('Story keeps WebM as the default and explicit MP4 preserves the file bounda
     assert.equal(video.codec_name,'h264');assert.equal(audio.codec_name,'aac');assert.equal(video.width,1920);assert.equal(video.height,1080);assert.equal(video.r_frame_rate,'60/1');assert.equal(Number(video.nb_frames),6,'the requested interval retains every frame, including the end');
     execFileSync(ffmpegBin,['-v','error','-i',file,'-f','null','-'],{timeout:20000});
   }
-  const failure=await evaluate(`(async()=>{const events=[];try{await Archify.story.exportVideo({format:'mp4',seconds:.1,writer:{write:async()=>{events.push('write');throw Error('disk full');},close:async()=>events.push('close'),abort:async()=>events.push('abort')}});}catch(error){return {events,message:error.message,frames:document.querySelectorAll('.story-render-frame').length};}})()`);
+  const failure=await evaluate(`(async()=>{const events=[];try{await BlueprintLens.story.exportVideo({format:'mp4',seconds:.1,writer:{write:async()=>{events.push('write');throw Error('disk full');},close:async()=>events.push('close'),abort:async()=>events.push('abort')}});}catch(error){return {events,message:error.message,frames:document.querySelectorAll('.story-render-frame').length};}})()`);
   assert.match(failure.message,/disk full/);assert.ok(failure.events.includes('write'));assert.deepEqual(failure.events.filter(e=>e!=='write'),['abort']);assert.equal(failure.frames,0);
-  const canceled=await evaluate(`(async()=>{const events=[];try{await Archify.story.exportVideo({format:'mp4',seconds:1,onProgress:()=>Archify.story.cancelExport(),writer:{write:async()=>events.push('write'),close:async()=>events.push('close'),abort:async()=>events.push('abort')}});}catch(error){return {name:error.name,events,frames:document.querySelectorAll('.story-render-frame').length};}})()`);
+  const canceled=await evaluate(`(async()=>{const events=[];try{await BlueprintLens.story.exportVideo({format:'mp4',seconds:1,onProgress:()=>BlueprintLens.story.cancelExport(),writer:{write:async()=>events.push('write'),close:async()=>events.push('close'),abort:async()=>events.push('abort')}});}catch(error){return {name:error.name,events,frames:document.querySelectorAll('.story-render-frame').length};}})()`);
   assert.equal(canceled.name,'AbortError');assert.equal(canceled.events.includes('close'),false);assert.equal(canceled.events.filter(e=>e==='abort').length,1);assert.equal(canceled.frames,0);
-  const streamed=await evaluate(`(async()=>{const parts=[],events=[];const result=await Archify.story.exportVideo({format:'mp4',seconds:.1,writer:{write:async chunk=>{parts.push(chunk);events.push('write');},close:async()=>events.push('close'),abort:async()=>events.push('abort')}});const data=new Uint8Array(result.size);for(const part of parts)data.set(new Uint8Array(part.data),part.position);return {type:result.type,header:new TextDecoder().decode(data.slice(4,8)),events};})()`);
+  const streamed=await evaluate(`(async()=>{const parts=[],events=[];const result=await BlueprintLens.story.exportVideo({format:'mp4',seconds:.1,writer:{write:async chunk=>{parts.push(chunk);events.push('write');},close:async()=>events.push('close'),abort:async()=>events.push('abort')}});const data=new Uint8Array(result.size);for(const part of parts)data.set(new Uint8Array(part.data),part.position);return {type:result.type,header:new TextDecoder().decode(data.slice(4,8)),events};})()`);
   assert.equal(streamed.type,'video/mp4');assert.equal(streamed.header,'ftyp');assert.equal(streamed.events.at(-1),'close');assert.equal(streamed.events.includes('abort'),false);
   const unsupported=await send('Page.addScriptToEvaluateOnNewDocument',{source:"AudioEncoder.isConfigSupported=async config=>({config,supported:false});"});
   try{
-    const result=await evaluate(`(async()=>{const events=[];try{await Archify.story.exportVideo({format:'mp4',seconds:.1,writer:{write:async()=>events.push('write'),close:async()=>events.push('close'),abort:async()=>events.push('abort')}});}catch(error){return {events,message:error.message,frames:document.querySelectorAll('.story-render-frame').length};}})()`);
+    const result=await evaluate(`(async()=>{const events=[];try{await BlueprintLens.story.exportVideo({format:'mp4',seconds:.1,writer:{write:async()=>events.push('write'),close:async()=>events.push('close'),abort:async()=>events.push('abort')}});}catch(error){return {events,message:error.message,frames:document.querySelectorAll('.story-render-frame').length};}})()`);
     assert.match(result.message,/H.264 and AAC/);assert.deepEqual(result.events,['abort']);assert.equal(result.frames,0,'unsupported encoding leaves no export frame or partial file');
   }finally{await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:unsupported.identifier});}
 });

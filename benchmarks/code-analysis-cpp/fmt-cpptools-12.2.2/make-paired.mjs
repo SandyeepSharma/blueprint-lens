@@ -33,21 +33,21 @@ const sameTarget = (actual, expected) => actual.file === expected.file && actual
 const rows = [];
 for (const sample of positive.samples) {
   assert.equal(sample.status, 'match');
-  let archify;
+  let blueprintLens;
   if (sample.kind === 'call') {
     const matches = facts.calls.filter(call => call.file === sample.file
       && call.contexts.includes(sample.context) && contains(call, sample.position)
       && call.resolution === 'cpp-direct-source'
       && call.target.file === sample.expected && call.target.line === sample.expectedLine);
     assert.equal(matches.length, 1, `no unique matching bound call: ${sample.file}:${sample.position.line + 1}`);
-    archify = { resolution: 'cpp-direct-source', target: { file: sample.expected, line: sample.expectedLine } };
+    blueprintLens = { resolution: 'cpp-direct-source', target: { file: sample.expected, line: sample.expectedLine } };
   } else {
     assert.equal(sample.kind, 'include');
     const matches = facts.imports.filter(item => item.from === sample.file
       && item.line === sample.position.line + 1 && item.contexts.includes(sample.context)
       && item.resolved && item.to === sample.expected);
     assert.equal(matches.length, 1, `no matching active include: ${sample.file}:${sample.position.line + 1}`);
-    archify = { resolution: 'active-include', target: { file: sample.expected } };
+    blueprintLens = { resolution: 'active-include', target: { file: sample.expected } };
   }
   const expected = { file: sample.expected, line: sample.expectedLine };
   const included = sample.actual.some(item => sample.kind === 'include'
@@ -55,7 +55,7 @@ for (const sample of positive.samples) {
   assert.ok(included, `cpptools omitted expected target: ${sample.file}:${sample.position.line + 1}`);
   rows.push({ category: sample.kind, file: sample.file, context: sample.context,
     contextStatus: sample.file === sample.context ? 'translation-unit-entry' : 'unverified-header-association',
-    position: sample.position, archify, cpptools: { locations: sample.actual, attempts: sample.attempts, readiness: sample.readiness },
+    position: sample.position, 'blueprint-lens': blueprintLens, cpptools: { locations: sample.actual, attempts: sample.attempts, readiness: sample.readiness },
     verdict: sample.actual.length === 1 ? 'unique-exact' : 'expected-among-candidates' });
 }
 for (const sample of unresolved.samples) {
@@ -69,7 +69,7 @@ for (const sample of unresolved.samples) {
   rows.push({ category: 'unresolved-call', file: sample.file, context: sample.context,
     contextStatus: sample.file === sample.context ? 'translation-unit-entry' : 'unverified-header-association',
     position: sample.position, callee: sample.callee, source: sample.source,
-    archify: { resolution: 'unresolved', reason: sample.reason },
+    'blueprint-lens': { resolution: 'unresolved', reason: sample.reason },
     cpptools: { locations: sample.actual, attempts: sample.attempts, readiness: sample.readiness },
     verdict: sample.actual.length === 0 ? 'no-navigation-target'
       : sample.actual.length === 1 ? 'one-navigation-target' : 'multiple-navigation-targets' });
@@ -98,11 +98,11 @@ const report = {
   project: 'fmt', sourceCommit: '57f1b5930dc2906875534a15c209e1c39eda59ad',
   reportedVersion: '12.2.2',
   environment: { vscode: positive.vscodeVersion, cpptools: positive.extensionVersion,
-    archifyAdapter: facts.repository.adapter, archifyAdapterRevision: facts.repository.adapterRevision,
+    blueprintLensAdapter: facts.repository.adapter, blueprintLensAdapterRevision: facts.repository.adapterRevision,
     selectedDatabaseSha256: facts.languageScope.build.databaseSha256,
     rawFactsSha256: sha(factsPath), positiveCpptoolsSha256: sha(positivePath),
     unresolvedCpptoolsSha256: sha(unresolvedPath) },
-  comparison: 'VS Code executeDefinitionProvider versus Archify captured direct source targets; navigation candidates are not runtime call edges; header translation-unit association is unverified',
+  comparison: 'VS Code executeDefinitionProvider versus Blueprint Lens captured direct source targets; navigation candidates are not runtime call edges; header translation-unit association is unverified',
   summary, samples: rows,
 };
 fs.writeFileSync(outputPath, JSON.stringify(report, null, 2) + '\n');

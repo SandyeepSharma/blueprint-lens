@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { viewerCssSources } from '../scripts/generate-viewer.mjs';
 
-// Static regression for tt-a1i/archify#1040: Passport, Finder and Figure-index
+// Static regression for SandyeepSharma/blueprint-lens#1040: Passport, Finder and Figure-index
 // reader text must meet WCAG 2.2 SC 1.4.3 (4.5:1) in every light preset.
 // Browser pixel measurement is the ground truth; this test models the same
 // paint stack statically (token foregrounds composited over the reader
@@ -117,7 +117,7 @@ for (const preset of PRESETS) {
   const chipBg = mixOver(panel, 68, menuBg);
   const finderBg = mixOver(panel, 54, menuBg);
   // The Figure index paints on the reader surface, not the page background:
-  // composited RGB values measured with real Chrome in tt-a1i/archify#1040
+  // composited RGB values measured with real Chrome in SandyeepSharma/blueprint-lens#1040
   // (HengYangDS's follow-up table). Using the measured surface keeps this
   // test honest instead of guessing the paint stack.
   const OUTLINE_BG = {

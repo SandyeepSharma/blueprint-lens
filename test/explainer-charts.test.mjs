@@ -5,14 +5,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-const cli = path.resolve('archify/bin/archify.mjs');
+const cli = path.resolve('blueprint-lens/bin/blueprint-lens.mjs');
 const draft = chart => `# Why did P99 jump? {#p99}\n\nOnly the slowest requests got slower.\n\n@meta locale=en\n\n## How did the numbers move? {#shift}\n\n\`\`\`mermaid title="Before and after"\n${chart}\n\`\`\`\n`;
 function finalize(t, chart) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-explainer-chart-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-explainer-chart-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const input = path.join(dir, 'draft.md'), output = path.join(dir, 'page.html');
   fs.writeFileSync(input, draft(chart));
-  const run = spawnSync(process.execPath, [cli, 'finalize', 'explainer', input, output, '--json'], { encoding: 'utf8', env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' } });
+  const run = spawnSync(process.execPath, [cli, 'finalize', 'explainer', input, output, '--json'], { encoding: 'utf8', env: { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' } });
   return { status: run.status, receipt: JSON.parse(run.stdout), html: fs.existsSync(output) ? fs.readFileSync(output, 'utf8') : null };
 }
 
@@ -69,7 +69,7 @@ test('explainer charts label bar values and give pie slices their value and shar
 });
 
 test('configured pie legends retain each value and share', async () => {
-  const { compileExplainerChart } = await import('../archify/explainer/charts.mjs');
+  const { compileExplainerChart } = await import('../blueprint-lens/explainer/charts.mjs');
   const prefixes = [
     '%% A comment before the chart\n',
     '---\nconfig:\n  pie:\n    legendPosition: bottom\n---\n',
@@ -85,7 +85,7 @@ test('configured pie legends retain each value and share', async () => {
 });
 
 test('pie legend decoration preserves accepted category identity', async () => {
-  const { compileExplainerChart } = await import('../archify/explainer/charts.mjs');
+  const { compileExplainerChart } = await import('../blueprint-lens/explainer/charts.mjs');
   // The pie parser keeps the first value for a repeated category. Decorating the label
   // must not turn a later occurrence into a different slice or change the total.
   const result = compileExplainerChart('pie\n  "A":1\n  "A":9\n  "B":1');
@@ -96,10 +96,10 @@ test('pie legend decoration preserves accepted category identity', async () => {
 });
 
 test('a data chart reads its CSV next to the draft, freezes it, and names a missing column', t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-explainer-data-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-explainer-data-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.writeFileSync(path.join(dir, 'latency.csv'), 'day,p50,p99\nMon,78,82\nTue,79,600\n');
-  const run = draft => { const input = path.join(dir, 'draft.md'), output = path.join(dir, 'page.html'); fs.writeFileSync(input, draft); const r = spawnSync(process.execPath, [cli, 'finalize', 'explainer', input, output, '--json'], { encoding: 'utf8', env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' } }); return { status: r.status, receipt: JSON.parse(r.stdout), html: fs.existsSync(output) ? fs.readFileSync(output, 'utf8') : '' }; };
+  const run = draft => { const input = path.join(dir, 'draft.md'), output = path.join(dir, 'page.html'); fs.writeFileSync(input, draft); const r = spawnSync(process.execPath, [cli, 'finalize', 'explainer', input, output, '--json'], { encoding: 'utf8', env: { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' } }); return { status: r.status, receipt: JSON.parse(r.stdout), html: fs.existsSync(output) ? fs.readFileSync(output, 'utf8') : '' }; };
   const page = draft => `# Why did P99 jump?\n\nOnly the slowest requests got slower.\n\n@meta locale=en\n\n## How did it move? {#week}\n\n${draft}\n`;
   const ok = run(page('@chart type=bar data=latency.csv x=day y=p50,p99 unit=ms title="Week"'));
   assert.equal(ok.status, 0, JSON.stringify(ok.receipt.diagnostics));
@@ -125,7 +125,7 @@ test('a data chart reads its CSV next to the draft, freezes it, and names a miss
 });
 
 test('showcase data charts require scalar values and unambiguous number grouping', async () => {
-  const { chartFromData, compileExplainerChart } = await import('../archify/explainer/charts.mjs');
+  const { chartFromData, compileExplainerChart } = await import('../blueprint-lens/explainer/charts.mjs');
   const bar = { kind: 'bar', x: 'day', y: ['value'] };
   for (const [file, data, legacy] of [
     ['values.json', '[{"day":"Mon","value":[1,2]}]', /\[12\]/],
@@ -153,7 +153,7 @@ test('showcase data charts require scalar values and unambiguous number grouping
 });
 
 test('showcase pies reject duplicate display labels and retain distinct slices', async () => {
-  const { chartFromData, compileExplainerChart } = await import('../archify/explainer/charts.mjs');
+  const { chartFromData, compileExplainerChart } = await import('../blueprint-lens/explainer/charts.mjs');
   const options = { kind: 'pie', x: 'category', y: ['value'] };
   const pie = (data, quality) => chartFromData(Buffer.from(data), 'pie.csv', options, { quality });
   const duplicate = 'category,value\nPaid users,60\nOther,10\n Paid  users ,30\n';
@@ -171,7 +171,7 @@ test('showcase pies reject duplicate display labels and retain distinct slices',
 });
 
 test('a blank data cell is missing data, never drawn as zero', async () => {
-  const { chartFromData } = await import('../archify/explainer/charts.mjs');
+  const { chartFromData } = await import('../blueprint-lens/explainer/charts.mjs');
   for (const [file, bytes] of [['a.csv', 'day,p99\nMon,80\nTue,\n'], ['a.json', '[{"day":"Mon","p99":80},{"day":"Tue","p99":null}]'], ['b.json', '[{"day":"Mon","p99":80},{"day":"Tue"}]']]) {
     const result = chartFromData(Buffer.from(bytes), file, { kind: 'bar', x: 'day', y: ['p99'] });
     assert.equal(result.text, undefined, file);
@@ -183,7 +183,7 @@ test('a blank data cell is missing data, never drawn as zero', async () => {
 
 
 test('pie diagnostics retain authored blank and showData lines', async () => {
-  const { compileExplainerChart } = await import('../archify/explainer/charts.mjs');
+  const { compileExplainerChart } = await import('../blueprint-lens/explainer/charts.mjs');
   for (const newline of ['\n', '\r\n']) {
     for (const lines of [
       ['pie', '  "a" : 1', '', '  "b": x'],

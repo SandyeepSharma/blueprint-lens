@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
-const skillRoot = path.join(repoRoot, 'archify');
-const cli = path.join(skillRoot, 'bin', 'archify.mjs');
+const skillRoot = path.join(repoRoot, 'blueprint-lens');
+const cli = path.join(skillRoot, 'bin', 'blueprint-lens.mjs');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-session-'));
 test.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 

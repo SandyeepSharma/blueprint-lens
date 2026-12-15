@@ -1,7 +1,7 @@
       function cleanExportClone(clone) {
-        Array.prototype.forEach.call(clone.querySelectorAll('a[data-archify-authored-href]'), function (anchor) {
-          anchor.setAttribute('href', anchor.getAttribute('data-archify-authored-href'));
-          anchor.removeAttribute('data-archify-authored-href');
+        Array.prototype.forEach.call(clone.querySelectorAll('a[data-blueprint-lens-authored-href]'), function (anchor) {
+          anchor.setAttribute('href', anchor.getAttribute('data-blueprint-lens-authored-href'));
+          anchor.removeAttribute('data-blueprint-lens-authored-href');
         });
         Array.prototype.forEach.call(clone.querySelectorAll('[data-ambient-flow-overlay]'), function (el) {
           el.remove();
@@ -35,7 +35,7 @@
         clone.removeAttribute('data-share-reach');
         Array.prototype.forEach.call(clone.querySelectorAll('[data-reader-legend-corner]'), function (el) {
           el.removeAttribute('data-reader-legend-corner');
-          el.style.removeProperty('--archify-reader-legend-transform');
+          el.style.removeProperty('--blueprint-lens-reader-legend-transform');
         });
         Array.prototype.forEach.call(clone.querySelectorAll('[data-intent-trace-overlay]'), function (el) {
           el.remove();

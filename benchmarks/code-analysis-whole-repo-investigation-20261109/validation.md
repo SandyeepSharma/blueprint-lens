@@ -63,7 +63,7 @@ identity is unavailable. No human review or acceptance is asserted here.
 ## Source tests
 
 ```sh
-cd archify/modules/code-analysis && npm test
+cd blueprint-lens/modules/code-analysis && npm test
 # 475 tests, 475 passed, 0 failed
 
 npm run test:core
@@ -78,7 +78,7 @@ public CLI diagram path; it was run with the repository's installed
 ## Source CLI
 
 ```sh
-node archify/bin/archify.mjs code-analysis check . --language ts --out /tmp/archify-candidate --json
+node blueprint-lens/bin/blueprint-lens.mjs code-analysis check . --language ts --out /tmp/blueprint-lens-candidate --json
 ```
 
 - Exit 1 (default warning gate), 448 findings: 210 warning, 238 info.
@@ -92,17 +92,17 @@ node archify/bin/archify.mjs code-analysis check . --language ts --out /tmp/arch
 ## ZIP
 
 ```sh
-scripts/build-zip.sh /tmp/archify-whole-repo-investigation.zip
+scripts/build-zip.sh /tmp/blueprint-lens-whole-repo-investigation.zip
 ```
 
 - 405 files, 7.3 MB.
 - SHA-256: `f7b697c157cf4e310efb16f6a66ab8e9e723f91124e7acd5f3702ca207cf5d58`.
 - The unpacked archive contains `openRuleCounts`, `investigation`, `ruleCounts`,
   and the vendor role defaults.
-- `npm ci` in `archify/modules/code-analysis` from the unpacked archive passed.
+- `npm ci` in `blueprint-lens/modules/code-analysis` from the unpacked archive passed.
 - Packaged CLI on `requests`: exit 0, 9 info findings, three leads with
   locations and task commands; the emitted task returned valid evidence.
-- Packaged CLI on the unpacked `archify/` package: 343 findings (the archive
+- Packaged CLI on the unpacked `blueprint-lens/` package: 343 findings (the archive
   excludes the repository tests), `investigation` present, 0 vendor findings.
 
 ## External cases

@@ -6,19 +6,19 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const compilerUrl = new URL('../archify/renderers/workflow/workflow-compiler.mjs', import.meta.url).href;
-const sequenceUrl = new URL('../archify/renderers/sequence/render-sequence.mjs', import.meta.url).href;
-const skillRoot = fileURLToPath(new URL('../archify/', import.meta.url));
+const compilerUrl = new URL('../blueprint-lens/renderers/workflow/workflow-compiler.mjs', import.meta.url).href;
+const sequenceUrl = new URL('../blueprint-lens/renderers/sequence/render-sequence.mjs', import.meta.url).href;
+const skillRoot = fileURLToPath(new URL('../blueprint-lens/', import.meta.url));
 
 function workspace(t) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-import-isolation-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-import-isolation-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   return directory;
 }
 
 function run(args, cwd, format) {
-  const env = { ...process.env, ARCHIFY_DIAGNOSTIC_FORMAT: format === 'json' ? 'json' : '' };
-  delete env.ARCHIFY_QUALITY_PROFILE;
+  const env = { ...process.env, BLUEPRINT_LENS_DIAGNOSTIC_FORMAT: format === 'json' ? 'json' : '' };
+  delete env.BLUEPRINT_LENS_QUALITY_PROFILE;
   return spawnSync(process.execPath, args, { cwd, env, encoding: 'utf8', timeout: 15000 });
 }
 

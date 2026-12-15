@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { driftFixture } from './helpers/code-analysis-drift-fixture.mjs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { compareArchitectureDrift } from '../archify/modules/code-analysis/lib/architecture-drift.mjs';
+import { compareArchitectureDrift } from '../blueprint-lens/modules/code-analysis/lib/architecture-drift.mjs';
 
 test('custom groups make an omitted path with a misleading directory inconclusive', () => {
   const ir = { components: [{ id: 'app' }, { id: 'ui' }, { id: 'db' }], connections: [] };
@@ -46,12 +46,12 @@ test('CLI compares pinned directed pairs; the authored IR and dirty working tree
 
 test('pinned PR workbench exposes a new mapped dependency and its head import witness', t => {
   const f = driftFixture(t);
-  const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+  const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
   const out = path.join(f.dir, 'review');
   const run = spawnSync(process.execPath, [cli, 'code-analysis', 'prepare', f.repo,
     '--base', f.base, '--head', f.head, '--ir', f.ir, '--map', f.map,
     '--language', 'ts', '--out', out], {
-    env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1', GIT_ALLOW_PROTOCOL: '' },
+    env: { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1', GIT_ALLOW_PROTOCOL: '' },
     encoding: 'utf8', windowsHide: true, timeout: 90000,
   });
   assert.equal(run.status, 0, run.stdout + run.stderr);
@@ -89,7 +89,7 @@ test('cannot treat an affected parse failure or ambiguous component as absence',
 
 test('verify-drift binds the downloaded pair and distinguishes removal from an affected parse failure', t => {
   const f = driftFixture(t);
-  const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+  const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
   const original = f.analyze();
   assert.equal(original.p.status, 0, original.p.stdout);
   const html = fs.readFileSync(path.join(original.out, 'architecture-drift.html'), 'utf8');
@@ -207,8 +207,8 @@ for (const { name, link, expected } of [
     git('update-index', '--cacheinfo', '120000', second, link);
     git('commit', '-qm', 'head symlink');
     const head = git('rev-parse', 'HEAD');
-    const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
-    const result = spawnSync(process.execPath, [cli, 'code-analysis', 'prepare', f.repo, '--base', base, '--head', head, '--ir', f.ir, '--map', f.map, '--language', 'ts', '--out', path.join(f.dir, 'link-review')], { encoding: 'utf8', timeout: 90000, env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' } });
+    const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
+    const result = spawnSync(process.execPath, [cli, 'code-analysis', 'prepare', f.repo, '--base', base, '--head', head, '--ir', f.ir, '--map', f.map, '--language', 'ts', '--out', path.join(f.dir, 'link-review')], { encoding: 'utf8', timeout: 90000, env: { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' } });
     assert.equal(result.status, 0, result.stdout + result.stderr);
     const html = fs.readFileSync(JSON.parse(result.stdout).html, 'utf8');
     const data = JSON.parse(html.match(/id="bauify-analysis">([\s\S]*?)<\/script>/u)[1]);
@@ -278,10 +278,10 @@ test('pinned drift retains a skipped package manifest reached through tsconfig p
   git('commit', '-qm', 'head direct dependency');
   const head = git('rev-parse', 'HEAD');
 
-  const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+  const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
   const run = spawnSync(process.execPath, [cli, 'code-analysis', 'prepare', f.repo,
     '--base', base, '--head', head, '--ir', f.ir, '--map', f.map, '--language', 'ts', '--out', path.join(f.dir, 'alias-review')],
-  { encoding: 'utf8', timeout: 90000, env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' } });
+  { encoding: 'utf8', timeout: 90000, env: { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' } });
   assert.equal(run.status, 0, run.stdout + run.stderr);
   const html = fs.readFileSync(JSON.parse(run.stdout).html, 'utf8');
   const { pullRequest } = JSON.parse(html.match(/id="bauify-analysis">([\s\S]*?)<\/script>/u)[1]);
@@ -299,13 +299,13 @@ test('pinned drift retains a skipped package manifest reached through tsconfig p
 
 test('pinned diagram delivery disables updates without an ambient offline flag', t => {
   const f = driftFixture(t);
-  const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+  const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
   const preload = path.join(f.dir, 'capture-delivery.cjs');
   const observed = path.join(f.dir, 'delivery-env.txt');
   const requests = path.join(f.dir, 'requests.txt');
-  fs.writeFileSync(preload, `const fs = require('node:fs');\nif (process.argv.includes('deliver')) fs.writeFileSync(process.env.TEST_DELIVERY_ENV, String(process.env.ARCHIFY_UPDATE_CHECK_DISABLED));\nglobalThis.fetch = async () => { fs.appendFileSync(process.env.TEST_REQUESTS, 'fetch\\n'); throw new Error('network forbidden'); };\n`);
+  fs.writeFileSync(preload, `const fs = require('node:fs');\nif (process.argv.includes('deliver')) fs.writeFileSync(process.env.TEST_DELIVERY_ENV, String(process.env.BLUEPRINT_LENS_UPDATE_CHECK_DISABLED));\nglobalThis.fetch = async () => { fs.appendFileSync(process.env.TEST_REQUESTS, 'fetch\\n'); throw new Error('network forbidden'); };\n`);
   const env = { ...process.env, NODE_OPTIONS: `--require="${preload.split(path.sep).join('/')}"`, TEST_DELIVERY_ENV: observed, TEST_REQUESTS: requests, GIT_ALLOW_PROTOCOL: '', HOME: f.dir, USERPROFILE: f.dir, LOCALAPPDATA: f.dir, XDG_CACHE_HOME: f.dir };
-  delete env.ARCHIFY_UPDATE_CHECK_DISABLED;
+  delete env.BLUEPRINT_LENS_UPDATE_CHECK_DISABLED;
   const run = spawnSync(process.execPath, [cli, 'code-analysis', 'prepare', f.repo, '--base', f.base, '--head', f.head, '--ir', f.ir, '--map', f.map, '--language', 'ts', '--out', path.join(f.dir, 'offline-check')], { env, encoding: 'utf8', windowsHide: true, timeout: 90000 });
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.equal(fs.readFileSync(observed, 'utf8'), '1', 'the spawned delivery process itself receives the disabled update flag');
@@ -315,9 +315,9 @@ test('pinned diagram delivery disables updates without an ambient offline flag',
 
 test('rejecting a nonexistent pinned scope preserves the previously delivered diagram and report', t => {
   const f = driftFixture(t);
-  const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+  const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
   const out = path.join(f.dir, 'scope-retry');
-  const prepare = extra => spawnSync(process.execPath, [cli, 'code-analysis', 'prepare', f.repo, '--base', f.base, '--head', f.head, '--ir', f.ir, '--map', f.map, '--language', 'ts', '--out', out, ...extra], { encoding: 'utf8', timeout: 90000, env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' } });
+  const prepare = extra => spawnSync(process.execPath, [cli, 'code-analysis', 'prepare', f.repo, '--base', f.base, '--head', f.head, '--ir', f.ir, '--map', f.map, '--language', 'ts', '--out', out, ...extra], { encoding: 'utf8', timeout: 90000, env: { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' } });
   const first = prepare([]);
   assert.equal(first.status, 0, first.stdout + first.stderr);
   const receipt = JSON.parse(first.stdout);
@@ -343,8 +343,8 @@ test('a changed skipped link in an unrelated mapped component does not hide a co
   f.write('src/app/main.ts', "import { db } from '../db/module.js';\nexport const app = db;\n");
   git('add', 'src/app/main.ts'); git('update-index', '--cacheinfo', '120000', second, 'src/ui/link'); git('commit', '-qm', 'head');
   const head = git('rev-parse', 'HEAD');
-  const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
-  const result = spawnSync(process.execPath, [cli, 'code-analysis', 'prepare', f.repo, '--base', base, '--head', head, '--ir', f.ir, '--map', f.map, '--language', 'ts', '--out', path.join(f.dir, 'unrelated-review')], { encoding: 'utf8', timeout: 90000, env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' } });
+  const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
+  const result = spawnSync(process.execPath, [cli, 'code-analysis', 'prepare', f.repo, '--base', base, '--head', head, '--ir', f.ir, '--map', f.map, '--language', 'ts', '--out', path.join(f.dir, 'unrelated-review')], { encoding: 'utf8', timeout: 90000, env: { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' } });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const html = fs.readFileSync(JSON.parse(result.stdout).html, 'utf8');
   const data = JSON.parse(html.match(/id="bauify-analysis">([\s\S]*?)<\/script>/u)[1]);

@@ -22,7 +22,7 @@ export async function main(argv) {
  const required={check:[],verify:['task','source','artifact','run'],compare:['plan','output'],review:['receipt','review','output']};
  for(const field of required[command])if(!options[field])throw Object.assign(new Error('Missing --'+field),{code:'USAGE'});
  if(command==='check')return checkCorpus(read(options.manifest||path.join(here,'corpus.json')));
- if(command==='verify')return verifyFiles({...options,format:'archify'});
+ if(command==='verify')return verifyFiles({...options,format:'blueprint-lens'});
  if(command==='compare')return compareFromFiles(options);
  const result=attachHumanReview(read(options.receipt),read(options.review));
  fs.writeFileSync(options.output,JSON.stringify(result,null,2)+'\n',{flag:'wx'});return result;

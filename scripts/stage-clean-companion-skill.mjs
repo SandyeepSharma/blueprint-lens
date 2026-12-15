@@ -4,16 +4,16 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { containedBy } from '../archify/renderers/shared/path-semantics.mjs';
-import { validatePortablePathSet } from '../archify/renderers/shared/portable-path.mjs';
+import { containedBy } from '../blueprint-lens/renderers/shared/path-semantics.mjs';
+import { validatePortablePathSet } from '../blueprint-lens/renderers/shared/portable-path.mjs';
 
 const scriptRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const COMPANION_PREFIX = 'archify-pr/';
+const COMPANION_PREFIX = 'blueprint-lens-pr/';
 const REQUIRED_FILES = Object.freeze([
-  'archify-pr/SKILL.md',
-  'archify-pr/LICENSE',
-  'archify-pr/bin/archify-pr.mjs',
-  'archify-pr/references/pr-workflow.md',
+  'blueprint-lens-pr/SKILL.md',
+  'blueprint-lens-pr/LICENSE',
+  'blueprint-lens-pr/bin/blueprint-lens-pr.mjs',
+  'blueprint-lens-pr/references/pr-workflow.md',
 ]);
 
 
@@ -21,7 +21,7 @@ function decodeGitOutput(value) {
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(value);
   } catch {
-    throw new Error('tracked archify-pr paths must be valid UTF-8');
+    throw new Error('tracked blueprint-lens-pr paths must be valid UTF-8');
   }
 }
 
@@ -32,12 +32,12 @@ function gitFailureDetail(result) {
 }
 
 function trackedEntries(repoRoot) {
-  const result = spawnSync('git', ['ls-files', '--stage', '-z', '--', 'archify-pr'], {
+  const result = spawnSync('git', ['ls-files', '--stage', '-z', '--', 'blueprint-lens-pr'], {
     cwd: repoRoot,
     encoding: 'buffer',
   });
   if (result.status !== 0) {
-    throw new Error(`unable to enumerate tracked archify-pr files: ${gitFailureDetail(result)}`);
+    throw new Error(`unable to enumerate tracked blueprint-lens-pr files: ${gitFailureDetail(result)}`);
   }
   return decodeGitOutput(result.stdout).split('\0').filter(Boolean).map((record) => {
     const separator = record.indexOf('\t');
@@ -45,7 +45,7 @@ function trackedEntries(repoRoot) {
     const relative = separator === -1 ? '' : record.slice(separator + 1);
     // path-contract-allow: git-path -- git ls-files emits repository-relative POSIX paths.
     if (metadata.length !== 3 || !relative.startsWith(COMPANION_PREFIX)) {
-      throw new Error(`unexpected git ls-files record for archify-pr: ${record}`);
+      throw new Error(`unexpected git ls-files record for blueprint-lens-pr: ${record}`);
     }
     const [mode, , stage] = metadata;
     return { mode, stage, relative };

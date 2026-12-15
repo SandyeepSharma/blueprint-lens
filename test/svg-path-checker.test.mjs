@@ -6,12 +6,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { after, test } from 'node:test';
-import { checkRenderOutputHtml } from '../archify/scripts/check-render-output.mjs';
+import { checkRenderOutputHtml } from '../blueprint-lens/scripts/check-render-output.mjs';
 
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
 const checker = path.join(skillRoot, 'scripts/check-render-output.mjs');
-const cli = path.join(skillRoot, 'bin/archify.mjs');
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-svg-path-checker-'));
+const cli = path.join(skillRoot, 'bin/blueprint-lens.mjs');
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-svg-path-checker-'));
 const deadlineMs = process.platform === 'win32' ? 10000 : 3000;
 let sequence = 0;
 after(() => fs.rmSync(scratch, { recursive: true, force: true }));
@@ -44,7 +44,7 @@ async function execute(t, args, description, timeoutMs = deadlineMs, env = {}) {
   const child = spawn(process.execPath, args, {
     detached: process.platform !== 'win32',
     stdio: ['ignore', 'pipe', 'pipe'],
-    env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1', ...env },
+    env: { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1', ...env },
   });
   let stdout = '', stderr = '', timedOut = false, exited = false, spawnError, cleanupError;
   child.stdout.on('data', chunk => { stdout += chunk; });
@@ -192,7 +192,7 @@ test('readable-v2 的纯 Q 路线不消耗交叉关系对预算', async t => {
   ].join('');
   const result = await check(t, body, {
     rootAttrs: 'data-layout-contract="readable-v2"',
-    env: { ARCHIFY_CHECK_MAX_CROSSING_PAIR_CHECKS: '1' },
+    env: { BLUEPRINT_LENS_CHECK_MAX_CROSSING_PAIR_CHECKS: '1' },
   });
   assertPass(result);
   assert.equal(result.receipt.composition.metrics.properCrossings, 0);
@@ -701,7 +701,7 @@ test('交叉分析预算耗尽时以失败回执结束，不把未完成检查�
     arrow('M20 100H80', { id: 'three', from: 'e', to: 'f' }),
   ].join('');
   const result = await check(t, body, {
-    env: { ARCHIFY_CHECK_MAX_CROSSING_PAIR_CHECKS: '1' },
+    env: { BLUEPRINT_LENS_CHECK_MAX_CROSSING_PAIR_CHECKS: '1' },
   });
   assert.equal(result.code, 1);
   const crossingCheck = result.receipt.checks.find(item => item.name === 'relationship_crossings');
@@ -713,7 +713,7 @@ test('交叉分析预算耗尽时以失败回执结束，不把未完成检查�
   );
   assert.match(
     result.receipt.composition.issues.find(item => item.code === 'composition/crossing-analysis-budget')?.supportedFixes?.join('\n') || '',
-    /ARCHIFY_CHECK_MAX_CROSSING_PAIR_CHECKS/,
+    /BLUEPRINT_LENS_CHECK_MAX_CROSSING_PAIR_CHECKS/,
   );
 });
 
@@ -741,7 +741,7 @@ test('交叉分析关系对预算只接受安全正整数环境变量', async t 
     ['1', 1],
   ]) {
     const result = await check(t, body, {
-      env: { ARCHIFY_CHECK_MAX_CROSSING_PAIR_CHECKS: value },
+      env: { BLUEPRINT_LENS_CHECK_MAX_CROSSING_PAIR_CHECKS: value },
     });
     assert.equal(result.code, 1);
     const issue = result.receipt.composition.issues.find(item => item.code === 'composition/crossing-analysis-budget');
@@ -757,7 +757,7 @@ test('交叉分析限制每个关系对内的线段乘积，并给出可执行�
     arrow('M20 20H100V40H20V60H100', { id: 'many-left', from: 'a', to: 'b' }),
     arrow('M200 120H280V140H200V160H280', { id: 'many-right', from: 'c', to: 'd' }),
   ].join(''), {
-    env: { ARCHIFY_CHECK_MAX_CROSSING_SEGMENT_PAIR_CHECKS: '1' },
+    env: { BLUEPRINT_LENS_CHECK_MAX_CROSSING_SEGMENT_PAIR_CHECKS: '1' },
     publicCli: true,
   });
   assert.equal(result.code, 1);
@@ -766,7 +766,7 @@ test('交叉分析限制每个关系对内的线段乘积，并给出可执行�
   assert.equal(issue?.attemptedPairs, 1);
   assert.equal(issue?.attemptedSegmentPairs, 1);
   assert.match(issue?.detail || '', /segment pairs \(limit 1\)/);
-  assert.match(issue?.supportedFixes?.join('\n') || '', /ARCHIFY_CHECK_MAX_CROSSING_SEGMENT_PAIR_CHECKS/);
+  assert.match(issue?.supportedFixes?.join('\n') || '', /BLUEPRINT_LENS_CHECK_MAX_CROSSING_SEGMENT_PAIR_CHECKS/);
 });
 
 test('公共 deliver CLI 将交叉预算恢复指引写入诊断', async t => {
@@ -779,11 +779,11 @@ test('公共 deliver CLI 将交叉预算恢复指引写入诊断', async t => {
     output,
     '--json',
   ], 'event-stream dataflow with an intentionally exhausted crossing budget', deadlineMs, {
-    ARCHIFY_CHECK_MAX_CROSSING_PAIR_CHECKS: '1',
+    BLUEPRINT_LENS_CHECK_MAX_CROSSING_PAIR_CHECKS: '1',
   });
   assert.equal(result.code, 1);
   const diagnostic = result.receipt.diagnostics.find(item => item.code === 'composition/crossing-analysis-budget');
-  assert.match(diagnostic?.supportedFixes?.join('\n') || '', /ARCHIFY_CHECK_MAX_CROSSING_PAIR_CHECKS/);
+  assert.match(diagnostic?.supportedFixes?.join('\n') || '', /BLUEPRINT_LENS_CHECK_MAX_CROSSING_PAIR_CHECKS/);
 });
 
 test('公共 deliver CLI 保留线段对预算的特定恢复指引', async t => {
@@ -796,12 +796,12 @@ test('公共 deliver CLI 保留线段对预算的特定恢复指引', async t =>
     output,
     '--json',
   ], 'event-stream dataflow with an intentionally exhausted segment-pair budget', deadlineMs, {
-    ARCHIFY_CHECK_MAX_CROSSING_SEGMENT_PAIR_CHECKS: '1',
+    BLUEPRINT_LENS_CHECK_MAX_CROSSING_SEGMENT_PAIR_CHECKS: '1',
   });
   assert.equal(result.code, 1);
   const diagnostic = result.receipt.diagnostics.find(item => item.code === 'composition/crossing-analysis-budget');
-  assert.match(diagnostic?.supportedFixes?.join('\n') || '', /ARCHIFY_CHECK_MAX_CROSSING_SEGMENT_PAIR_CHECKS/);
-  assert.doesNotMatch(diagnostic?.supportedFixes?.join('\n') || '', /ARCHIFY_CHECK_MAX_CROSSING_PAIR_CHECKS/);
+  assert.match(diagnostic?.supportedFixes?.join('\n') || '', /BLUEPRINT_LENS_CHECK_MAX_CROSSING_SEGMENT_PAIR_CHECKS/);
+  assert.doesNotMatch(diagnostic?.supportedFixes?.join('\n') || '', /BLUEPRINT_LENS_CHECK_MAX_CROSSING_PAIR_CHECKS/);
 });
 
 test('Z 回到当前子路径起点，后续相对 m 不沿旧终点移动', async t => {

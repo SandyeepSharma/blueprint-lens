@@ -1,3 +1,19 @@
+Blueprint Lens
+Copyright (c) 2026 Blueprint Lens contributors
+https://github.com/SandyeepSharma/blueprint-lens
+
+Blueprint Lens is distributed under the Apache License, Version 2.0 (LICENSE).
+It is a modified version of an upstream open source project. Files changed from
+the upstream source carry a "Modified by Blueprint Lens" notice, and the full
+history of changes is recorded in this repository's Git history. Blueprint Lens
+is not affiliated with or endorsed by the upstream maintainers.
+
+Section 4(d) of the Apache License requires redistributions to keep the
+attribution notices of the original work. They are reproduced unchanged below.
+
+----------------------------------------------------------------------------
+Original NOTICE
+----------------------------------------------------------------------------
 Archify
 Copyright (c) 2026 tt-a1i (Archify)
 Copyright (c) 2025 Cocoon AI
@@ -24,10 +40,3 @@ permission.
 
 These software licenses cover Archify's embedded runtime and templates, not
 ownership of a user's authored content, business data, or source repository.
-
-Blueprint Lens
-This repository is a modified version of Archify, maintained as Blueprint Lens
-(https://github.com/SandyeepSharma/blueprint-lens). Files changed from the
-upstream source carry a "Modified by Blueprint Lens" notice, and the full
-history of changes is recorded in this repository's Git history. Blueprint Lens
-is not affiliated with or endorsed by the Archify maintainers.

@@ -34,7 +34,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {comparisonFixture} from './fixtures/diagram-quality-evidence.mjs';
 import {compareFromFiles} from '../benchmarks/diagram-quality/comparison.mjs';
-const temp=t=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'archify-compare-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return dir;};
+const temp=t=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'blueprint-lens-compare-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return dir;};
 test('real file pipeline bundles evidence, drops absent previews and imports exact-artifact human ratings',async t=>{
  const dir=temp(t),{plan,write}=comparisonFixture(dir),original=JSON.parse(fs.readFileSync(path.join(dir,'base.json')));
  original.reviewImage={hash:'f'.repeat(64),path:'artifacts/'+ 'f'.repeat(64)+'.png'};write('base.json',original);

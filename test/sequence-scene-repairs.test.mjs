@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import { renderSequence } from '../archify/renderers/sequence/render-sequence.mjs';
+import { renderSequence } from '../blueprint-lens/renderers/sequence/render-sequence.mjs';
 import { applyVerifiedRepair, diagramCheck } from './helpers/scene-repairs.mjs';
 import { failedDiagnostic, showcase } from './helpers/showcase-validation.mjs';
 
@@ -12,7 +12,7 @@ test('renderSequence applies qualityProfile consistently to layout, validation, 
 
   const asStandard = { ...structuredClone(scanToPay), meta: { ...scanToPay.meta, quality_profile: 'standard' } };
   assert.throws(() => renderSequence(asStandard, { qualityProfile: 'showcase' }), error => {
-    assert.ok(error.archifyDiagnostics.some(({ code }) => code === 'sequence/note-overlap'));
+    assert.ok(error.blueprintLensDiagnostics.some(({ code }) => code === 'sequence/note-overlap'));
     return true;
   });
 });
@@ -42,8 +42,8 @@ test('Sequence verifies canvas growth for both column fits and preserves the lif
     assert.match(renderSequence(resized, { discoverFixes: false, qualityProfile: 'standard' }), /data-quality-profile="standard"/);
 
     assert.throws(() => renderSequence(diagram, { discoverFixes: false }), error => {
-      assert.equal(error.archifyDiagnostics[0].code, code);
-      assert.equal(error.archifyDiagnostics[0].evidence.verifiedRepair, undefined);
+      assert.equal(error.blueprintLensDiagnostics[0].code, code);
+      assert.equal(error.blueprintLensDiagnostics[0].evidence.verifiedRepair, undefined);
       return true;
     });
 

@@ -1,7 +1,7 @@
 // Changing these anchors or geometric rules requires a new metric version.
 function freeze(value) { if(value && typeof value==='object') { Object.values(value).forEach(freeze); Object.freeze(value); } return value; }
 export const SCORE_PROFILE = freeze({
- version:'archify-comparison-weighted-v1',
+ version:'blueprint-lens-comparison-weighted-v1',
  weights:{content:.45,layout:.20,speed:.10,cost:.10,human:.15},
  minFontPx:12,
  thresholds:{

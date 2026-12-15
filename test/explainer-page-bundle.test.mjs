@@ -4,15 +4,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { scanHtml } from '../archify/explainer/check.mjs';
-import { unpackPageBundle } from '../archify/explainer/page-bundle.mjs';
+import { scanHtml } from '../blueprint-lens/explainer/check.mjs';
+import { unpackPageBundle } from '../blueprint-lens/explainer/page-bundle.mjs';
 
 // #1426: a repository file cited several times is embedded once in the page, and every
 // citation is still verified against the bytes it names.
-const cli = path.resolve('archify/bin/archify.mjs');
-const run = args => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' } });
-const payloadPattern = /(<script type="application\/json" id="archify-explainer-prepared">)([\s\S]*?)(<\/script>)/;
-const rawPayload = file => JSON.parse(scanHtml(fs.readFileSync(file, 'utf8')).scripts.find(s => s.attrs.id === 'archify-explainer-prepared').text);
+const cli = path.resolve('blueprint-lens/bin/blueprint-lens.mjs');
+const run = args => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env: { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' } });
+const payloadPattern = /(<script type="application\/json" id="blueprint-lens-explainer-prepared">)([\s\S]*?)(<\/script>)/;
+const rawPayload = file => JSON.parse(scanHtml(fs.readFileSync(file, 'utf8')).scripts.find(s => s.attrs.id === 'blueprint-lens-explainer-prepared').text);
 // An edited copy has no delivery sidecar, so the check judges the page content alone.
 const writePayload = (file, payload) => {
   const edited = path.join(path.dirname(file), 'edited.html');
@@ -23,7 +23,7 @@ const check = (file, ...options) => run(['check', file, '--json', ...options]);
 const count = (text, needle) => text.split(needle).length - 1;
 
 function citedTwiceAndOnce(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-explainer-page-bundle-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-explainer-page-bundle-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const git = (...args) => { const result = spawnSync('git', ['-C', dir, ...args], { encoding: 'utf8' }); assert.equal(result.status, 0, result.stderr); return result.stdout.trim(); };
   git('init'); git('config', 'user.name', 'Explainer Test'); git('config', 'user.email', 'explainer@example.test'); git('remote', 'add', 'origin', 'https://github.com/example/explainer');

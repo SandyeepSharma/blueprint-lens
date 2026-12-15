@@ -6,7 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const skill = new URL('../archify/', import.meta.url);
+const skill = new URL('../blueprint-lens/', import.meta.url);
 const examples = {
   architecture: 'web-app.architecture.json',
   class: 'payments.class.json',
@@ -50,14 +50,14 @@ for (const [type, example] of Object.entries(examples)) {
 
   for (const format of ['text', 'json']) {
     test(`${type} import leaves the host untouched (${format} diagnostics)`, () => {
-      const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-renderer-import-'));
+      const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-renderer-import-'));
       try {
         const child = spawnSync(process.execPath, [
           '--input-type=module', '--eval', importProgram,
           'unrelated-host.mjs', 'missing-input.json', 'output.html', entry.href,
         ], {
           cwd, encoding: 'utf8', timeout: 15000,
-          env: { ...process.env, ARCHIFY_DIAGNOSTIC_FORMAT: format },
+          env: { ...process.env, BLUEPRINT_LENS_DIAGNOSTIC_FORMAT: format },
           stdio: ['ignore', 'pipe', 'pipe', 'pipe'],
         });
         assert.ifError(child.error);
@@ -73,7 +73,7 @@ for (const [type, example] of Object.entries(examples)) {
   }
 
   test(`${type} runs as a CLI through a symlink`, t => {
-    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-renderer-symlink-'));
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-renderer-symlink-'));
     try {
       const link = path.join(cwd, 'renderer.mjs');
       try {

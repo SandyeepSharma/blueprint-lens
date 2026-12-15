@@ -17,7 +17,7 @@
 ✔ overlay: the cycle indicator takes the colour of the highest severity among its file and module cycles, green otherwise (3.736917ms)
 ✔ overlay: every finding is listed once at the top level with its modules and components, including unmapped ones (1.146542ms)
 ✔ overlay: an explicit map wins and an unmapped component is reported, not invented (0.29325ms)
-✔ overlay: the delivered HTML is extended, never rewritten, and refuses non-Archify input (0.435ms)
+✔ overlay: the delivered HTML is extended, never rewritten, and refuses non-Blueprint Lens input (0.435ms)
 ✔ overlay: --source embeds the full text of every file a finding cites, nothing more (1.13825ms)
 ✔ analysis: the delivered page is read, never rewritten; the analysis page and every stage land in the output directory (459.720125ms)
 ✔ overlay: embedded JSON stays inside its script element whatever the source text holds (0.064042ms)

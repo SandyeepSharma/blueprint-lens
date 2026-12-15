@@ -5,17 +5,17 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { textUnits } from '../archify/renderers/shared/utils.mjs';
-import { minimumNodeTextWidth } from '../archify/renderers/shared/text-fit.mjs';
-import { applyRepairChanges } from '../archify/renderers/shared/reference-repair.mjs';
+import { textUnits } from '../blueprint-lens/renderers/shared/utils.mjs';
+import { minimumNodeTextWidth } from '../blueprint-lens/renderers/shared/text-fit.mjs';
+import { applyRepairChanges } from '../blueprint-lens/renderers/shared/reference-repair.mjs';
 import { diagramCheck } from './helpers/scene-repairs.mjs';
 import { failedDiagnostic, showcase } from './helpers/showcase-validation.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
 
 function renderOutcome(doc, publicCli = false) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-column-fit-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-column-fit-'));
   const input = path.join(tmp, 'input.json');
   const output = path.join(tmp, 'output.html');
   const renderDoc = structuredClone(doc);
@@ -23,7 +23,7 @@ function renderOutcome(doc, publicCli = false) {
   fs.writeFileSync(input, JSON.stringify(renderDoc));
   try {
     execFileSync('node', publicCli
-      ? [path.join(skillRoot, 'bin/archify.mjs'), 'render', 'sequence', input, output]
+      ? [path.join(skillRoot, 'bin/blueprint-lens.mjs'), 'render', 'sequence', input, output]
       : [path.join(skillRoot, 'renderers/sequence/render-sequence.mjs'), input, output], { stdio: ['ignore', 'ignore', 'pipe'] });
     return { code: 0, stderr: '', html: fs.readFileSync(output, 'utf8') };
   } catch (err) {
@@ -670,11 +670,11 @@ test('a widened automatic canvas reports sublabels at the size that stays readab
   const outcome = renderOutcome(doc);
   assert.notEqual(outcome.code, 0);
   assert.match(outcome.stderr, /Sublabel "tmp 或 reports\/review" needs ~\d+px at the [\d.]+px minimum that stays readable on this \d+px canvas/);
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-sequence-diagnostic-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-sequence-diagnostic-'));
   try {
     const input = path.join(tmp, 'input.json');
     fs.writeFileSync(input, JSON.stringify({ ...doc, meta: { ...doc.meta, output: 'sequence.html' } }));
-    const result = spawnSync(process.execPath, [path.join(skillRoot, 'bin/archify.mjs'), 'validate', 'sequence', input, '--json'], { encoding: 'utf8' });
+    const result = spawnSync(process.execPath, [path.join(skillRoot, 'bin/blueprint-lens.mjs'), 'validate', 'sequence', input, '--json'], { encoding: 'utf8' });
     assert.notEqual(result.status, 0);
     const diagnostic = JSON.parse(result.stdout).diagnostics.find(entry => entry.code === 'sequence/participant-sublabel-overflow');
     assert.equal(diagnostic.subject.nodeId, 'g');

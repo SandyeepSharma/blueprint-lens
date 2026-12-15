@@ -7,11 +7,11 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { SaxesParser } from 'saxes';
 import { parse } from 'parse5';
-import { compileExplainerDiagram, inlineDiagramDiagnostic, prepareExplainerDiagrams, validateExplainerDiagramTarget } from '../archify/explainer/diagrams.mjs';
-import { parseExplainer } from '../archify/explainer/parse.mjs';
-import { renderExplainer } from '../archify/explainer/render.mjs';
-import { unpackPageBundle } from '../archify/explainer/page-bundle.mjs';
-import { withAsyncDiagnosticSuppression, withIsolatedDiagnosticRecording } from '../archify/renderers/shared/diagnostics.mjs';
+import { compileExplainerDiagram, inlineDiagramDiagnostic, prepareExplainerDiagrams, validateExplainerDiagramTarget } from '../blueprint-lens/explainer/diagrams.mjs';
+import { parseExplainer } from '../blueprint-lens/explainer/parse.mjs';
+import { renderExplainer } from '../blueprint-lens/explainer/render.mjs';
+import { unpackPageBundle } from '../blueprint-lens/explainer/page-bundle.mjs';
+import { withAsyncDiagnosticSuppression, withIsolatedDiagnosticRecording } from '../blueprint-lens/renderers/shared/diagnostics.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -22,7 +22,7 @@ function trackNativeDirectories(t) {
   const directories = [], activeAtStart = [];
   t.mock.method(fs, 'mkdtempSync', (...args) => {
     const directory = mkdir(...args);
-    if (path.basename(directory).startsWith('archify-explainer-diagram-')) {
+    if (path.basename(directory).startsWith('blueprint-lens-explainer-diagram-')) {
       directories.push(directory);
       activeAtStart.push(directories.filter(dir => fs.existsSync(dir)).length);
     }
@@ -77,10 +77,10 @@ test('explainer diagrams: earlier render failures take precedence over deferred 
       () => prepareExplainerDiagrams(documentOf([first, second]), { baseDir: directory }),
       { capture: true, diagnostics },
     ), error => {
-      assert.ok(error.archifyDiagnostics.length);
-      assert.ok(error.archifyDiagnostics.every(entry => entry.code === 'explainer/diagram-render'));
-      assert.equal(error.archifyDiagnostics[0].subject.diagram, 'first');
-      assert.deepEqual(diagnostics, error.archifyDiagnostics);
+      assert.ok(error.blueprintLensDiagnostics.length);
+      assert.ok(error.blueprintLensDiagnostics.every(entry => entry.code === 'explainer/diagram-render'));
+      assert.equal(error.blueprintLensDiagnostics[0].subject.diagram, 'first');
+      assert.deepEqual(diagnostics, error.blueprintLensDiagnostics);
       return true;
     });
     nativeDirectories.assertCleaned([1]);
@@ -100,8 +100,8 @@ test('explainer diagrams: duplicates fail after a successful render, including l
       () => withAsyncDiagnosticSuppression(() => prepareExplainerDiagrams(document)),
       { capture: true, diagnostics },
     ), error => {
-      assert.equal(error.archifyDiagnostics[0].code, 'explainer/diagram-id');
-      assert.equal(error.archifyDiagnostics[0].subject.path, duplicatePath);
+      assert.equal(error.blueprintLensDiagnostics[0].code, 'explainer/diagram-id');
+      assert.equal(error.blueprintLensDiagnostics[0].subject.path, duplicatePath);
       assert.deepEqual(diagnostics, [], 'replaying the duplicate must respect async suppression');
       return true;
     });
@@ -121,7 +121,7 @@ test('explainer diagrams: a selected deferred schema failure keeps native and au
     { capture: true, diagnostics },
   ), error => {
     assert.deepEqual(diagnostics.map(entry => entry.code), ['schema/type', 'explainer/diagram-schema']);
-    assert.deepEqual(diagnostics.slice(1), error.archifyDiagnostics);
+    assert.deepEqual(diagnostics.slice(1), error.blueprintLensDiagnostics);
     return true;
   });
 });
@@ -138,9 +138,9 @@ test('explainer diagrams: a failed pair drains both jobs and never preflights th
     () => prepareExplainerDiagrams(documentOf([first, second, third])),
     { capture: true, diagnostics },
   ), error => {
-    assert.ok(error.archifyDiagnostics.length);
-    assert.ok(error.archifyDiagnostics.every(entry => entry.code === 'explainer/diagram-render' && entry.subject.diagram === 'first'));
-    assert.deepEqual(diagnostics, error.archifyDiagnostics, 'only the first native failure is published');
+    assert.ok(error.blueprintLensDiagnostics.length);
+    assert.ok(error.blueprintLensDiagnostics.every(entry => entry.code === 'explainer/diagram-render' && entry.subject.diagram === 'first'));
+    assert.deepEqual(diagnostics, error.blueprintLensDiagnostics, 'only the first native failure is published');
     return true;
   });
   nativeDirectories.assertCleaned([1, 2]);
@@ -148,12 +148,12 @@ test('explainer diagrams: a failed pair drains both jobs and never preflights th
 
   const valid = blockOf('tree', compileExplainerDiagram('tree', rows.tree), { id: 'valid' });
   await assert.rejects(prepareExplainerDiagrams(documentOf([valid, second, third])), error =>
-    error.archifyDiagnostics?.[0].code === 'explainer/diagram-render' && error.archifyDiagnostics[0].subject.diagram === 'second');
+    error.blueprintLensDiagnostics?.[0].code === 'explainer/diagram-render' && error.blueprintLensDiagnostics[0].subject.diagram === 'second');
   nativeDirectories.assertCleaned([1, 2]);
   assert.equal(thirdStarted, false);
 
   await assert.rejects(prepareExplainerDiagrams(documentOf([{ ...first, id: '' }, third])),
-    error => error.archifyDiagnostics?.[0].code === 'explainer/diagram-id');
+    error => error.blueprintLensDiagnostics?.[0].code === 'explainer/diagram-id');
   nativeDirectories.assertCleaned([]);
   assert.equal(thirdStarted, false, 'a failed first preflight prevents even the second preflight');
 });
@@ -166,7 +166,7 @@ test('explainer diagrams: sibling cleanup failures surface alongside primary ren
   const mkdir = fs.mkdtempSync;
   t.mock.method(fs, 'mkdtempSync', (...args) => {
     const dir = mkdir(...args);
-    if (path.basename(dir).startsWith('archify-explainer-diagram-')) created.push(dir);
+    if (path.basename(dir).startsWith('blueprint-lens-explainer-diagram-')) created.push(dir);
     return dir;
   });
   let retainedDir;
@@ -181,10 +181,10 @@ test('explainer diagrams: sibling cleanup failures surface alongside primary ren
   });
   try {
     await assert.rejects(prepareExplainerDiagrams(documentOf([failFirst, validSecond])), error => {
-      assert.equal(error.archifyDiagnostics?.[0].code, 'explainer/diagram-render');
-      assert.equal(error.archifyDiagnostics?.[0].subject.diagram, 'first');
-      assert.equal(error.archifyDiagnostics?.[1]?.code, 'ARCHIFY_TEMP_CLEANUP');
-      assert.equal(error.archifyDiagnostics?.[1]?.evidence.retainedPath, retainedDir);
+      assert.equal(error.blueprintLensDiagnostics?.[0].code, 'explainer/diagram-render');
+      assert.equal(error.blueprintLensDiagnostics?.[0].subject.diagram, 'first');
+      assert.equal(error.blueprintLensDiagnostics?.[1]?.code, 'BLUEPRINT_LENS_TEMP_CLEANUP');
+      assert.equal(error.blueprintLensDiagnostics?.[1]?.evidence.retainedPath, retainedDir);
       assert.deepEqual(error.retainedPaths, [retainedDir]);
       assert.match(error.message, /retained path/);
       return true;
@@ -254,7 +254,7 @@ test('explainer diagrams: compact shapes produce real native showcase HTML and s
     assert.match(entry.html, /--frontend-fill/);
     assert.match(entry.html, /data-theme="light"/);
     assert.match(entry.svg, /data-quality-profile="showcase"/);
-    assert.match(entry.html, /Archify/);
+    assert.match(entry.html, /Blueprint Lens/);
     assert.ok(entry.html.includes(entry.svg), "the preview SVG is the canonical native SVG");
     assert.equal(Buffer.from(entry.specification.contentBase64, 'base64').toString(), JSON.stringify(specs[type]));
   }
@@ -264,7 +264,7 @@ test('explainer diagrams: compact shapes produce real native showcase HTML and s
   for (const target of [{ diagram: 'missing' }, { diagram: 'architecture', node: 'imaginary' },
     { diagram: 'architecture', route: ['redis', 'client'] }, { diagram: 'sequence', edges: ['invented'] }]) {
     assert.throws(() => validateExplainerDiagramTarget(diagrams, target, { line: 42 }), error => {
-      assert.equal(error.archifyDiagnostics[0].subject.line, 42); return true;
+      assert.equal(error.blueprintLensDiagnostics[0].subject.line, 42); return true;
     });
   }
   assert.deepEqual(diagrams.erd.semantic.edges.map(edge => [edge.from, edge.to]), [['order', 'user']], 'FK declarations never invent relations');
@@ -277,7 +277,7 @@ test('explainer diagrams: all other native modes preserve their JSON source byte
       class: 'payments.class.json', waterfall: 'checkout-request.waterfall.json' };
     const blocks = [];
     for (const [type, file] of Object.entries(fixtures)) {
-      fs.copyFileSync(path.join(root, 'archify/examples', file), path.join(directory, file));
+      fs.copyFileSync(path.join(root, 'blueprint-lens/examples', file), path.join(directory, file));
       blocks.push({ id: type, type: 'diagram', diagramType: type, source: file });
     }
     const { diagrams, dependencies } = await prepareExplainerDiagrams(documentOf(blocks), { baseDir: directory });
@@ -343,7 +343,7 @@ test('explainer diagrams: structural changes decorate only explicit preview targ
   assert.doesNotMatch(entry.html, /data-explainer-change/);
   assert.equal(hash(entry.html), entry.sha256);
   await assert.rejects(prepareExplainerDiagrams(documentOf([blockOf('sequence', spec,
-    { changes: [{ target: 'nonexistent', change: 'removed' }] })])), error => error.archifyDiagnostics[0].code === 'explainer/diagram-change-target');
+    { changes: [{ target: 'nonexistent', change: 'removed' }] })])), error => error.blueprintLensDiagnostics[0].code === 'explainer/diagram-change-target');
 });
 
 test('explainer diagrams: structural changes reach edges identified only by their semantic key', async () => {
@@ -394,7 +394,7 @@ test('explainer diagrams: rejected native causes retain author line, component a
   assert.throws(() => compileExplainerDiagram('sequence', [
     { text: 'Client | API | Request', line: 18 }, { text: 'API | Client | Reply | strange', line: 23 },
   ], { id: 'request', line: 17 }), error => {
-    const diagnostic = error.archifyDiagnostics[0];
+    const diagnostic = error.blueprintLensDiagnostics[0];
     assert.equal(diagnostic.subject.line, 23);
     assert.equal(diagnostic.subject.component, 'diagram');
     assert.equal(diagnostic.evidence.native.code, 'schema/enum');
@@ -404,19 +404,19 @@ test('explainer diagrams: rejected native causes retain author line, component a
   await assert.rejects(prepareExplainerDiagrams(documentOf([blockOf('architecture', spec)]), {
     sourceMap: { '/panels/0/blocks/0': { line: 31 } }, sourcePath: '/draft.md',
   }), error => {
-    const diagnostic = error.archifyDiagnostics[0];
+    const diagnostic = error.blueprintLensDiagnostics[0];
     assert.equal(diagnostic.subject.line, 31);
     assert.equal(diagnostic.subject.component, 'diagram');
     assert.equal(diagnostic.subject.input, '/draft.md');
     assert.ok(diagnostic.evidence.native); assert.ok(diagnostic.evidence.reason); assert.ok(diagnostic.evidence.example); return true;
   });
-  assert.throws(() => compileExplainerDiagram('class', ['a | A']), error => error.archifyDiagnostics[0].code === 'explainer/diagram-shorthand-unsupported');
+  assert.throws(() => compileExplainerDiagram('class', ['a | A']), error => error.blueprintLensDiagnostics[0].code === 'explainer/diagram-shorthand-unsupported');
   const table = compileExplainerDiagram('sequence', [['Client', 'API', 'Request']]);
   assert.equal(table.messages[0].label, 'Request');
   const literal = compileExplainerDiagram('sequence', [{ cells: ['Client', 'API', 'Request | Trace'], line: 81 }]);
   assert.equal(literal.messages[0].label, 'Request | Trace', 'already parsed escaped pipes remain literal label data');
   assert.throws(() => compileExplainerDiagram('erd', ['entity users | Users', 'users.id | bigint | pk', 'users > users | ambiguous']),
-    error => error.archifyDiagnostics[0].code === 'explainer/diagram-cardinality');
+    error => error.blueprintLensDiagnostics[0].code === 'explainer/diagram-cardinality');
 });
 
 test('explainer diagrams: source containment rejects traversal, symlinks, mismatch, and malformed JSON', async () => {
@@ -441,24 +441,24 @@ test('explainer diagrams: source containment rejects traversal, symlinks, mismat
     };
     for (const source of ['../outside.json', outside, 'linked.json', 'sub/loop/linked.json', 'outside.txt']) {
       await assert.rejects(read(source), error => {
-        assert.match(error.archifyDiagnostics[0].code, /^explainer\/diagram-source-/);
-        pointsToReference(error.archifyDiagnostics[0]); return true;
+        assert.match(error.blueprintLensDiagnostics[0].code, /^explainer\/diagram-source-/);
+        pointsToReference(error.blueprintLensDiagnostics[0]); return true;
       });
     }
     fs.writeFileSync(path.join(baseDir, 'invalid.json'), '{ "secret":');
     await assert.rejects(read('invalid.json'), error => {
-      assert.equal(error.archifyDiagnostics[0].code, 'explainer/diagram-json');
-      pointsToReference(error.archifyDiagnostics[0]);
-      assert.doesNotMatch(JSON.stringify(error.archifyDiagnostics), /secret/); return true;
+      assert.equal(error.blueprintLensDiagnostics[0].code, 'explainer/diagram-json');
+      pointsToReference(error.blueprintLensDiagnostics[0]);
+      assert.doesNotMatch(JSON.stringify(error.blueprintLensDiagnostics), /secret/); return true;
     });
     fs.writeFileSync(path.join(baseDir, 'mismatch.json'), JSON.stringify({ diagram_type: 'sequence' }));
     await assert.rejects(read('mismatch.json'), error => {
-      assert.equal(error.archifyDiagnostics[0].code, 'explainer/diagram-type-mismatch');
-      pointsToReference(error.archifyDiagnostics[0]); return true;
+      assert.equal(error.blueprintLensDiagnostics[0].code, 'explainer/diagram-type-mismatch');
+      pointsToReference(error.blueprintLensDiagnostics[0]); return true;
     });
     fs.writeFileSync(path.join(baseDir, 'native.json'), '{"schema_version":1,"diagram_type":"tree","meta":{"title":"Tree"}}');
     await assert.rejects(read('native.json', true), error => {
-      const diagnostic = error.archifyDiagnostics.find(item => item.evidence.native.code === 'schema/required');
+      const diagnostic = error.blueprintLensDiagnostics.find(item => item.evidence.native.code === 'schema/required');
       assert.equal(diagnostic.subject.input, path.join(baseDir, 'native.json'));
       assert.equal(diagnostic.subject.path, '/');
       assert.equal(diagnostic.subject.line, undefined);
@@ -504,7 +504,7 @@ test('clipped native shapes offer one canvas repair in the owning Explainer sour
       const prefix = external ? '' : '/panels/0/blocks/0/spec';
       let changes;
       await assert.rejects(prepareExplainerDiagrams(document, options), error => {
-        const diagnostics = error.archifyDiagnostics;
+        const diagnostics = error.blueprintLensDiagnostics;
         assert.deepEqual(diagnostics.map(({ evidence }) => evidence.native.code), [code, code]);
         const [primary, sibling] = diagnostics;
         assert.equal(primary.subject.path, `${prefix}/${collection}/0/${field}`);
@@ -544,7 +544,7 @@ test('native canvas repairs for Dataflow, Workflow and Tree target the owning Ex
   const baseDir = fs.mkdtempSync(path.join(os.tmpdir(), 'explainer-canvas-ownership-'));
   t.after(() => fs.rmSync(baseDir, { recursive: true, force: true }));
   const options = { baseDir, sourcePath: path.join(baseDir, 'explainer.json'), quality: 'showcase' };
-  const workflow = JSON.parse(fs.readFileSync(path.join(root, 'archify/examples/agent-tool-call.workflow.json'), 'utf8'));
+  const workflow = JSON.parse(fs.readFileSync(path.join(root, 'blueprint-lens/examples/agent-tool-call.workflow.json'), 'utf8'));
   workflow.meta.viewBox = [800, 500];
   const dataflow = {
     schema_version: 1, diagram_type: 'dataflow', meta: { title: 'Record flow', output: 'flow.html', viewBox: [540, 400] },
@@ -582,7 +582,7 @@ test('native canvas repairs for Dataflow, Workflow and Tree target the owning Ex
       const owner = external ? input : options.sourcePath;
       let changes;
       await assert.rejects(prepareExplainerDiagrams(document, options), error => {
-        const diagnostics = error.archifyDiagnostics;
+        const diagnostics = error.blueprintLensDiagnostics;
         const primaries = diagnostics.filter(({ evidence }) => evidence.verifiedRepair);
         assert.equal(primaries.length, 1, JSON.stringify(diagnostics));
         const [primary] = primaries;
@@ -652,7 +652,7 @@ test('inline presentation repairs rebase add, remove and replace operations with
     const before = structuredClone(document);
     let repair;
     await assert.rejects(prepareExplainerDiagrams(document, { quality: 'showcase' }), error => {
-      const diagnostics = error.archifyDiagnostics;
+      const diagnostics = error.blueprintLensDiagnostics;
       const [primary, ...extra] = diagnostics.filter(({ evidence }) => evidence.verifiedRepair);
       assert.ok(primary, JSON.stringify(diagnostics));
       assert.deepEqual(extra, []);
@@ -723,8 +723,8 @@ test('inline and external Explainer repairs target one editable document and pas
     if (external) fs.writeFileSync(childPath, originalChild);
     let repair;
     await assert.rejects(prepareExplainerDiagrams(document, options), error => {
-      const diagnostic = error.archifyDiagnostics.find(item => item.evidence.verifiedRepair?.kind === kind);
-      assert.ok(diagnostic, JSON.stringify(error.archifyDiagnostics));
+      const diagnostic = error.blueprintLensDiagnostics.find(item => item.evidence.verifiedRepair?.kind === kind);
+      assert.ok(diagnostic, JSON.stringify(error.blueprintLensDiagnostics));
       const { subject, evidence, supportedFixes } = diagnostic;
       const nativePath = evidence.native.subject?.path || '/';
       assert.equal(subject.path, external ? nativePath : prefix + (nativePath === '/' ? '' : nativePath));
@@ -740,7 +740,7 @@ test('inline and external Explainer repairs target one editable document and pas
       if (external) assert.deepEqual(supportedFixes, evidence.native.supportedFixes);
       for (const change of repair.changes) assert.ok(supportedFixes.some(fix => fix.includes(change.path)), change.path);
       if (type === 'architecture') {
-        const pathless = error.archifyDiagnostics.find(item => !item.evidence.native.subject?.path);
+        const pathless = error.blueprintLensDiagnostics.find(item => !item.evidence.native.subject?.path);
         assert.ok(pathless, 'boundary fixture also emits a pathless native diagnostic');
         assert.equal(pathless.subject.path, prefix);
       }
@@ -807,8 +807,8 @@ test('a compound Class endpoint suggestion can be applied to the Explainer and r
   const document = documentOf([blockOf('class', spec)]);
   let edits;
   await assert.rejects(prepareExplainerDiagrams(document), error => {
-    const issue = error.archifyDiagnostics.find(entry => entry.evidence.native?.code === 'class/unknown-endpoint');
-    assert.ok(issue, JSON.stringify(error.archifyDiagnostics));
+    const issue = error.blueprintLensDiagnostics.find(entry => entry.evidence.native?.code === 'class/unknown-endpoint');
+    assert.ok(issue, JSON.stringify(error.blueprintLensDiagnostics));
     const fix = issue.supportedFixes.find(instruction => instruction.includes(' and set '));
     assert.ok(fix, JSON.stringify(issue));
     edits = fix.split(' and ').map(clause => {
@@ -855,8 +855,8 @@ test('a long sequence schedule repair can be applied from the flat Explainer rec
   const document = { blocks: [blockOf('sequence', spec)] };
   let repair;
   await assert.rejects(prepareExplainerDiagrams(document), error => {
-    const issue = error.archifyDiagnostics.find(entry => entry.evidence.verifiedRepair?.kind === 'optional-vertical-schedule');
-    assert.ok(issue, JSON.stringify(error.archifyDiagnostics));
+    const issue = error.blueprintLensDiagnostics.find(entry => entry.evidence.verifiedRepair?.kind === 'optional-vertical-schedule');
+    assert.ok(issue, JSON.stringify(error.blueprintLensDiagnostics));
     repair = issue.evidence.verifiedRepair;
     assert.ok(repair.changes.length > 8);
     assert.match(issue.supportedFixes[0], /evidence\.verifiedRepair from this Explainer diagnostic receipt.*rerun Explainer validation or delivery/u);
@@ -876,7 +876,7 @@ test('inline Explainer rebases joint reference repairs and lossless label repair
     ['lifecycle', 'optional-card-backed-label', false],
   ]) {
     const fixture = type === 'lifecycle' ? 'deployment-release.lifecycle' : 'cache-miss-request.sequence';
-    const spec = JSON.parse(fs.readFileSync(new URL(`../archify/examples/${fixture}.json`, import.meta.url), 'utf8'));
+    const spec = JSON.parse(fs.readFileSync(new URL(`../blueprint-lens/examples/${fixture}.json`, import.meta.url), 'utf8'));
     if (target) {
       for (const message of spec.messages) {
         for (const field of ['from', 'to']) if (message[field] === target) message[field] = typo;
@@ -892,10 +892,10 @@ test('inline Explainer rebases joint reference repairs and lossless label repair
     const prefix = '/panels/0/blocks/0/spec';
     let repair;
     await assert.rejects(prepareExplainerDiagrams(document), error => {
-      const issue = error.archifyDiagnostics.find(entry => entry.evidence.verifiedRepair?.kind === kind);
-      assert.ok(issue, JSON.stringify(error.archifyDiagnostics));
+      const issue = error.blueprintLensDiagnostics.find(entry => entry.evidence.verifiedRepair?.kind === kind);
+      assert.ok(issue, JSON.stringify(error.blueprintLensDiagnostics));
       repair = issue.evidence.verifiedRepair;
-      const siblings = error.archifyDiagnostics.filter(entry => entry.evidence.verifiedRepairAt !== undefined);
+      const siblings = error.blueprintLensDiagnostics.filter(entry => entry.evidence.verifiedRepairAt !== undefined);
       for (const sibling of siblings) {
         assert.equal(sibling.evidence.verifiedRepairAt, issue.subject.path);
         assert.match(sibling.supportedFixes[0], new RegExp(`apply the verifiedRepair bundle on ${issue.subject.path} together`));
@@ -904,7 +904,7 @@ test('inline Explainer rebases joint reference repairs and lossless label repair
       assert.ok(repair.changes.every(({ path }) => path.startsWith(prefix + '/')));
       const [fix] = issue.supportedFixes;
       if (kind === 'optional-card-backed-label') {
-        assert.equal(error.archifyDiagnostics.filter(entry => entry.evidence.verifiedRepair).length, 1);
+        assert.equal(error.blueprintLensDiagnostics.filter(entry => entry.evidence.verifiedRepair).length, 1);
         assert.match(fix, /only in an Explore viewer detail card \(omitted from the static page and print\/image exports\)/u);
         for (const { evidence: { native } } of [issue, ...siblings]) {
           assert.deepEqual(native.supportedFixes, []);
@@ -939,7 +939,7 @@ test('inline Explainer owns the verified automatic position clamp', async () => 
   const path = '/panels/0/blocks/0/spec/types/0/pos';
   let changes;
   await assert.rejects(prepareExplainerDiagrams(document, { quality: 'showcase' }), error => {
-    const [issue] = error.archifyDiagnostics;
+    const [issue] = error.blueprintLensDiagnostics;
     assert.equal(issue.evidence.native.code, 'class/type-outside-canvas');
     assert.equal(issue.subject.path, path);
     assert.equal(issue.evidence.verifiedRepair?.kind, 'optional-position-clamp');
@@ -989,7 +989,7 @@ test('inline Explainer rebases endpoint removals, replacements, sizes, and their
     const document = documentOf([blockOf(type, spec)]);
     let repair;
     await assert.rejects(prepareExplainerDiagrams(document), error => {
-      const diagnostics = error.archifyDiagnostics;
+      const diagnostics = error.blueprintLensDiagnostics;
       const primaries = diagnostics.filter(entry => entry.evidence.verifiedRepair?.kind === kind);
       assert.equal(primaries.length, 1, JSON.stringify(diagnostics));
       const [primary] = primaries;
@@ -1015,7 +1015,7 @@ test('inline Explainer rebases endpoint removals, replacements, sizes, and their
 test('diagram preparation reports invalid authored metadata before applying render overrides', async () => {
   const spec = { schema_version: 1, diagram_type: 'tree', meta: { title: 'Hierarchy', output: 7 }, nodes: [{ id: 'root', label: 'Root' }] };
   await assert.rejects(prepareExplainerDiagrams(documentOf([blockOf('tree', spec)])), error => {
-    const issue = error.archifyDiagnostics.find(entry => entry.code === 'explainer/diagram-schema');
+    const issue = error.blueprintLensDiagnostics.find(entry => entry.code === 'explainer/diagram-schema');
     assert.equal(issue?.subject.path, '/panels/0/blocks/0/spec/meta/output');
     assert.deepEqual(issue?.supportedFixes, ['use "string" at /panels/0/blocks/0/spec/meta/output']);
     return true;
@@ -1037,7 +1037,7 @@ test('explainer diagrams: short phased workflows form one row with phase labels;
   const wider = compileExplainerDiagram('workflow', [...phased, 'a | A | backend | locate', 'b | B | backend | locate', 'c | C | backend | locate', 'd | D | backend | locate', 'fix > a', 'a > b', 'b > c', 'c > d'], { id: 'wider' });
   assert.deepEqual(wider.nodes.filter(node => node.lane === 'locate').map(node => node.col), [0, 1, 2, 3, 4, 5], 'rows restart when a staircase would exceed six columns');
   assert.throws(() => compileExplainerDiagram('workflow', ['lane confirm | Confirm', 'alert | Alert | external | missing'], { id: 'phases' }),
-    error => (error.archifyDiagnostics || error.diagnostics || []).some(item => /undeclared lane/.test(item.message)));
+    error => (error.blueprintLensDiagnostics || error.diagnostics || []).some(item => /undeclared lane/.test(item.message)));
 });
 
 test('explainer diagrams: sequence phase rows become native segments over the following messages', () => {
@@ -1045,7 +1045,7 @@ test('explainer diagrams: sequence phase rows become native segments over the fo
   assert.deepEqual(spec.segments.map(segment => segment.label), ['TCP', 'TLS']);
   assert.ok(spec.segments[0].from < spec.messages[0].y && spec.segments[0].to > spec.messages[1].y && spec.segments[0].to < spec.segments[1].from);
   assert.ok(spec.segments[1].from < spec.messages[2].y && spec.segments[1].to > spec.messages[2].y);
-  assert.throws(() => compileExplainerDiagram('sequence', ['b | s | SYN', 'phase | Empty'], { id: 'empty' }), error => (error.archifyDiagnostics || error.diagnostics || []).some(item => /phase needs/.test(item.message)));
+  assert.throws(() => compileExplainerDiagram('sequence', ['b | s | SYN', 'phase | Empty'], { id: 'empty' }), error => (error.blueprintLensDiagnostics || error.diagnostics || []).some(item => /phase needs/.test(item.message)));
 });
 
 test('explainer diagrams: a linear workflow too wide for one row wraps into rows; questions get the decision mark', () => {
@@ -1117,7 +1117,7 @@ test('cyclic workflow preview follows the selected lanes while preserving author
   const classes = preview.attrs.find(attr => attr.name === 'class').value.split(' ');
   assert.equal(classes.includes('single-lane'), laneCount === 1, 'preview must use the rendered lane arrangement');
   if (laneCount === 1) assert.ok(classes.includes('bare-lanes'), 'a lone frame is redundant in the preview');
-  const bundle = nodes.find(node => node.attrs?.some(attr => attr.name === 'id' && attr.value === 'archify-explainer-prepared'));
+  const bundle = nodes.find(node => node.attrs?.some(attr => attr.name === 'id' && attr.value === 'blueprint-lens-explainer-prepared'));
   const restored = unpackPageBundle(JSON.parse(bundle.childNodes[0].value));
   assert.equal(renderExplainer(restored.document, restored), html, 'serialized delivery keeps the selected preview layout');
 });
@@ -1153,7 +1153,7 @@ test('explainer diagrams: cyclic architecture preserves renderable inputs at the
   const { diagrams } = await prepareExplainerDiagrams(documentOf([blockOf('architecture', spec)]), { quality: 'standard' });
   assert.equal(diagrams.architecture.checks.check.ok, true);
   assert.throws(() => compileExplainerDiagram('architecture', [...nodes, ...chain]),
-    error => error.archifyDiagnostics.some(item => item.code === 'explainer/diagram-shorthand-limit'),
+    error => error.blueprintLensDiagnostics.some(item => item.code === 'explainer/diagram-shorthand-limit'),
     'an already unsupported wide acyclic chain keeps its existing diagnostic');
 });
 
@@ -1217,11 +1217,11 @@ test('bounded preparation preserves authored order and HTML/SVG bytes with short
     ...Array.from({ length: 6 }, (_, i) => `n${i} > n${(i + 1) % 6}`), 'n0 > n4', 'n1 > n3', 'n2 > n5'];
   const spec = compileExplainerDiagram('workflow', ringRows, { id: 'ring' });
   await assert.rejects(prepareExplainerDiagrams(documentOf([blockOf('workflow', structuredClone(spec))])),
-    error => error.archifyDiagnostics?.some(entry => entry.code === 'explainer/diagram-render'));
+    error => error.blueprintLensDiagnostics?.some(entry => entry.code === 'explainer/diagram-render'));
   const edited = compileExplainerDiagram('architecture',['a | A','b | B','a > b','b > a']);
   edited.components[0].col = 99;
   await assert.rejects(prepareExplainerDiagrams(documentOf([blockOf('architecture',edited)])),
-    error=>error.archifyDiagnostics?.length>0);
+    error=>error.blueprintLensDiagnostics?.length>0);
 
   const blocks = [
     blockOf('workflow', spec, { id: 'review-loop' }),
@@ -1262,7 +1262,7 @@ test('editing a compiled spec invalidates shorthand row locations', async () => 
     const spec = compileExplainerDiagram('tree', edited ? ['root | Root'] : ['root | Root', 'child | Child | rot']);
     if (edited) spec.nodes.unshift({ id: 'child', label: 'Child', parent: 'rot' });
     await assert.rejects(prepareExplainerDiagrams(documentOf([blockOf('tree', spec)])), error => {
-      const issue = error.archifyDiagnostics.find(entry => entry.evidence.native?.code === 'tree/missing-parent');
+      const issue = error.blueprintLensDiagnostics.find(entry => entry.evidence.native?.code === 'tree/missing-parent');
       const blockPointer = '/panels/0/blocks/0';
       assert.equal(issue?.subject.path, edited ? `${blockPointer}/spec/nodes/0/parent` : blockPointer);
       if (edited) assert.ok(issue.supportedFixes.every(fix => !fix.includes('shorthand on line')));
@@ -1373,7 +1373,7 @@ test('compact diagrams support domain role naming via role <type> | <label> and 
   const omittedEntry = preparedOmitted.diagrams['omitted-locale-arch'];
   assert.equal(omittedEntry.spec.meta.locale, undefined, 'frozen spec retains omitted locale');
   assert.match(omittedEntry.svg, />Draft state<\/text>/, 'diagram legend displays custom role');
-  const omittedI18n = JSON.parse(omittedEntry.html.match(/<script id="archify-i18n-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  const omittedI18n = JSON.parse(omittedEntry.html.match(/<script id="blueprint-lens-i18n-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(omittedI18n.messages['viewer.kind.frontend'], 'Draft state', 'omitted-locale Viewer registers custom role label');
   assert.equal(omittedI18n.messages['viewer.lens.title'], '比较分组', 'omitted-locale explainer defaults Viewer lens to zh-CN');
   assert.equal(omittedI18n.messages['viewer.lens.instruction'], '选择一个分组以高亮对应元素。');
@@ -1406,6 +1406,6 @@ test('compact diagrams support domain role naming via role <type> | <label> and 
     [['role frontend | One', 'role frontend | Two', 'a | A'], 'explainer/diagram-role-duplicate'],
     [['role frontend | Only role'], 'explainer/diagram-rows'],
   ]) {
-    assert.throws(() => compileExplainerDiagram('architecture', badRows), error => error.archifyDiagnostics?.some(item => item.code === code), code);
+    assert.throws(() => compileExplainerDiagram('architecture', badRows), error => error.blueprintLensDiagnostics?.some(item => item.code === code), code);
   }
 });

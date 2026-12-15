@@ -8,8 +8,8 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
-const cli = path.join(skillRoot, 'bin/archify.mjs');
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
+const cli = path.join(skillRoot, 'bin/blueprint-lens.mjs');
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 // Pillow-encoded 2x2 images, independently decoded (including both animation frames).
 // The runtime and these tests need no image codec dependency.
@@ -78,7 +78,7 @@ function run(args) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [cli, ...args], {
       cwd: skillRoot, stdio: ['ignore', 'pipe', 'pipe'], timeout: 15000,
-      env: { ...process.env, ARCHIFY_BRAND_ALLOW_PRIVATE: '1' },
+      env: { ...process.env, BLUEPRINT_LENS_BRAND_ALLOW_PRIVATE: '1' },
     });
     let stdout = '', stderr = '';
     child.stdout.setEncoding('utf8').on('data', (chunk) => { stdout += chunk; });
@@ -145,7 +145,7 @@ for (const healthy of [false, true]) {
   test(`pinned WebP ${healthy ? 'retains full original bytes including trailing data' : 'rejects a matching digest of malformed bytes'}`, { timeout: 45000 }, async (t) => {
     const bytes = healthy ? controls.at(-1)[1] : invalid[0][1];
     const data = await fixture(t, { '/image': resource(bytes) });
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-webp-bounds-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-webp-bounds-'));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     const input = path.join(root, 'input.json'), output = path.join(root, 'output.html');
     const diagram = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples/web-app.architecture.json'), 'utf8'));

@@ -3,14 +3,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { ChromeVisualBrowser, findChrome, runVisualCheck } from '../archify/bin/visual-check.mjs';
-import { renderDiagramHtml } from '../archify/renderers/shared/cli.mjs';
-import { clearTimelineStems, compileTimeline } from '../archify/renderers/timeline/render-timeline.mjs';
-import { compileTree } from '../archify/renderers/tree/render-tree.mjs';
-import { checkRenderOutputHtml } from '../archify/scripts/check-render-output.mjs';
+import { ChromeVisualBrowser, findChrome, runVisualCheck } from '../blueprint-lens/bin/visual-check.mjs';
+import { renderDiagramHtml } from '../blueprint-lens/renderers/shared/cli.mjs';
+import { clearTimelineStems, compileTimeline } from '../blueprint-lens/renderers/timeline/render-timeline.mjs';
+import { compileTree } from '../blueprint-lens/renderers/tree/render-tree.mjs';
+import { checkRenderOutputHtml } from '../blueprint-lens/scripts/check-render-output.mjs';
 import { createScratchDirectory } from './helpers/scratch-directory.mjs';
 
-const template = fs.readFileSync(new URL('../archify/assets/template.html', import.meta.url), 'utf8');
+const template = fs.readFileSync(new URL('../blueprint-lens/assets/template.html', import.meta.url), 'utf8');
 const branches = [
   ['onboarding', 'Merchant onboarding', '商戶服務開通', 'review', 'Review merchant identity', '查核申請商戶及實際受益人身分', 'activate', 'Activate live processing', '啟用商戶正式付款服務'],
   ['acceptance', 'Payment acceptance', '付款受理作業', 'authorize', 'Resolve authorization declines', '查明信用卡交易授權失敗原因', 'capture', 'Recover delayed captures', '補登延遲入帳的付款交易'],
@@ -59,7 +59,7 @@ function rendererDirectoryTree() {
   const root = { id: 'node_0', label: 'renderers/', sublabel: 'Source directory' };
   return {
     schema_version: 1, diagram_type: 'tree',
-    meta: { title: 'Source tree of archify/renderers/', quality_profile: 'showcase' },
+    meta: { title: 'Source tree of blueprint-lens/renderers/', quality_profile: 'showcase' },
     nodes: [root, ...files.flatMap(([directory, file], i) => {
       const id = `node_${2 * i + 1}`;
       return [{ id, label: `${directory}/`, parent: root.id }, { id: `node_${2 * i + 2}`, label: file, parent: id }];
@@ -223,7 +223,7 @@ test('automatic Showcase Tree falls back to a readable rightward renderer direct
   assert.equal(checkRenderOutputHtml(renderTree(doc, standard)).composition.desktopReadability.hardFloorMet, false);
   assert.deepEqual(compileTree({ ...doc, layout: { direction: 'down' } }).buildLayoutReport(), downward);
 
-  const descriptiveHeader = { ...doc, meta: { ...doc.meta, title: 'Source tree of Archify renderer modules and shared helpers' } };
+  const descriptiveHeader = { ...doc, meta: { ...doc.meta, title: 'Source tree of Blueprint Lens renderer modules and shared helpers' } };
   const descriptiveCompiled = compileTree(descriptiveHeader);
   assert.equal(descriptiveCompiled.buildLayoutReport().direction, 'right');
   assert.equal(checkRenderOutputHtml(renderTree(descriptiveHeader, descriptiveCompiled)).ok, true);
@@ -313,7 +313,7 @@ test('explicit downward Showcase Tree tries leaf-only pairs before mixed pairs t
 async function assertChromeVisuals(t, cases) {
   const chromePath = findChrome();
   if (!chromePath) return t.skip('Chrome/Chromium is unavailable');
-  const dir = createScratchDirectory(path.join(os.tmpdir(), 'archify-showcase-layout-'));
+  const dir = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-showcase-layout-'));
   const browser = new ChromeVisualBrowser(chromePath);
   // Each visual-check gets a fresh page while the batch owns the Chrome process.
   const browserFactory = async () => {
@@ -476,7 +476,7 @@ test('Timeline clears a stem across an empty row', () => {
   [inner, outer].forEach(assertStemInCard);
 });
 
-const releaseTimeline = JSON.parse(fs.readFileSync(new URL('../archify/examples/archify-dev-activity.timeline.json', import.meta.url)));
+const releaseTimeline = JSON.parse(fs.readFileSync(new URL('../blueprint-lens/examples/blueprint-lens-dev-activity.timeline.json', import.meta.url)));
 const { layout: releaseLayout, ...automaticReleaseTimeline } = releaseTimeline;
 const timelineDetour = /<polyline\b[^>]*data-timeline-stem/;
 
@@ -551,7 +551,7 @@ test('automatic Showcase release Timeline passes visual-check in Chrome', t => a
   ['release-timeline', renderReleaseTimeline(compileTimeline(automaticReleaseTimeline).renderSvg())],
   ['descriptive-tree', renderTree({
     ...rendererDirectoryTree(),
-    meta: { ...rendererDirectoryTree().meta, title: 'Source tree of Archify renderer modules and shared helpers' },
+    meta: { ...rendererDirectoryTree().meta, title: 'Source tree of Blueprint Lens renderer modules and shared helpers' },
   })],
   ['downward-mixed-leaf-pairs', renderTree(mixedLeafPairTree(true))],
 ]));

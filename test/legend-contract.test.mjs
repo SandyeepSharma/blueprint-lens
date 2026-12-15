@@ -7,13 +7,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { failedDiagnostic, showcase } from './helpers/showcase-validation.mjs';
 import { applyVerifiedRepair, diagramCheck } from './helpers/scene-repairs.mjs';
-import { withIsolatedDiagnosticRecording } from '../archify/renderers/shared/diagnostics.mjs';
-import { validateSchema } from '../archify/renderers/shared/validator.mjs';
+import { withIsolatedDiagnosticRecording } from '../blueprint-lens/renderers/shared/diagnostics.mjs';
+import { validateSchema } from '../blueprint-lens/renderers/shared/validator.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
-const cli = path.join(skillRoot, 'bin/archify.mjs');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-legend-contract-'));
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
+const cli = path.join(skillRoot, 'bin/blueprint-lens.mjs');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-legend-contract-'));
 let sequence = 0;
 
 const FIXTURES = {
@@ -330,7 +330,7 @@ test('strict per-renderer schemas reject malformed legend contracts with path-pr
       const legend = typeof legendOrFactory === 'function' ? legendOrFactory(type) : legendOrFactory;
       assert.throws(() => withIsolatedDiagnosticRecording(() => validateSchema(type, withLegend(type, legend))),
         error => {
-          const diagnostics = error.archifyDiagnostics;
+          const diagnostics = error.blueprintLensDiagnostics;
           assert.ok(diagnostics?.some(({ subject }) => subject.path.startsWith(pathPrefix)),
             `${type}: expected a diagnostic under ${pathPrefix}: ${JSON.stringify(diagnostics)}`);
           return true;
@@ -439,7 +439,7 @@ test('measured legend rows share baselines and stay within the viewBox for local
 process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));
 
 test('legend entries reserve the width of their rendered label font', async () => {
-  const { renderLegend } = await import('../archify/renderers/shared/legend.mjs');
+  const { renderLegend } = await import('../blueprint-lens/renderers/shared/legend.mjs');
   const label = 'post-start-input-writer';
   const svg = renderLegend({
     entries: [{ kind: 'a', label }, { kind: 'b', label: 'next' }],
@@ -457,7 +457,7 @@ test('a fixed Architecture canvas offers a measured height for a fractional lege
   doc.meta.viewBox = [520, 320];
   doc.components = [{ id: 'policy', type: 'backend', label: 'Authorization policy', pos: [56, 218.5], size: [160, 58] }];
   for (const command of ['validate', 'layout', 'render']) {
-    const result = run('architecture', doc, command, { ARCHIFY_DIAGNOSTIC_FORMAT: 'json' });
+    const result = run('architecture', doc, command, { BLUEPRINT_LENS_DIAGNOSTIC_FORMAT: 'json' });
     assert.equal(result.status, 1, command);
     const receipt = JSON.parse(command === 'render' ? result.stderr : result.stdout);
     const issue = failedDiagnostic(receipt, 'legend/vertical-overflow');
@@ -604,7 +604,7 @@ for (const type of ['class', 'erd']) {
     const { diagnostics } = validateFailure(type, doc);
     assert.deepEqual(diagnostics.map(({ code }) => code), ['legend/content-overlap']);
     for (const command of ['deliver', 'render']) {
-      const result = run(type, doc, command, { ARCHIFY_DIAGNOSTIC_FORMAT: 'json' });
+      const result = run(type, doc, command, { BLUEPRINT_LENS_DIAGNOSTIC_FORMAT: 'json' });
       assert.equal(result.status, 1, result.stdout + result.stderr);
       const receipt = JSON.parse(command === 'render' ? result.stderr : result.stdout);
       assert.deepEqual(receipt.diagnostics, diagnostics, command);

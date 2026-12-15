@@ -39,7 +39,7 @@ These are finite versioned observations, not unique call sites or whole-reposito
 
 The pinned syn AST parser reads immutable captured bytes. Cargo supplies package/target/library names from captured manifests plus zero-byte source inventory stubs, using metadata --offline --locked --no-deps; no project build, .cargo config, rust-toolchain, build script, proc-macro or external source is loaded. The native Rust resolver handles crate/module namespaces, editions, module paths, use aliases/globs, lexical shadowing and explicit local workspace library identities. It reuses existing range hashes, coverage and investigation consumers. It does not reuse JS/Python runtime import semantics.
 
-Actual local profile: installed cargo/rustc 1.89.0, Darwin arm64 host cfg, workspace library/binary targets, tests false, default features plus local path forwarding; serde_json float runs additionally select float_roundtrip. Unknown build-script cfg stays unknown. This is not Cargo's complete resolve/build graph; target-specific dependencies, feature unification and externally supplied build output may affect applicability. All manifests, exclusions, opaque macros, conditional definitions, target cfg and missing modules are disclosed in each report's scope. Full user settings and required tooling: [RUST.md](../../archify/modules/code-analysis/docs/RUST.md).
+Actual local profile: installed cargo/rustc 1.89.0, Darwin arm64 host cfg, workspace library/binary targets, tests false, default features plus local path forwarding; serde_json float runs additionally select float_roundtrip. Unknown build-script cfg stays unknown. This is not Cargo's complete resolve/build graph; target-specific dependencies, feature unification and externally supplied build output may affect applicability. All manifests, exclusions, opaque macros, conditional definitions, target cfg and missing modules are disclosed in each report's scope. Full user settings and required tooling: [RUST.md](../../blueprint-lens/modules/code-analysis/docs/RUST.md).
 
 Backend choice evidence is bounded. Captured-stub Cargo metadata agreed with the actual fixed regex/serde_json package names, editions and targets (about 0.017 seconds per local metadata run); syntax parsing recovered the selected source definitions/calls without project dependencies. A real offline compiler comparison for regex-syntax failed in 0.034 seconds because Cargo's workspace resolution required an uncached regex-cli dependency, lexopt. It did not reach compilation, so it is not a compiler precision result. This demonstrates a configuration/cache cost which the bounded source profile avoids; it does not prove equivalence to compilation. rust-analyzer is absent and was not benchmarked. Reusing its semantic backend remains future work, not an adopted claim.
 
@@ -59,11 +59,11 @@ A fresh isolated helper dependency cache build took 9.90 seconds, 7,375,348 byte
 Clone the exact commits above into regex, regex-base, serde-json and serde-json-base under one sample directory. Then:
 
 ```sh
-python3 benchmarks/code-analysis-go-rust/run-rust.py --cli archify/bin/archify.mjs --samples-root /path/to/samples --out /tmp/rust-source
-unzip archify.zip -d /tmp/rust-package
-python3 benchmarks/code-analysis-go-rust/run-rust.py --cli /tmp/rust-package/archify/bin/archify.mjs --samples-root /path/to/samples --out /tmp/rust-zip
+python3 benchmarks/code-analysis-go-rust/run-rust.py --cli blueprint-lens/bin/blueprint-lens.mjs --samples-root /path/to/samples --out /tmp/rust-source
+unzip blueprint-lens.zip -d /tmp/rust-package
+python3 benchmarks/code-analysis-go-rust/run-rust.py --cli /tmp/rust-package/blueprint-lens/bin/blueprint-lens.mjs --samples-root /path/to/samples --out /tmp/rust-zip
 ```
 
-The replay uses offline helper builds: cache its locked dependencies first (cargo build --locked --manifest-path archify/modules/code-analysis/extract/rust/Cargo.toml), or run an initial normal CLI capture with Rust offline disabled. Existing npm parser/schema dependencies may also need initial module setup.
+The replay uses offline helper builds: cache its locked dependencies first (cargo build --locked --manifest-path blueprint-lens/modules/code-analysis/extract/rust/Cargo.toml), or run an initial normal CLI capture with Rust offline disabled. Existing npm parser/schema dependencies may also need initial module setup.
 
 Remaining Rust gaps include methods/traits/associated calls, local item targets, struct/type/field navigation, macros/build scripts/generated output, external crates, complete Cargo feature/target semantics, and complete caller/impact claims. Go retains its documented typing/workspace/method gaps. With both first bounded investigations present, continue from observed wrong targets, omissions and interrupted source investigations across Go, Rust, JS/TS, Python and Java. First priority remains preventing navigation to incorrect source.

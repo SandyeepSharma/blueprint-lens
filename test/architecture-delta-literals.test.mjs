@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'parse5';
 
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
 const attr = (node, name) => node.attrs?.find((entry) => entry.name === name)?.value;
 const descendants = (node) => [node, ...(node.childNodes || []).flatMap(descendants)];
 const textContent = (node) => node.nodeName === '#text' ? node.value : (node.childNodes || []).map(textContent).join('');
@@ -48,7 +48,7 @@ function fixtures(kind, operation, fixtureLabels = labels) {
 }
 
 function compareFixtures(t, documents) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-delta-literals-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-delta-literals-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const inputs = documents.map((value, index) => {
     const file = path.join(dir, `${index}.json`);
@@ -56,7 +56,7 @@ function compareFixtures(t, documents) {
     return file;
   });
   const output = path.join(dir, 'delta.html');
-  const run = spawnSync(process.execPath, [path.join(skillRoot, 'bin/archify.mjs'),
+  const run = spawnSync(process.execPath, [path.join(skillRoot, 'bin/blueprint-lens.mjs'),
     'compare', 'architecture', ...inputs, output, '--quality', 'standard', '--json'],
   { cwd: skillRoot, encoding: 'utf8', timeout: 30000 });
   assert.ifError(run.error);

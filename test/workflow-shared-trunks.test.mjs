@@ -5,10 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { compileWorkflow } from '../archify/renderers/workflow/workflow-compiler.mjs';
-import { checkRenderOutputHtml } from '../archify/scripts/check-render-output.mjs';
+import { compileWorkflow } from '../blueprint-lens/renderers/workflow/workflow-compiler.mjs';
+import { checkRenderOutputHtml } from '../blueprint-lens/scripts/check-render-output.mjs';
 
-const checker = fileURLToPath(new URL('../archify/scripts/check-render-output.mjs', import.meta.url));
+const checker = fileURLToPath(new URL('../blueprint-lens/scripts/check-render-output.mjs', import.meta.url));
 
 function sharedCrossingWorkflow() {
   return {
@@ -28,9 +28,9 @@ function sharedCrossingWorkflow() {
 }
 
 test('shared crossings retain actionable diagnostics in public compilation and layout JSON', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-crossing-diagnostics-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-crossing-diagnostics-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const renderer = fileURLToPath(new URL('../archify/renderers/workflow/render-workflow.mjs', import.meta.url));
+  const renderer = fileURLToPath(new URL('../blueprint-lens/renderers/workflow/render-workflow.mjs', import.meta.url));
   for (const profile of ['standard', 'showcase']) {
     const workflow = sharedCrossingWorkflow();
     workflow.meta.quality_profile = profile;
@@ -47,7 +47,7 @@ test('shared crossings retain actionable diagnostics in public compilation and l
     const input = path.join(dir, `${profile}.workflow.json`);
     fs.writeFileSync(input, JSON.stringify(workflow));
     const child = spawnSync(process.execPath, [renderer, input, path.join(dir, `${profile}.html`), '--layout-json'], {
-      encoding: 'utf8', env: { ...process.env, ARCHIFY_QUALITY_PROFILE: profile },
+      encoding: 'utf8', env: { ...process.env, BLUEPRINT_LENS_QUALITY_PROFILE: profile },
     });
     assert.equal(child.status, profile === 'showcase' ? 1 : 0, child.stderr);
     assert.deepEqual(JSON.parse(child.stdout).diagnostics, compiled.receipt.diagnostics);
@@ -55,7 +55,7 @@ test('shared crossings retain actionable diagnostics in public compilation and l
 });
 
 test('workflow v2 compiler and final HTML agree on crossings at redundant via points', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-crossing-waypoints-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-crossing-waypoints-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   for (const split of ['neither', 'left', 'right', 'both']) {
     const workflow = sharedCrossingWorkflow();
@@ -112,7 +112,7 @@ function checkGeometry(t, body, profile = 'showcase', contract = 'readable-v2') 
 }
 
 function checkSvg(t, body, profile = 'showcase', contract = 'readable-v2') {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-shared-trunks-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-shared-trunks-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const file = path.join(dir, 'diagram.html');
   fs.writeFileSync(file, geometryHtml(body, profile, contract));

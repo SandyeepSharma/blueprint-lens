@@ -5,12 +5,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { findChrome } from '../archify/bin/visual-check.mjs';
+import { findChrome } from '../blueprint-lens/bin/visual-check.mjs';
 import { desktopBrowser, desktopPointerCheck } from './helpers/desktop-browser.mjs';
 import { createScratchDirectory } from './helpers/scratch-directory.mjs';
 
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
 
 function payloadSequence() {
   return {
@@ -63,7 +63,7 @@ async function openViewer(t, output, query) {
   await loaded;
   await checkPointer();
   await run('document.fonts.ready');
-  await run('Archify.viewerChromeLayout.whenStable()');
+  await run('BlueprintLens.viewerChromeLayout.whenStable()');
   const settle = () => run('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
   const key = async (name, code, virtualKey) => {
     await send('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code, windowsVirtualKeyCode: virtualKey, ...(name === 'Enter' ? { text: '\r', unmodifiedText: '\r' } : {}) });
@@ -102,7 +102,7 @@ async function openViewer(t, output, query) {
       chipHidden: chip.hidden,
       chipWithinViewport: chipRect.left >= 0 && chipRect.right <= innerWidth && chipRect.top >= 0 && chipRect.bottom <= innerHeight,
       canvasVisible: svgRect.width > chipRect.width * 1.5,
-      pinned: Archify.focus.relationship ? Archify.focus.relationship() : null,
+      pinned: BlueprintLens.focus.relationship ? BlueprintLens.focus.relationship() : null,
       focused: document.activeElement && (document.activeElement.id || document.activeElement.getAttribute('data-relationship-key')),
       svgText: document.querySelector('.diagram-container > svg').outerHTML,
       errors: pageErrors,
@@ -112,15 +112,15 @@ async function openViewer(t, output, query) {
 }
 
 test('Semantic Passport shows a before/after field diff for a pinned payload message', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run real-browser passport payload checks.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run real-browser passport payload checks.',
 }, async (t) => {
-  const scratch = createScratchDirectory(path.join(os.tmpdir(), 'archify-passport-payload-'));
+  const scratch = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-passport-payload-'));
   const input = path.join(scratch, 'payload.json');
   const output = path.join(scratch, 'payload.html');
   fs.writeFileSync(input, JSON.stringify(payloadSequence()));
   execFileSync(process.execPath, [path.join(skillRoot, 'renderers/sequence/render-sequence.mjs'), input, output]);
   const html = fs.readFileSync(output, 'utf8');
-  assert.match(html, /<script id="archify-payloads-data" type="application\/json">/);
+  assert.match(html, /<script id="blueprint-lens-payloads-data" type="application\/json">/);
 
   const viewer = await openViewer(t, output, '?theme=dark&keep=yes');
   const { run, key, clickSelector, payloadState } = viewer;
@@ -152,16 +152,16 @@ test('Semantic Passport shows a before/after field diff for a pinned payload mes
   assert.equal(diff.canvasVisible, true, 'the passport does not cover the canvas');
   assert.equal(diff.pinned && diff.pinned.id, 'm-create');
 
-  if (process.env.ARCHIFY_TEST_EVIDENCE_DIR) {
-    fs.mkdirSync(process.env.ARCHIFY_TEST_EVIDENCE_DIR, { recursive: true });
+  if (process.env.BLUEPRINT_LENS_TEST_EVIDENCE_DIR) {
+    fs.mkdirSync(process.env.BLUEPRINT_LENS_TEST_EVIDENCE_DIR, { recursive: true });
     const capture = await viewer.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
-    fs.writeFileSync(path.join(process.env.ARCHIFY_TEST_EVIDENCE_DIR, 'passport-payload-diff-dark.png'), Buffer.from(capture.data, 'base64'));
+    fs.writeFileSync(path.join(process.env.BLUEPRINT_LENS_TEST_EVIDENCE_DIR, 'passport-payload-diff-dark.png'), Buffer.from(capture.data, 'base64'));
   }
 
   await run(`document.getElementById('focus-payload-body').focus()`);
   assert.equal((await payloadState()).focused, 'focus-payload-body', 'the payload body is keyboard focusable');
 
-  assert.equal(await run(`Archify.focus.inspectRelationshipById('m-ok')`), true);
+  assert.equal(await run(`BlueprintLens.focus.inspectRelationshipById('m-ok')`), true);
   const afterOnly = await payloadState();
   assert.equal(afterOnly.mode, 'after');
   assert.equal(afterOnly.role, 'Response', 'return messages are labelled as responses');
@@ -170,21 +170,21 @@ test('Semantic Passport shows a before/after field diff for a pinned payload mes
     ['unchanged', 'status', '"ok"'],
   ]);
 
-  assert.equal(await run(`Archify.focus.inspectRelationshipById('m-charge')`), true);
+  assert.equal(await run(`BlueprintLens.focus.inspectRelationshipById('m-charge')`), true);
   const sample = await payloadState();
   assert.equal(sample.mode, 'sample');
   assert.equal(sample.rows.length, 2);
 
-  assert.equal(await run(`Archify.focus.inspectRelationshipById('m-done')`), true);
+  assert.equal(await run(`BlueprintLens.focus.inspectRelationshipById('m-done')`), true);
   const bare = await payloadState();
   assert.equal(bare.hidden, true, 'messages without a payload hide the section');
   assert.equal(bare.chipHidden, false);
 
-  await run(`Archify.focus.set('api')`);
+  await run(`BlueprintLens.focus.set('api')`);
   assert.equal((await payloadState()).hidden, true, 'node focus never shows a payload');
 
-  await run(`Archify.motionGovernor.pause()`);
-  assert.equal(await run(`Archify.focus.inspectRelationshipById('m-create')`), true);
+  await run(`BlueprintLens.motionGovernor.pause()`);
+  assert.equal(await run(`BlueprintLens.focus.inspectRelationshipById('m-create')`), true);
   const still = await payloadState();
   assert.equal(still.mode, 'diff', 'Still mode keeps the payload diff available');
   await key('Escape', 'Escape', 27);
@@ -194,9 +194,9 @@ test('Semantic Passport shows a before/after field diff for a pinned payload mes
 });
 
 test('payload diff keeps the same structure and distinct colours across themes and presets', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run real-browser passport payload checks.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run real-browser passport payload checks.',
 }, async (t) => {
-  const scratch = createScratchDirectory(path.join(os.tmpdir(), 'archify-passport-payload-themes-'));
+  const scratch = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-passport-payload-themes-'));
   const diagram = payloadSequence();
   const input = path.join(scratch, 'payload.json');
   const output = path.join(scratch, 'payload.html');
@@ -208,7 +208,7 @@ test('payload diff keeps the same structure and distinct colours across themes a
   for (const theme of ['light', 'dark']) {
     for (const preset of ['classic', 'signal-flow', 'blueprint', 'editorial']) {
       await run(`document.documentElement.setAttribute('data-theme', ${JSON.stringify(theme)}); document.documentElement.setAttribute('data-preset', ${JSON.stringify(preset)});`);
-      await run(`Archify.focus.clear(); Archify.focus.inspectRelationshipById('m-create')`);
+      await run(`BlueprintLens.focus.clear(); BlueprintLens.focus.inspectRelationshipById('m-create')`);
       const state = await payloadState();
       assert.equal(state.mode, 'diff', `${theme}/${preset}`);
       const visible = state.rows.filter((row) => !row.folded);

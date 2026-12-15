@@ -8,23 +8,23 @@ import { checkCloudflareOutput } from '../website/scripts/check-cloudflare-outpu
 import { contributorPaths } from '../website/scripts/publish-seo.mjs';
 
 function fixture(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-cloudflare-output-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-cloudflare-output-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const names = [...sitePages.flatMap(page => ['en', 'zh'].map(lang => canonicalPath(page, lang).slice(1) || 'index')), ...contributorPaths().map(route => route.slice(1))];
-  const urls = names.map(name => `https://archify.si/${name === 'index' ? '' : name}`);
+  const urls = names.map(name => `https://sandyeepsharma.github.io/blueprint-lens/${name === 'index' ? '' : name}`);
   for (const [index, name] of names.entries()) {
     fs.mkdirSync(path.dirname(path.join(root, `${name}.html`)), { recursive: true });
-    fs.writeFileSync(path.join(root, `${name}.html`), `<!doctype html><title>Archify</title><link rel="canonical" href="${urls[index]}">`);
+    fs.writeFileSync(path.join(root, `${name}.html`), `<!doctype html><title>Blueprint Lens</title><link rel="canonical" href="${urls[index]}">`);
   }
   fs.writeFileSync(path.join(root, '404.html'), '<!doctype html><title>Not found</title>');
   fs.writeFileSync(path.join(root, 'sitemap.xml'), `<urlset>${urls.map(url => `<url><loc>${url}</loc></url>`).join('')}</urlset>`);
-  fs.writeFileSync(path.join(root, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: https://archify.si/sitemap.xml\n');
-  fs.writeFileSync(path.join(root, '_headers'), '/*.json\n  X-Robots-Tag: noindex\n/*.archify.md\n  X-Robots-Tag: noindex\n');
+  fs.writeFileSync(path.join(root, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: https://sandyeepsharma.github.io/blueprint-lens/sitemap.xml\n');
+  fs.writeFileSync(path.join(root, '_headers'), '/*.json\n  X-Robots-Tag: noindex\n/*.blueprint-lens.md\n  X-Robots-Tag: noindex\n');
   fs.writeFileSync(path.join(root, 'site.css'), 'body { color: black; }');
   fs.appendFileSync(path.join(root, 'index.html'), '<link href="site.css" rel="stylesheet"><a href="/guide?lang=zh#install">Guide</a>');
-  const manifest = path.join(root, 'skill-updates/archify/stable.json');
+  const manifest = path.join(root, 'skill-updates/blueprint-lens/stable.json');
   fs.mkdirSync(path.dirname(manifest), { recursive: true });
-  fs.copyFileSync(new URL('../docs/skill-updates/archify/stable.json', import.meta.url), manifest);
+  fs.copyFileSync(new URL('../docs/skill-updates/blueprint-lens/stable.json', import.meta.url), manifest);
   return root;
 }
 

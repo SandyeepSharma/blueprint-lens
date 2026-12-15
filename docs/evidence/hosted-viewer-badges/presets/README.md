@@ -1,6 +1,6 @@
 # Hosted Viewer preset comparisons
 
-These pairs complete the signal-flow and blueprint evidence requested in [#1195](https://github.com/tt-a1i/archify/issues/1195#issuecomment-6690778603). The existing editorial comparison remains in the parent directory.
+These pairs complete the signal-flow and blueprint evidence requested in #1195. The existing editorial comparison remains in the parent directory.
 
 Both revisions render the same [input](explainer.json). The editorial page opens its Viewer, then the actual preset menu selects signal-flow or blueprint. Viewport 1440 × 900, light theme, API focus, 100% zoom and Still motion are matched. This tests hosted presets without adding new page styles.
 

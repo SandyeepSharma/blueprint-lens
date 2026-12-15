@@ -6,8 +6,8 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
-const cli = path.join(skillRoot, 'bin/archify.mjs');
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
+const cli = path.join(skillRoot, 'bin/blueprint-lens.mjs');
 const fixture = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples/checkout-platform.base.architecture.json'), 'utf8'));
 const translations = {
   'legend.architecture.backend': 'Original backend wording',
@@ -30,7 +30,7 @@ for (const [name, before, after, changed, sourceChanged = changed] of [
   ['removing an empty translation catalog', {}, undefined, false, true],
 ]) {
   test(`compare reports presentation accurately when ${name}`, { timeout: 30000 }, (t) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-delta-translations-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-delta-translations-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     const paths = [path.join(dir, 'before.json'), path.join(dir, 'after.json')];
     [before, after].forEach((catalog, index) => {
@@ -59,7 +59,7 @@ for (const [name, before, after, changed, sourceChanged = changed] of [
     assert.equal(receipt.base.semanticSha256 !== receipt.head.semanticSha256, sourceChanged);
     assert.deepEqual(JSON.parse(fs.readFileSync(sidecar, 'utf8')), receipt);
     const html = fs.readFileSync(output, 'utf8');
-    const embedded = html.match(/<script id="archify-compare-receipt" type="application\/json">([\s\S]*?)<\/script>/);
+    const embedded = html.match(/<script id="blueprint-lens-compare-receipt" type="application\/json">([\s\S]*?)<\/script>/);
     assert.ok(embedded, 'compare HTML must carry the matching review receipt');
     const review = JSON.parse(embedded[1]);
     assert.deepEqual(review.summary, receipt.summary);

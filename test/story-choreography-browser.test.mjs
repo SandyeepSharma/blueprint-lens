@@ -5,24 +5,24 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { findChrome } from '../archify/bin/visual-check.mjs';
+import { findChrome } from '../blueprint-lens/bin/visual-check.mjs';
 import { desktopBrowser } from './helpers/desktop-browser.mjs';
 import { createScratchDirectory } from './helpers/scratch-directory.mjs';
-import { normalizeChoreographySpec } from '../archify/story/choreography-plan.mjs';
-import { createCompiledStoryTheme } from '../archify/story/story-svg.mjs';
-import { BAKE_PRESETS, BAKE_THEMES, bakeSvg, compileColorMix, extractCanonicalSvg, loadViewerStyles, resolveThemeVariables } from '../archify/story/svg-bake.mjs';
+import { normalizeChoreographySpec } from '../blueprint-lens/story/choreography-plan.mjs';
+import { createCompiledStoryTheme } from '../blueprint-lens/story/story-svg.mjs';
+import { BAKE_PRESETS, BAKE_THEMES, bakeSvg, compileColorMix, extractCanonicalSvg, loadViewerStyles, resolveThemeVariables } from '../blueprint-lens/story/svg-bake.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(here, '..', 'archify');
-const cli = path.join(skillRoot, 'bin', 'archify.mjs');
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
+const skillRoot = path.resolve(here, '..', 'blueprint-lens');
+const cli = path.join(skillRoot, 'bin', 'blueprint-lens.mjs');
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
 
 function run(args, cwd = skillRoot) {
   return spawnSync(process.execPath, [cli, ...args], {
     cwd,
     encoding: 'utf8',
     maxBuffer: 32 * 1024 * 1024,
-    env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' },
+    env: { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' },
   });
 }
 
@@ -86,9 +86,9 @@ function buildChoreographySample(dir) {
 
 test('story SVGs render in <img>/<picture>, settle under prefers-reduced-motion, and story video/stage export 1080p MP4 & WebM in Chrome', {
   timeout: 120000,
-  skip: chrome ? false : 'Set ARCHIFY_CHROME for the real-browser choreography check.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME for the real-browser choreography check.',
 }, async (t) => {
-  const dir = createScratchDirectory(path.join(os.tmpdir(), 'archify-story-choreo-browser-'));
+  const dir = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-story-choreo-browser-'));
   const spec = buildChoreographySample(dir);
   const svgRes = run(['story', 'svg', spec, path.join(dir, 'walkthrough'), '--theme', 'both', '--still', '--json'], dir);
   assert.equal(svgRes.status, 0, svgRes.stdout + svgRes.stderr);
@@ -175,12 +175,12 @@ test('story SVGs render in <img>/<picture>, settle under prefers-reduced-motion,
   const playback = await evalJs(`(() => {
     const captionOpacity = () => [...document.querySelectorAll('.stage-pane.is-active .story-caption')]
       .map(caption => Number(getComputedStyle(caption).opacity));
-    const opening = window.ArchifyStoryStage.state();
+    const opening = window.BlueprintLensStoryStage.state();
     const openingCaptions = captionOpacity();
     const range = document.getElementById('stage-range');
     range.value = 6;
     range.dispatchEvent(new Event('change'));
-    const scrubbed = window.ArchifyStoryStage.state();
+    const scrubbed = window.BlueprintLensStoryStage.state();
     return { opening, openingCaptions, scrubbed, scrubbedCaptions: captionOpacity() };
   })()`);
   await t.test('Stage opens paused and scrubs between scenes with reduced motion', () => {
@@ -192,7 +192,7 @@ test('story SVGs render in <img>/<picture>, settle under prefers-reduced-motion,
     assert.deepEqual(playback.scrubbedCaptions, [0, 1]);
   });
   for (const theme of ['light', 'dark']) {
-    const actualColors = await evalJs(`(() => { window.ArchifyStoryStage.pause(); window.ArchifyStoryStage.setTheme('${theme}'); return (${nativeColors})(document.querySelector('.stage-pane.is-active > svg')); })()`);
+    const actualColors = await evalJs(`(() => { window.BlueprintLensStoryStage.pause(); window.BlueprintLensStoryStage.setTheme('${theme}'); return (${nativeColors})(document.querySelector('.stage-pane.is-active > svg')); })()`);
     assert.deepEqual(actualColors, expectedColors[theme], `${theme} native diagram colors match the standalone SVG`);
   }
   await t.test('Stage preset menu follows Viewer click, focus, and keyboard behavior', async () => {
@@ -428,11 +428,11 @@ test('story SVGs render in <img>/<picture>, settle under prefers-reduced-motion,
     assert.ok(Math.abs(result.before - result.after) < 5, 'switching while playing does not restart or reseek the animation');
   });
   const stageCheck = await evalJs(`(async () => {
-    window.ArchifyStoryStage.pause();
-    window.ArchifyStoryStage.seek(6.0);
-    window.ArchifyStoryStage.setTheme('light');
-    const state = window.ArchifyStoryStage.state();
-    const pngBlob = await window.ArchifyStoryStage.exportPNG({ time: 6.0 });
+    window.BlueprintLensStoryStage.pause();
+    window.BlueprintLensStoryStage.seek(6.0);
+    window.BlueprintLensStoryStage.setTheme('light');
+    const state = window.BlueprintLensStoryStage.state();
+    const pngBlob = await window.BlueprintLensStoryStage.exportPNG({ time: 6.0 });
     const bmp = await createImageBitmap(pngBlob);
     const pngDims = { width: bmp.width, height: bmp.height };
     bmp.close();
@@ -442,7 +442,7 @@ test('story SVGs render in <img>/<picture>, settle under prefers-reduced-motion,
     const presetButton = document.getElementById('stage-preset');
     presetButton.click();
     const presetOpenBeforeExport = presetButton.getAttribute('aria-expanded') === 'true';
-    const vidBlob = await window.ArchifyStoryStage.exportVideo({ format: 'webm', start: 2, seconds: 5, fps: 1, onProgress: ev => {
+    const vidBlob = await window.BlueprintLensStoryStage.exportVideo({ format: 'webm', start: 2, seconds: 5, fps: 1, onProgress: ev => {
       if (ev.frame === 1) {
         controlsLocked = controls.every(el => el.disabled) && presetButton.getAttribute('aria-expanded') === 'false';
         document.getElementById('stage-theme').click();
@@ -450,20 +450,20 @@ test('story SVGs render in <img>/<picture>, settle under prefers-reduced-motion,
         document.body.dispatchEvent(new KeyboardEvent('keydown', {key:'s',bubbles:true}));
         document.body.dispatchEvent(new KeyboardEvent('keydown', {key:'e',bubbles:true}));
         controlsLocked = controlsLocked && document.getElementById('stage-export').getAttribute('aria-expanded') === 'false';
-        window.ArchifyStoryStage.setTheme('dark');
-        window.ArchifyStoryStage.setPreset('blueprint');
+        window.BlueprintLensStoryStage.setTheme('dark');
+        window.BlueprintLensStoryStage.setPreset('blueprint');
         document.getElementById('stage-replay').click();
         document.dispatchEvent(new KeyboardEvent('keydown', {code:'Space',bubbles:true}));
-        controlsLocked = controlsLocked && !window.ArchifyStoryStage.state().playing;
-        overlappingExport = window.ArchifyStoryStage.exportVideo({ format: 'webm', start: 0, seconds: 0.1, fps: 10 })
+        controlsLocked = controlsLocked && !window.BlueprintLensStoryStage.state().playing;
+        overlappingExport = window.BlueprintLensStoryStage.exportVideo({ format: 'webm', start: 0, seconds: 0.1, fps: 10 })
           .then(() => null, error => error.message);
       }
     } });
     const overlapMessage = await overlappingExport;
-    const themeAfterExport = window.ArchifyStoryStage.state().theme;
-    const presetAfterExport = window.ArchifyStoryStage.state().preset;
-    const timeAfterExport = window.ArchifyStoryStage.state().time;
-    const stage = window.ArchifyStoryStage;
+    const themeAfterExport = window.BlueprintLensStoryStage.state().theme;
+    const presetAfterExport = window.BlueprintLensStoryStage.state().preset;
+    const timeAfterExport = window.BlueprintLensStoryStage.state().time;
+    const stage = window.BlueprintLensStoryStage;
     const cancelDuringExport = async (startExport, cancel, signal) => {
       try {
         await startExport({
@@ -485,7 +485,7 @@ test('story SVGs render in <img>/<picture>, settle under prefers-reduced-motion,
       ),
     };
     let invalidRangeRejected = false;
-    try { await window.ArchifyStoryStage.exportVideo({start:window.ArchifyStoryStage.duration + 1,seconds:1}); }
+    try { await window.BlueprintLensStoryStage.exportVideo({start:window.BlueprintLensStoryStage.duration + 1,seconds:1}); }
     catch(error) { invalidRangeRejected = /range/i.test(error.message); }
     const head = [...new Uint8Array(await vidBlob.slice(0, 4).arrayBuffer())];
     const vUrl = URL.createObjectURL(vidBlob);
@@ -540,7 +540,7 @@ test('story SVGs render in <img>/<picture>, settle under prefers-reduced-motion,
       const originalAudioEncoder = window.AudioEncoder;
       try {
         window.AudioEncoder = undefined;
-        const mp4 = await window.ArchifyStoryStage.exportVideo({format:'mp4',start:4.5,seconds:0.1,fps:10});
+        const mp4 = await window.BlueprintLensStoryStage.exportVideo({format:'mp4',start:4.5,seconds:0.1,fps:10});
         silentMp4Head = new TextDecoder().decode(await mp4.slice(4,12).arrayBuffer());
       } finally { window.AudioEncoder = originalAudioEncoder; }
     }
@@ -574,7 +574,7 @@ test('story SVGs render in <img>/<picture>, settle under prefers-reduced-motion,
   assert.equal(stageCheck.videoDims.height, 1080);
   assert.ok(stageCheck.videoDims.duration > 0.25);
 
-  // 4. End-to-end CLI `archify story video` (.webm always; .mp4 when Chrome H.264 codec is compiled in)
+  // 4. End-to-end CLI `blueprint-lens story video` (.webm always; .mp4 when Chrome H.264 codec is compiled in)
   const webmOut = path.join(dir, 'cli-export.webm');
   const webmCli = run(['story', 'video', spec, webmOut, '--format', 'webm', '--fps', '10', '--start', '4.5', '--seconds', '0.4', '--json'], dir);
   assert.equal(webmCli.status, 0, webmCli.stdout + webmCli.stderr);
@@ -666,7 +666,7 @@ test('story SVGs render in <img>/<picture>, settle under prefers-reduced-motion,
 });
 
 test('Story Stage seeks by pointer and keyboard at 320px and 768px', { skip: !chrome }, async (t) => {
-  const dir = createScratchDirectory(path.join(os.tmpdir(), 'archify-story-seek-'));
+  const dir = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-story-seek-'));
   const spec = buildChoreographySample(dir);
   const stageHtml = path.join(dir, 'stage.html');
   const stage = run(['story', 'stage', spec, stageHtml], dir);
@@ -711,7 +711,7 @@ test('Story Stage seeks by pointer and keyboard at 320px and 768px', { skip: !ch
 });
 
 test('choreography preserves revisits, successive labels, parallel travel, initial focus and finite playback', { skip: !chrome }, async (t) => {
-  const dir = createScratchDirectory(path.join(os.tmpdir(), 'archify-story-motion-'));
+  const dir = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-story-motion-'));
   buildChoreographySample(dir);
   const diagramPath = path.join(dir, 'before.json');
   const diagram = JSON.parse(fs.readFileSync(diagramPath, 'utf8'));

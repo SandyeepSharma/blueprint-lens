@@ -5,10 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs';
-import { checkRenderOutputHtml } from '../archify/scripts/check-render-output.mjs';
+import { ChromeVisualBrowser, findChrome } from '../blueprint-lens/bin/visual-check.mjs';
+import { checkRenderOutputHtml } from '../blueprint-lens/scripts/check-render-output.mjs';
 
-const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
 
 function finalizeSequence(dir, spec) {
   const input = path.join(dir, 'source.json');
@@ -26,8 +26,8 @@ function finalizeSequence(dir, spec) {
 }
 
 test('the payment draft finalizes in Chrome after applying the offered schedule once', t => {
-  if (!Object.hasOwn(process.env, 'ARCHIFY_CHROME')) return t.skip('Set ARCHIFY_CHROME for real browser checks');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-sequence-payment-schedule-'));
+  if (!Object.hasOwn(process.env, 'BLUEPRINT_LENS_CHROME')) return t.skip('Set BLUEPRINT_LENS_CHROME for real browser checks');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-sequence-payment-schedule-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const fixture = new URL('./fixtures/sequence-first-draft/scan-to-pay.sequence.json', import.meta.url);
   const spec = JSON.parse(fs.readFileSync(fixture, 'utf8'));
@@ -90,10 +90,10 @@ async function observeSequence(browser, session) {
 }
 
 test('authored sequence canvases default to spread and keep real browser labels inside their columns', async (t) => {
-  if (!Object.hasOwn(process.env, 'ARCHIFY_CHROME')) return t.skip('Set ARCHIFY_CHROME for real browser checks');
+  if (!Object.hasOwn(process.env, 'BLUEPRINT_LENS_CHROME')) return t.skip('Set BLUEPRINT_LENS_CHROME for real browser checks');
   const chrome = findChrome();
   assert.ok(chrome, 'The configured browser regression requires Chrome');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-sequence-width-default-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-sequence-width-default-'));
   const browser = new ChromeVisualBrowser(chrome);
   try {
     const session = await browser.sessionPromise;
@@ -159,10 +159,10 @@ test('authored sequence canvases default to spread and keep real browser labels 
 });
 
 test('automatic sequence spread recovers crowded headers without losing real browser glyphs or masks', async (t) => {
-  if (!Object.hasOwn(process.env, 'ARCHIFY_CHROME')) return t.skip('Set ARCHIFY_CHROME for real browser checks');
+  if (!Object.hasOwn(process.env, 'BLUEPRINT_LENS_CHROME')) return t.skip('Set BLUEPRINT_LENS_CHROME for real browser checks');
   const chrome = findChrome();
   assert.ok(chrome, 'The configured browser regression requires Chrome');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-sequence-capacity-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-sequence-capacity-'));
   const browser = new ChromeVisualBrowser(chrome);
   try {
     const session = await browser.sessionPromise;

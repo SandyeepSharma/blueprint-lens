@@ -1,8 +1,8 @@
 # Pause Kimi Work in the sponsor section — visual evidence
 
-2× headless Chrome shots from the local Astro dev server (`base: /archify/`), theme forced through `localStorage['archify-site-theme']`.
+2× headless Chrome shots from the local Astro dev server (`base: /blueprint-lens/`), theme forced through `localStorage['blueprint-lens-site-theme']`.
 
-Base (Kimi + Devin side by side) is the candidate of tt-a1i/archify#1650: see [`../sponsor-featured-polish/INDEX.md`](../sponsor-featured-polish/INDEX.md).
+Base (Kimi + Devin side by side) is the candidate of SandyeepSharma/blueprint-lens#1650: see [`../sponsor-featured-polish/INDEX.md`](../sponsor-featured-polish/INDEX.md).
 
 | View | Candidate |
 |---|---|

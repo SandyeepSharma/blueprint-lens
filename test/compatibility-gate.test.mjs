@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parse } from 'yaml';
-import { JSCPD_VERSION } from '../archify/modules/code-analysis/lib/duplicates.mjs';
+import { JSCPD_VERSION } from '../blueprint-lens/modules/code-analysis/lib/duplicates.mjs';
 import { classifyPaths } from '../scripts/ci-scope.mjs';
 
 const manifest = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -14,16 +14,16 @@ test('default and compatibility share the real public CLI core while full discov
   assert.equal(manifest.scripts['test:compat'], 'pnpm run test:core');
   assert.match(manifest.scripts['test:core'], /core-smoke\.test\.mjs/);
   assert.match(manifest.scripts['test:full'], /test:generated/);
-  assert.match(manifest.scripts['test:full'], /archify\/modules\/code-analysis test && node scripts\/run-tests\.mjs$/);
+  assert.match(manifest.scripts['test:full'], /blueprint-lens\/modules\/code-analysis test && node scripts\/run-tests\.mjs$/);
   assert.ok(!manifest.scripts['test:core'].includes('golden'));
 });
 
 test('changes to the CLI or its smoke run across Node versions while independent edits run their own suites', () => {
   for (const name of ['website/src/pages/index.astro', 'docs/start.html', 'test/notifier.test.mjs', 'README.md']) {
     assert.equal(classifyPaths([name]).compatibility, false, name);
-    assert.equal(classifyPaths([name, 'archify/bin/archify.mjs']).compatibility, true, name);
+    assert.equal(classifyPaths([name, 'blueprint-lens/bin/blueprint-lens.mjs']).compatibility, true, name);
   }
-  for (const name of ['test/core-smoke.test.mjs', 'test/helpers/cli.mjs', 'archify/explainer/reader.js', 'package.json']) {
+  for (const name of ['test/core-smoke.test.mjs', 'test/helpers/cli.mjs', 'blueprint-lens/explainer/reader.js', 'package.json']) {
     assert.equal(classifyPaths([name]).compatibility, true, name);
   }
   const lanes = ci.jobs.test.steps.filter(step => step.uses || step.name !== 'Require successful scope checks');
@@ -69,7 +69,7 @@ test('all maintained Node check names remain and publication uses exhaustive ver
   const moduleSuite = full.steps.find(step => step.name === 'Code Analysis module suite');
   assert.equal(moduleSuite.if, 'matrix.module-shard');
   assert.equal(moduleSuite.run, 'node --test --test-shard=${{ matrix.module-shard }}/2 test/*.test.mjs');
-  assert.equal(moduleSuite['working-directory'], 'archify/modules/code-analysis');
+  assert.equal(moduleSuite['working-directory'], 'blueprint-lens/modules/code-analysis');
   const python = full.steps.find(step => step.run === 'pnpm run check:python');
   assert.equal(python.if, 'matrix.module-shard == 1');
   assert.equal(python['working-directory'], moduleSuite['working-directory']);
@@ -79,7 +79,7 @@ test('all maintained Node check names remain and publication uses exhaustive ver
   const duplicateTool = full.steps.find(step => step.name === 'Install Code Analysis duplicate detector');
   assert.equal(duplicateTool?.if, moduleSuite.if, 'the real clone detector is installed in the shard that runs its integration tests');
   assert.ok(duplicateTool.run.includes(`jscpd@${JSCPD_VERSION}`), 'CI must use the detector version accepted by the adapter');
-  assert.equal(moduleSuite.env.ARCHIFY_TEST_JSCPD, '${{ runner.temp }}/archify-jscpd/node_modules/.bin/jscpd',
+  assert.equal(moduleSuite.env.BLUEPRINT_LENS_TEST_JSCPD, '${{ runner.temp }}/blueprint-lens-jscpd/node_modules/.bin/jscpd',
     'real duplicate and six-language integration tests must execute instead of silently skipping in CI');
   assert.equal(full.steps.filter(step => step.run === 'pnpm run test:generated').length, 1);
   const coreGenerated = canonical.steps.find(step => step.run === 'pnpm run test:generated');

@@ -6,7 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const renderer = fileURLToPath(new URL('../archify/renderers/architecture/render-architecture.mjs', import.meta.url));
+const renderer = fileURLToPath(new URL('../blueprint-lens/renderers/architecture/render-architecture.mjs', import.meta.url));
 const longLabel = 'objectStore + retentionDays';
 
 function automaticDiagram(links, width = 120) {
@@ -22,7 +22,7 @@ function automaticDiagram(links, width = 120) {
 }
 
 function render(t, diagram) {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-label-spacing-'));
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-label-spacing-'));
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
   const input = path.join(cwd, 'input.json');
   fs.writeFileSync(input, JSON.stringify(diagram));

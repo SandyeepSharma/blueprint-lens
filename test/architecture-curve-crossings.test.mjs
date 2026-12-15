@@ -5,19 +5,19 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { roundedRoutePaths } from '../archify/renderers/architecture/architecture-composition.mjs';
-import { analyzeSvgPath } from '../archify/renderers/shared/svg-path-analysis.mjs';
-import { prepareCrossingPath, visibleCrossings, drawnPathRectClearance, drawnPathViolatesClearance } from '../archify/renderers/shared/route-crossings.mjs';
+import { roundedRoutePaths } from '../blueprint-lens/renderers/architecture/architecture-composition.mjs';
+import { analyzeSvgPath } from '../blueprint-lens/renderers/shared/svg-path-analysis.mjs';
+import { prepareCrossingPath, visibleCrossings, drawnPathRectClearance, drawnPathViolatesClearance } from '../blueprint-lens/renderers/shared/route-crossings.mjs';
 
-const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
 const spec = name => fileURLToPath(new URL(`fixtures/architecture-route-regressions/${name}.json`, import.meta.url));
 const path = d => prepareCrossingPath(analyzeSvgPath(d).subpaths[0].commands);
 const run = (args, overrides = {}) => spawnSync(process.execPath, [cli, ...args], {
-  encoding: 'utf8', env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1', ...overrides },
+  encoding: 'utf8', env: { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1', ...overrides },
 });
 
 function scratch(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'archify-visible-crossings-'));
+  const dir = mkdtempSync(join(tmpdir(), 'blueprint-lens-visible-crossings-'));
   t.after(() => rmSync(dir, { force: true, recursive: true }));
   return dir;
 }
@@ -51,7 +51,7 @@ for (const [name, paths] of Object.entries(reviewedPaths)) {
     assert.equal(receipt.composition.metrics.properCrossings, Number(isCrossing));
     assert.equal(result.status, Number(isCrossing), result.stdout);
     if (isCrossing) {
-      const capped = run(['check', output, '--json'], { ARCHIFY_CHECK_MAX_CROSSING_SEGMENT_PAIR_CHECKS: '4' });
+      const capped = run(['check', output, '--json'], { BLUEPRINT_LENS_CHECK_MAX_CROSSING_SEGMENT_PAIR_CHECKS: '4' });
       assert.match(capped.stdout, /composition\/crossing-analysis-budget/);
     }
   });

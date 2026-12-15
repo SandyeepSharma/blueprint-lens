@@ -7,19 +7,19 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileTree } from '../archify/renderers/tree/render-tree.mjs';
-import { compileWaterfall } from '../archify/renderers/waterfall/render-waterfall.mjs';
-import { brandMarkFor, prepareDiagramBrandMarks } from '../archify/renderers/shared/brand-marks.mjs';
-import { renderDiagramHtml } from '../archify/renderers/shared/cli.mjs';
-import { rendererFailure, withIsolatedDiagnosticRecording } from '../archify/renderers/shared/diagnostics.mjs';
-import { checkRenderOutputHtml } from '../archify/scripts/check-render-output.mjs';
-import { applyRepairChanges, referenceCandidates, referenceProbe } from '../archify/renderers/shared/reference-repair.mjs';
+import { compileTree } from '../blueprint-lens/renderers/tree/render-tree.mjs';
+import { compileWaterfall } from '../blueprint-lens/renderers/waterfall/render-waterfall.mjs';
+import { brandMarkFor, prepareDiagramBrandMarks } from '../blueprint-lens/renderers/shared/brand-marks.mjs';
+import { renderDiagramHtml } from '../blueprint-lens/renderers/shared/cli.mjs';
+import { rendererFailure, withIsolatedDiagnosticRecording } from '../blueprint-lens/renderers/shared/diagnostics.mjs';
+import { checkRenderOutputHtml } from '../blueprint-lens/scripts/check-render-output.mjs';
+import { applyRepairChanges, referenceCandidates, referenceProbe } from '../blueprint-lens/renderers/shared/reference-repair.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
 const renderer = path.join(skillRoot, 'renderers', 'tree', 'render-tree.mjs');
 const small = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples', 'payment-platform.tree.json'), 'utf8'));
-const large = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples', 'archify-repository.tree.json'), 'utf8'));
+const large = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples', 'blueprint-lens-repository.tree.json'), 'utf8'));
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
 test('tree: a unique single-edit parent repair requires source confirmation and a passing scene', t => {
@@ -53,7 +53,7 @@ test('tree: parent repairs withhold exact fixes for ties and invalid ancestor ch
     draft.nodes[4].parent = typo;
     draft.nodes.push(...extra);
     assert.throws(() => compileTree(draft, { template }), error => {
-      const diagnostic = error.archifyDiagnostics.find(item => item.subject.path === '/nodes/4/parent');
+      const diagnostic = error.blueprintLensDiagnostics.find(item => item.subject.path === '/nodes/4/parent');
       assert.deepEqual(diagnostic.evidence.candidates, candidates);
       assert.equal(diagnostic.evidence.verifiedParentId, undefined);
       assert.equal(diagnostic.evidence.verifiedRepair, undefined);
@@ -99,7 +99,7 @@ test('waterfall: a transposed parent can be verified against the full trace', ()
   const draft = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples', 'checkout-request.waterfall.json'), 'utf8'));
   draft.spans[1].parent = 'requset';
   assert.throws(() => compileWaterfall(draft, { template }), error => {
-    const issue = error.archifyDiagnostics.find(({ code }) => code === 'waterfall/missing-parent');
+    const issue = error.blueprintLensDiagnostics.find(({ code }) => code === 'waterfall/missing-parent');
     assert.deepEqual(issue.evidence.candidates, ['request']);
     assert.equal(issue.evidence.verifiedParentId, 'request');
     return true;
@@ -126,7 +126,7 @@ test('reference probes share four attempts across edit paths and preserve resolv
     assert.equal(options.discoverFixes, false);
     assert.equal(brandMarkFor(candidate.components[0]), mark);
     assert.ok(candidate.connections[0].from === 'github' || candidate.boundaries[0].wraps[0] === 'api');
-    throw Object.assign(new Error('The other reference is still unresolved'), { archifyDiagnostics: [{}] });
+    throw Object.assign(new Error('The other reference is still unresolved'), { blueprintLensDiagnostics: [{}] });
   };
   const verify = referenceProbe(diagram, 'connections', compile, { template });
   const editWrap = (candidate, id) => { candidate.boundaries[0].wraps[0] = id; };
@@ -154,7 +154,7 @@ test('tree: scene probes reject showcase viewport overflow and isolate failures 
   draft.nodes[4].parent = 'ordrs';
   for (const [qualityProfile, verified] of [['showcase', undefined], ['standard', 'orders']]) {
     assert.throws(() => compileTree(draft, { template, qualityProfile }), error => {
-      assert.equal(error.archifyDiagnostics[0].evidence.verifiedParentId, verified);
+      assert.equal(error.blueprintLensDiagnostics[0].evidence.verifiedParentId, verified);
       return true;
     });
   }
@@ -178,8 +178,8 @@ test('tree: large invalid hierarchies report missing parents without searching f
     ...Array.from({ length: 7999 }, (_, index) => ({ id: `child-${index}`, label: 'Child', parent: 'rot' })),
   ] };
   assert.throws(() => compileTree(draft), error => {
-    assert.equal(error.archifyDiagnostics.length, 7999);
-    for (const diagnostic of error.archifyDiagnostics) {
+    assert.equal(error.blueprintLensDiagnostics.length, 7999);
+    for (const diagnostic of error.blueprintLensDiagnostics) {
       assert.equal(diagnostic.code, 'tree/missing-parent');
       assert.deepEqual(diagnostic.evidence.candidates, []);
     }
@@ -202,7 +202,7 @@ test('reference spelling matches scan declared IDs once for repeated missing ref
 });
 
 function run(diagram, extra = [], timeout) {
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-tree-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-tree-'));
   const input = path.join(directory, 'candidate.tree.json');
   const output = path.join(directory, 'candidate.html');
   fs.writeFileSync(input, JSON.stringify(diagram));
@@ -658,8 +658,8 @@ test('Tree and Waterfall visit a 1024-declaration chain with bounded work', () =
     }));
     if (type === 'tree') entries.push({ id: 'root', label: 'Root' });
     assert.throws(() => compile({ meta: { title: 'Long parent chain' }, [collection]: entries }, { discoverFixes: false }), error => {
-      const [issue] = error.archifyDiagnostics;
-      assert.equal(error.archifyDiagnostics.length, 1);
+      const [issue] = error.blueprintLensDiagnostics;
+      assert.equal(error.blueprintLensDiagnostics.length, 1);
       assert.equal(issue.code, `${type}/cycle`);
       assert.deepEqual(issue.evidence.cycle, ['n1022', 'n1023']);
       assert.deepEqual(issue.evidence.parentPaths, [`/${collection}/1022/parent`, `/${collection}/1023/parent`]);

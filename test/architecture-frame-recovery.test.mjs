@@ -6,21 +6,21 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { connectionLabelBoxAt } from '../archify/renderers/architecture/routing.mjs';
-import { frameBorderSegments, roundedPathSegments, segmentRectClearance } from '../archify/renderers/shared/geometry.mjs';
-import { drawnPathRectClearance, prepareCrossingPath } from '../archify/renderers/shared/route-crossings.mjs';
+import { connectionLabelBoxAt } from '../blueprint-lens/renderers/architecture/routing.mjs';
+import { frameBorderSegments, roundedPathSegments, segmentRectClearance } from '../blueprint-lens/renderers/shared/geometry.mjs';
+import { drawnPathRectClearance, prepareCrossingPath } from '../blueprint-lens/renderers/shared/route-crossings.mjs';
 
 const fixtures = new URL('fixtures/architecture-frame-recovery/', import.meta.url);
 const cases = JSON.parse(readFileSync(new URL('cases.json', fixtures), 'utf8'));
-const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
 
 for (const [name, { file, passes, diagnostic, round5Svg, round8Svg, round11Svg, cleanArtifact, routeLengthLimits, straightConnections }] of Object.entries(cases)) {
   test(`frame recovery preserves the validated layout for ${name}`, t => {
-    const scratch = mkdtempSync(join(tmpdir(), 'archify-fixed-canvas-'));
+    const scratch = mkdtempSync(join(tmpdir(), 'blueprint-lens-fixed-canvas-'));
     t.after(() => rmSync(scratch, { recursive: true, force: true }));
     const output = join(scratch, 'chart.html');
-    const env = { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' };
-    delete env.ARCHIFY_QUALITY_PROFILE;
+    const env = { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' };
+    delete env.BLUEPRINT_LENS_QUALITY_PROFILE;
     const result = spawnSync(process.execPath, [cli, 'render', 'architecture', fileURLToPath(new URL(file, fixtures)), output], {
       encoding: 'utf8', env,
     });
@@ -64,7 +64,7 @@ for (const [name, expectedLengths] of [
 ]) {
   test(`fixed-canvas placement preserves the earlier route quality in ${name}`, t => {
     const fixture = fileURLToPath(new URL(`review7-${name}.json`, fixtures));
-    const scratch = mkdtempSync(join(tmpdir(), 'archify-fixed-quality-'));
+    const scratch = mkdtempSync(join(tmpdir(), 'blueprint-lens-fixed-quality-'));
     t.after(() => rmSync(scratch, { recursive: true, force: true }));
     const output = join(scratch, 'chart.html');
     const render = spawnSync(process.execPath, [cli, 'render', 'architecture', fixture, output], { encoding: 'utf8' });
@@ -123,7 +123,7 @@ test('a route can cross the worker frame while leaving its border and title clea
       if (overlap >= 8) assert.ok(Math.abs(a[across] - start[across]) >= 8, `route runs along the ${side} border`);
     }
   }
-  const scratch = mkdtempSync(join(tmpdir(), 'archify-frame-title-'));
+  const scratch = mkdtempSync(join(tmpdir(), 'blueprint-lens-frame-title-'));
   t.after(() => rmSync(scratch, { recursive: true, force: true }));
   const output = join(scratch, 'chart.html');
   const rendered = spawnSync(process.execPath,

@@ -54,7 +54,7 @@ export function buildComparison({baseRevision,candidateRevision,plannedRuns,rows
   const weighted=Object.fromEntries(totals.map(f=>[f,mean(taskIds.map(id=>mean(pairs.filter(p=>p.taskId===id).map(p=>p[arm]?.[f]??null))))]));
   return {...weighted,humanProvisional:recorded.some(r=>r.human?.provisional===true),planned:values.length,recorded:recorded.length,delivered:recorded.filter(r=>r.delivery?.status==='delivered').length,failed:recorded.filter(r=>r.knownFailure||r.status==='failed').length,missing:values.length-recorded.length,scores:averages('scores'),raw:averages('raw')};
  };
- return {schemaVersion:1,kind:'archify-before-after',metricsVersion:SCORE_PROFILE.version,scoreWeights:SCORE_PROFILE.weights,evaluatorHash:evaluatorHash(),baseRevision,candidateRevision,pairs,summary:{base:summarize('base'),candidate:summarize('candidate')}};
+ return {schemaVersion:1,kind:'blueprint-lens-before-after',metricsVersion:SCORE_PROFILE.version,scoreWeights:SCORE_PROFILE.weights,evaluatorHash:evaluatorHash(),baseRevision,candidateRevision,pairs,summary:{base:summarize('base'),candidate:summarize('candidate')}};
 }
 
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
@@ -127,7 +127,7 @@ export async function compareFromFiles({plan:planFile,output,reviews:reviewFile}
    if(!evidence.historyComplete)evidence.missing.push('complete first-draft/repair history unavailable');
    // Imported receipts retain their recorded evaluator identity; new metric normalization has its own identity.
    // Recompute rule outcomes from the saved observation, not from imported passed/score fields.
-   const graph=source?parseSource('archify',source,{type:task.type}):{status:'unverified',nodes:[],edges:[],unknownReasons:['source missing']};
+   const graph=source?parseSource('blueprint-lens',source,{type:task.type}):{status:'unverified',nodes:[],edges:[],unknownReasons:['source missing']};
    let receipt=evaluateRun({task,run:original,graph,observation:original.observation,profile:corpus.profile,editability:original.editability});
    receipt.evidenceOrigin='imported recorded observations; no new model generation';
    receipt.artifactPath=evidence.artifactPath??null;if(!evidence.artifactPath&&original.status==='completed')receipt.delivery={status:'unverified'};receipt.revision=entry.revision;receipt.arm=entry.arm;

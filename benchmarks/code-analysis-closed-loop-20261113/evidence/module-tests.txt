@@ -732,37 +732,37 @@ ok 122 - definition metadata: schema rejects corrupt hashes, reversed/outside ra
   type: 'test'
   ...
 # Subtest: duplicates: native Unicode and CRLF ranges become precise UTF-16 finding locations
-ok 123 - duplicates: native Unicode and CRLF ranges become precise UTF-16 finding locations # SKIP set ARCHIFY_TEST_JSCPD to a real jscpd 5.4.3 executable
+ok 123 - duplicates: native Unicode and CRLF ranges become precise UTF-16 finding locations # SKIP set BLUEPRINT_LENS_TEST_JSCPD to a real jscpd 5.4.3 executable
   ---
   duration_ms: 0.238625
   type: 'test'
   ...
 # Subtest: duplicates: real same-file occurrences both reach a task and a changed copy invalidates it
-ok 124 - duplicates: real same-file occurrences both reach a task and a changed copy invalidates it # SKIP set ARCHIFY_TEST_JSCPD to a real jscpd 5.4.3 executable
+ok 124 - duplicates: real same-file occurrences both reach a task and a changed copy invalidates it # SKIP set BLUEPRINT_LENS_TEST_JSCPD to a real jscpd 5.4.3 executable
   ---
   duration_ms: 0.066917
   type: 'test'
   ...
 # Subtest: duplicates: independent blocks in one file pair keep distinct IDs through added context
-ok 125 - duplicates: independent blocks in one file pair keep distinct IDs through added context # SKIP set ARCHIFY_TEST_JSCPD to a real jscpd 5.4.3 executable
+ok 125 - duplicates: independent blocks in one file pair keep distinct IDs through added context # SKIP set BLUEPRINT_LENS_TEST_JSCPD to a real jscpd 5.4.3 executable
   ---
   duration_ms: 0.027334
   type: 'test'
   ...
 # Subtest: duplicates: identical content across three files does not collapse distinct native pairs
-ok 126 - duplicates: identical content across three files does not collapse distinct native pairs # SKIP set ARCHIFY_TEST_JSCPD to a real jscpd 5.4.3 executable
+ok 126 - duplicates: identical content across three files does not collapse distinct native pairs # SKIP set BLUEPRINT_LENS_TEST_JSCPD to a real jscpd 5.4.3 executable
   ---
   duration_ms: 0.022959
   type: 'test'
   ...
 # Subtest: duplicates: a relative executable keeps its caller-relative meaning after snapshot staging
-ok 127 - duplicates: a relative executable keeps its caller-relative meaning after snapshot staging # SKIP set ARCHIFY_TEST_JSCPD to a real jscpd 5.4.3 executable
+ok 127 - duplicates: a relative executable keeps its caller-relative meaning after snapshot staging # SKIP set BLUEPRINT_LENS_TEST_JSCPD to a real jscpd 5.4.3 executable
   ---
   duration_ms: 0.0275
   type: 'test'
   ...
 # Subtest: duplicates: vendored copies are reported as outside the C6 scan
-ok 128 - duplicates: vendored copies are reported as outside the C6 scan # SKIP set ARCHIFY_TEST_JSCPD to a real jscpd 5.4.3 executable
+ok 128 - duplicates: vendored copies are reported as outside the C6 scan # SKIP set BLUEPRINT_LENS_TEST_JSCPD to a real jscpd 5.4.3 executable
   ---
   duration_ms: 0.022875
   type: 'test'
@@ -828,43 +828,43 @@ ok 138 - legacy file and function digests keep their original verification contr
   type: 'test'
   ...
 # Subtest: duplicates: JavaScript keeps real pairs, source facts and two-sided task evidence
-ok 139 - duplicates: JavaScript keeps real pairs, source facts and two-sided task evidence # SKIP set ARCHIFY_TEST_JSCPD to a real jscpd 5.4.3 executable
+ok 139 - duplicates: JavaScript keeps real pairs, source facts and two-sided task evidence # SKIP set BLUEPRINT_LENS_TEST_JSCPD to a real jscpd 5.4.3 executable
   ---
   duration_ms: 0.241916
   type: 'test'
   ...
 # Subtest: duplicates: TypeScript keeps real pairs, source facts and two-sided task evidence
-ok 140 - duplicates: TypeScript keeps real pairs, source facts and two-sided task evidence # SKIP set ARCHIFY_TEST_JSCPD to a real jscpd 5.4.3 executable
+ok 140 - duplicates: TypeScript keeps real pairs, source facts and two-sided task evidence # SKIP set BLUEPRINT_LENS_TEST_JSCPD to a real jscpd 5.4.3 executable
   ---
   duration_ms: 0.060833
   type: 'test'
   ...
 # Subtest: duplicates: Python keeps real pairs, source facts and two-sided task evidence
-ok 141 - duplicates: Python keeps real pairs, source facts and two-sided task evidence # SKIP set ARCHIFY_TEST_JSCPD to a real jscpd 5.4.3 executable
+ok 141 - duplicates: Python keeps real pairs, source facts and two-sided task evidence # SKIP set BLUEPRINT_LENS_TEST_JSCPD to a real jscpd 5.4.3 executable
   ---
   duration_ms: 0.025667
   type: 'test'
   ...
 # Subtest: duplicates: Java keeps real pairs, source facts and two-sided task evidence
-ok 142 - duplicates: Java keeps real pairs, source facts and two-sided task evidence # SKIP set ARCHIFY_TEST_JSCPD to a real jscpd 5.4.3 executable
+ok 142 - duplicates: Java keeps real pairs, source facts and two-sided task evidence # SKIP set BLUEPRINT_LENS_TEST_JSCPD to a real jscpd 5.4.3 executable
   ---
   duration_ms: 0.022292
   type: 'test'
   ...
 # Subtest: duplicates: Go keeps real pairs, source facts and two-sided task evidence
-ok 143 - duplicates: Go keeps real pairs, source facts and two-sided task evidence # SKIP set ARCHIFY_TEST_JSCPD to a real jscpd 5.4.3 executable
+ok 143 - duplicates: Go keeps real pairs, source facts and two-sided task evidence # SKIP set BLUEPRINT_LENS_TEST_JSCPD to a real jscpd 5.4.3 executable
   ---
   duration_ms: 0.027917
   type: 'test'
   ...
 # Subtest: duplicates: Rust keeps real pairs, source facts and two-sided task evidence
-ok 144 - duplicates: Rust keeps real pairs, source facts and two-sided task evidence # SKIP set ARCHIFY_TEST_JSCPD to a real jscpd 5.4.3 executable
+ok 144 - duplicates: Rust keeps real pairs, source facts and two-sided task evidence # SKIP set BLUEPRINT_LENS_TEST_JSCPD to a real jscpd 5.4.3 executable
   ---
   duration_ms: 0.023292
   type: 'test'
   ...
 # Subtest: duplicates: real CLI baseline, task evidence and comparable re-analysis form one handoff
-ok 145 - duplicates: real CLI baseline, task evidence and comparable re-analysis form one handoff # SKIP set ARCHIFY_TEST_JSCPD to a real jscpd 5.4.3 executable
+ok 145 - duplicates: real CLI baseline, task evidence and comparable re-analysis form one handoff # SKIP set BLUEPRINT_LENS_TEST_JSCPD to a real jscpd 5.4.3 executable
   ---
   duration_ms: 0.219667
   type: 'test'
@@ -924,7 +924,7 @@ ok 154 - duplicates: CLI failure preserves previous output and never updates the
   type: 'test'
   ...
 # Subtest: duplicates: an empty real scan reaches overview.json as incomplete, not as a checked all-clear
-ok 155 - duplicates: an empty real scan reaches overview.json as incomplete, not as a checked all-clear # SKIP set ARCHIFY_TEST_JSCPD to exercise native partial-scan behavior
+ok 155 - duplicates: an empty real scan reaches overview.json as incomplete, not as a checked all-clear # SKIP set BLUEPRINT_LENS_TEST_JSCPD to exercise native partial-scan behavior
   ---
   duration_ms: 0.140958
   type: 'test'
@@ -936,13 +936,13 @@ ok 156 - duplicates: service worker failure preserves the last successful analys
   type: 'test'
   ...
 # Subtest: duplicates: real jscpd detects all clone members from captured source and excludes the independent negative
-ok 157 - duplicates: real jscpd detects all clone members from captured source and excludes the independent negative # SKIP set ARCHIFY_TEST_JSCPD to the installed jscpd 5.4.3 binary; process doubles do not establish detection
+ok 157 - duplicates: real jscpd detects all clone members from captured source and excludes the independent negative # SKIP set BLUEPRINT_LENS_TEST_JSCPD to the installed jscpd 5.4.3 binary; process doubles do not establish detection
   ---
   duration_ms: 0.040709
   type: 'test'
   ...
 # Subtest: duplicates: real threshold omissions retain candidates and make comparisons explicitly incomplete
-ok 158 - duplicates: real threshold omissions retain candidates and make comparisons explicitly incomplete # SKIP set ARCHIFY_TEST_JSCPD to exercise native partial-scan behavior
+ok 158 - duplicates: real threshold omissions retain candidates and make comparisons explicitly incomplete # SKIP set BLUEPRINT_LENS_TEST_JSCPD to exercise native partial-scan behavior
   ---
   duration_ms: 0.01675
   type: 'test'
@@ -1769,14 +1769,14 @@ ok 295 - regression: a credentialed origin (https://user@github.com/…) is reco
   duration_ms: 53.571125
   type: 'test'
   ...
-# Subtest: extract: archify/ self-bootstrap passes schema and is byte-for-byte deterministic
-ok 296 - extract: archify/ self-bootstrap passes schema and is byte-for-byte deterministic
+# Subtest: extract: blueprint-lens/ self-bootstrap passes schema and is byte-for-byte deterministic
+ok 296 - extract: blueprint-lens/ self-bootstrap passes schema and is byte-for-byte deterministic
   ---
   duration_ms: 4106.512542
   type: 'test'
   ...
-# Subtest: extract: hand-verified import lists for two archify files
-ok 297 - extract: hand-verified import lists for two archify files
+# Subtest: extract: hand-verified import lists for two blueprint-lens files
+ok 297 - extract: hand-verified import lists for two blueprint-lens files
   ---
   duration_ms: 1989.613458
   type: 'test'
@@ -2597,8 +2597,8 @@ ok 433 - overlay: an explicit map wins and an unmapped component is reported, no
   duration_ms: 0.264375
   type: 'test'
   ...
-# Subtest: overlay: the delivered HTML is extended, never rewritten, and refuses non-Archify input
-ok 434 - overlay: the delivered HTML is extended, never rewritten, and refuses non-Archify input
+# Subtest: overlay: the delivered HTML is extended, never rewritten, and refuses non-Blueprint Lens input
+ok 434 - overlay: the delivered HTML is extended, never rewritten, and refuses non-Blueprint Lens input
   ---
   duration_ms: 0.453958
   type: 'test'
@@ -3461,8 +3461,8 @@ ok 577 - task command: POSIX sh preserves CLI, output and root paths in tool's h
   duration_ms: 65.328625
   type: 'test'
   ...
-# Subtest: task command: POSIX sh preserves CLI, output and root paths in tool %ARCHIFY_COMMAND_EXPANSION% !ARCHIFY_COMMAND_EXPANSION!
-ok 578 - task command: POSIX sh preserves CLI, output and root paths in tool %ARCHIFY_COMMAND_EXPANSION% !ARCHIFY_COMMAND_EXPANSION!
+# Subtest: task command: POSIX sh preserves CLI, output and root paths in tool %BLUEPRINT_LENS_COMMAND_EXPANSION% !BLUEPRINT_LENS_COMMAND_EXPANSION!
+ok 578 - task command: POSIX sh preserves CLI, output and root paths in tool %BLUEPRINT_LENS_COMMAND_EXPANSION% !BLUEPRINT_LENS_COMMAND_EXPANSION!
   ---
   duration_ms: 63.029458
   type: 'test'

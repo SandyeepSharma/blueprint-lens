@@ -4,10 +4,10 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { softwareNoticesHtml } from '../archify/renderers/shared/software-notices.mjs';
+import { softwareNoticesHtml } from '../blueprint-lens/renderers/shared/software-notices.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const previewPath = path.resolve(here, '..', 'archify', 'bin', 'preview.mjs');
+const previewPath = path.resolve(here, '..', 'blueprint-lens', 'bin', 'preview.mjs');
 
 // The preview server serves previewPage() verbatim. That function is a
 // template literal with its inert license payload supplied, so cooking it yields the

@@ -15,20 +15,20 @@ test('tracked scratch package runs public explainer without dependencies and mis
   const scratch = fs.mkdtempSync(path.join(packagingRoot, 'runtime-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const source = path.join(scratch, 'source');
-  const packaged = path.join(scratch, 'package', 'archify');
+  const packaged = path.join(scratch, 'package', 'blueprint-lens');
   const outside = path.join(scratch, 'outside');
   fs.mkdirSync(source);
   fs.mkdirSync(outside);
-  fs.cpSync(path.join(repository, 'archify'), path.join(source, 'archify'), { recursive: true, filter(file) {
-    const relative = path.relative(path.join(repository, 'archify'), file);
+  fs.cpSync(path.join(repository, 'blueprint-lens'), path.join(source, 'blueprint-lens'), { recursive: true, filter(file) {
+    const relative = path.relative(path.join(repository, 'blueprint-lens'), file);
     return !relative.split(path.sep).some(segment => ['node_modules', 'test'].includes(segment) || segment.startsWith('.validator-check-') || segment.startsWith('.package-negative-'));
   } });
   for (const name of ['THIRD_PARTY_NOTICES.md', 'LICENSE', 'LICENSE-MIT', 'NOTICE']) {
     fs.copyFileSync(path.join(repository, name), path.join(source, name));
   }
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')
-    && !key.startsWith('ARCHIFY_UPDATE_') && key !== 'ARCHIFY_EXPLAINER_PREPARED' && key !== 'NODE_PATH'));
-  for (const args of [['init'], ['add', '--force', '--', 'archify', 'THIRD_PARTY_NOTICES.md', 'LICENSE', 'LICENSE-MIT', 'NOTICE']]) {
+    && !key.startsWith('BLUEPRINT_LENS_UPDATE_') && key !== 'BLUEPRINT_LENS_EXPLAINER_PREPARED' && key !== 'NODE_PATH'));
+  for (const args of [['init'], ['add', '--force', '--', 'blueprint-lens', 'THIRD_PARTY_NOTICES.md', 'LICENSE', 'LICENSE-MIT', 'NOTICE']]) {
     const result = spawnSync('git', ['-C', source, ...args], { env, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
   }
@@ -64,7 +64,7 @@ if (spec.nodes.some(node => node.col > 0)) {
 `);
   const cycle = path.join(outside, 'cycle.md'), cycleOutput = path.join(outside, 'cycle.html');
   fs.writeFileSync(cycle, '# Retry\n\nKeep every connection.\n\n## Flow\n\n@workflow\n| a | A |\n| b | B |\n| c | C |\n| a > b |\n| b > c |\n| c > a |\n');
-  const deliverCycle = () => spawnSync(process.execPath, [path.join(packaged, 'bin/archify.mjs'), 'deliver', 'explainer', cycle, cycleOutput, '--quality', 'standard', '--json'], {cwd:outside,env,encoding:'utf8',timeout:15_000,maxBuffer:4*1024*1024});
+  const deliverCycle = () => spawnSync(process.execPath, [path.join(packaged, 'bin/blueprint-lens.mjs'), 'deliver', 'explainer', cycle, cycleOutput, '--quality', 'standard', '--json'], {cwd:outside,env,encoding:'utf8',timeout:15_000,maxBuffer:4*1024*1024});
   fs.writeFileSync(path.join(workflow, 'fault-mode.txt'), 'workflow/solver-budget-exhausted');
   const recovered = deliverCycle();
   assert.equal(recovered.status, 0, recovered.stdout + recovered.stderr);
@@ -84,8 +84,8 @@ if (spec.nodes.some(node => node.col > 0)) {
   fs.copyFileSync(path.join(packaged, 'examples/delivery.explainer.json'), input);
   fs.writeFileSync(output, 'last good artifact');
   fs.unlinkSync(path.join(packaged, 'explainer/parse.mjs'));
-  const failed = spawnSync(process.execPath, [path.join(packaged, 'bin/archify.mjs'), 'deliver', 'explainer', input, output, '--json'], {
-    cwd: outside, env: { ...env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' }, encoding: 'utf8', timeout: 15_000, maxBuffer: 4 * 1024 * 1024,
+  const failed = spawnSync(process.execPath, [path.join(packaged, 'bin/blueprint-lens.mjs'), 'deliver', 'explainer', input, output, '--json'], {
+    cwd: outside, env: { ...env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' }, encoding: 'utf8', timeout: 15_000, maxBuffer: 4 * 1024 * 1024,
   });
   assert.ifError(failed.error);
   assert.notEqual(failed.status, 0, 'an incomplete packaged runtime cannot report successful delivery');

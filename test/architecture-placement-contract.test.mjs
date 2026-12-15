@@ -6,21 +6,21 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { automaticComponentPositions } from '../archify/renderers/architecture/automatic-placement.mjs';
-import { createArchitectureRouter } from '../archify/renderers/architecture/routing.mjs';
-import { properSegmentIntersection } from '../archify/renderers/shared/geometry.mjs';
+import { automaticComponentPositions } from '../blueprint-lens/renderers/architecture/automatic-placement.mjs';
+import { createArchitectureRouter } from '../blueprint-lens/renderers/architecture/routing.mjs';
+import { properSegmentIntersection } from '../blueprint-lens/renderers/shared/geometry.mjs';
 
-const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
 
 function workspace(t) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-auto-placement-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-auto-placement-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const input = path.join(directory, 'diagram.json');
   const output = path.join(directory, 'diagram.html');
   function run(args, expectedStatus) {
     const result = spawnSync(process.execPath, [cli, ...args, '--json'], {
       cwd: directory,
-      env: { ...process.env, ARCHIFY_CHROME: path.join(directory, 'missing-chrome') },
+      env: { ...process.env, BLUEPRINT_LENS_CHROME: path.join(directory, 'missing-chrome') },
       encoding: 'utf8',
     });
     assert.ifError(result.error);

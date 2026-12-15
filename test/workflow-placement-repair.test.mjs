@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { prepareDiagramBrandMarks } from '../archify/renderers/shared/brand-marks.mjs';
-import { compileWorkflow } from '../archify/renderers/workflow/workflow-compiler.mjs';
+import { prepareDiagramBrandMarks } from '../blueprint-lens/renderers/shared/brand-marks.mjs';
+import { compileWorkflow } from '../blueprint-lens/renderers/workflow/workflow-compiler.mjs';
 import { failedDiagnostic, showcase } from './helpers/showcase-validation.mjs';
 
 function fixture() {

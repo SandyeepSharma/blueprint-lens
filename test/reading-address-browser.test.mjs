@@ -1,23 +1,23 @@
-// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
+// Modified by Blueprint Lens: upstream README assertions read GUIDE.md (README.md is the fork README).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { applyTemplate } from '../archify/renderers/shared/utils.mjs';
-import { findChrome } from '../archify/bin/visual-check.mjs';
+import { applyTemplate } from '../blueprint-lens/renderers/shared/utils.mjs';
+import { findChrome } from '../blueprint-lens/bin/visual-check.mjs';
 import { desktopBrowser, desktopPointerCheck } from './helpers/desktop-browser.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
 
 test('native copy links preserve a host page and opaque reader state without changing standalone links', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME for the native address regression.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME for the native address regression.',
 }, async (t) => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-reading-address-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-reading-address-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
-  const template = fs.readFileSync(path.join(root, 'archify/assets/template.html'), 'utf8');
+  const template = fs.readFileSync(path.join(root, 'blueprint-lens/assets/template.html'), 'utf8');
   const html = applyTemplate(template, {
     title: 'Reading address', subtitle: 'Native state stays opaque to the host.', cards: '',
     svg: `<svg viewBox="0 0 600 360" role="img" aria-label="Directed graph">
@@ -63,7 +63,7 @@ test('native copy links preserve a host page and opaque reader state without cha
     try {
       const copied = await (${action});
       // Observe transient feedback before another CDP round trip can outlive it.
-      const button = document.getElementById(${JSON.stringify(action.startsWith('Archify.focus.') ? 'btn-focus-copy' : action.startsWith('Archify.routeProbe.') ? 'route-probe-copy' : 'semantic-lens-copy')});
+      const button = document.getElementById(${JSON.stringify(action.startsWith('BlueprintLens.focus.') ? 'btn-focus-copy' : action.startsWith('BlueprintLens.routeProbe.') ? 'route-probe-copy' : 'semantic-lens-copy')});
       return { copied, text, clipboardCalls,
         residual: document.querySelectorAll('textarea[readonly]').length,
         feedback: { text: button.textContent, accessible: button.getAttribute('aria-label') } };
@@ -73,11 +73,11 @@ test('native copy links preserve a host page and opaque reader state without cha
       else delete navigator.clipboard; }
   })()`, contextId);
   const states = [
-    ['Archify.focus.set("source", {toggle:false,updateUrl:false})', 'Archify.focus.copyLink()', 'focus=source'],
-    ['Archify.focus.reach("downstream", {reveal:false,updateUrl:false})', 'Archify.focus.copyLink()', 'focus=source&reach=downstream'],
-    ['Archify.focus.inspectRelationshipById("calls", {updateUrl:false})', 'Archify.focus.copyLink()', 'relation=calls'],
-    ['Archify.routeProbe.begin({source:"source",focusNode:false}); Archify.routeProbe.choose("target", {updateUrl:false})', 'Archify.routeProbe.copyLink()', 'route=source~target'],
-    ['Archify.semanticLens.select("component", {updateUrl:false})', 'Archify.semanticLens.copyLink()', 'lens=component'],
+    ['BlueprintLens.focus.set("source", {toggle:false,updateUrl:false})', 'BlueprintLens.focus.copyLink()', 'focus=source'],
+    ['BlueprintLens.focus.reach("downstream", {reveal:false,updateUrl:false})', 'BlueprintLens.focus.copyLink()', 'focus=source&reach=downstream'],
+    ['BlueprintLens.focus.inspectRelationshipById("calls", {updateUrl:false})', 'BlueprintLens.focus.copyLink()', 'relation=calls'],
+    ['BlueprintLens.routeProbe.begin({source:"source",focusNode:false}); BlueprintLens.routeProbe.choose("target", {updateUrl:false})', 'BlueprintLens.routeProbe.copyLink()', 'route=source~target'],
+    ['BlueprintLens.semanticLens.select("component", {updateUrl:false})', 'BlueprintLens.semanticLens.copyLink()', 'lens=component'],
   ];
   const check = async (contextId, address) => {
     for (const [setup, action, state] of states) {
@@ -91,13 +91,13 @@ test('native copy links preserve a host page and opaque reader state without cha
     }
   };
   await check(undefined, pathToFileURL(file).href + '?theme=light#{state}');
-  await run('Archify.focus.set("source", {toggle:false,updateUrl:false})');
+  await run('BlueprintLens.focus.set("source", {toggle:false,updateUrl:false})');
   for (const [mode, fallback, expected, attempts] of [
     ['success', false, true, 1], ['reject', true, true, 1],
     ['throw', true, true, 1], ['throw', false, false, 1],
     ['missing', true, true, 0], ['reject', false, false, 1],
   ]) {
-    const result = await copy('Archify.focus.copyLink()', undefined, mode, fallback);
+    const result = await copy('BlueprintLens.focus.copyLink()', undefined, mode, fallback);
     assert.equal(result.copied, expected);
     assert.equal(result.clipboardCalls, attempts);
     assert.equal(result.residual, 0);
@@ -172,9 +172,9 @@ test('native copy links preserve a host page and opaque reader state without cha
   }
   const restoredScript = `<script>addEventListener('load', () => {
     parent.postMessage({type:'native-reading-restored', hash:location.hash,
-      focus:Archify.focus.active(), relationship:Archify.focus.relationship(),
-      reach:Archify.focus.reachability(), route:Archify.routeProbe.result(),
-      lens:Archify.semanticLens.active()}, '*');
+      focus:BlueprintLens.focus.active(), relationship:BlueprintLens.focus.relationship(),
+      reach:BlueprintLens.focus.reachability(), route:BlueprintLens.routeProbe.result(),
+      lens:BlueprintLens.semanticLens.active()}, '*');
   }, {once:true});</script>`;
   const reopenedReader = html.replace('<head>',
     '<head><script>location.replace(location.href.replace(/#.*$/, "") + "#" + __STATE__);</script>')
@@ -224,7 +224,7 @@ test('native copy links preserve a host page and opaque reader state without cha
       assert.deepEqual(restored.lens, ['component']);
     }
   }
-  const readme = fs.readFileSync(path.join(root, 'README_EN.md'), 'utf8');
+  const readme = fs.readFileSync(path.join(root, 'GUIDE.md'), 'utf8');
   const links = new Set(Array.from(readme.matchAll(/\]\((examples\/[^)\s]+\.html)\)/g), match => match[1]));
   const examples = fs.readdirSync(path.join(root, 'examples'))
     .filter(name => name.endsWith('.architecture.json'))
@@ -237,19 +237,19 @@ test('native copy links preserve a host page and opaque reader state without cha
       theme: 'light', writeScreenshot: false });
     const id = await run(`document.querySelector('svg [data-node-id]')?.getAttribute('data-node-id')`);
     assert.ok(id, `${example} provides an authored node`);
-    assert.equal(await run(`Archify.focus.set(${JSON.stringify(id)}, {toggle:false,updateUrl:false})`), true);
+    assert.equal(await run(`BlueprintLens.focus.set(${JSON.stringify(id)}, {toggle:false,updateUrl:false})`), true);
     const state = 'focus=' + encodeURIComponent(id);
-    const before = await copy('Archify.focus.copyLink()');
+    const before = await copy('BlueprintLens.focus.copyLink()');
     assert.equal(before.copied, true);
     assert.equal(before.text, pathToFileURL(artifact).href + '?theme=light#' + state);
     await run(`document.documentElement.setAttribute('data-reading-link-template', ${JSON.stringify(host)})`);
-    const configured = await copy('Archify.focus.copyLink()');
+    const configured = await copy('BlueprintLens.focus.copyLink()');
     assert.equal(configured.copied, true);
     assert.equal(configured.text, host.replace('{state}', encodeURIComponent(state)),
       `${example} uses the declared host address`);
     assert.equal(configured.residual, 0);
     await run(`document.documentElement.setAttribute('data-reading-link-template', 'javascript:{state}')`);
-    const invalid = await copy('Archify.focus.copyLink()');
+    const invalid = await copy('BlueprintLens.focus.copyLink()');
     assert.equal(invalid.copied, false);
     assert.equal(invalid.clipboardCalls, 0);
     assert.equal(invalid.text, null);

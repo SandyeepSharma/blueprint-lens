@@ -47,9 +47,9 @@ assert.equal(jdkByPosition.size, rows.length, 'javac emitted duplicate invocatio
 const jsCalls = facts.calls.map(call => ({ ...call, file: prefix + call.file,
   targetFile: call.target ? prefix + (call.target.file || call.file) : null }));
 const jsByPosition = new Map(jsCalls.map(call => [key(call), call]));
-assert.equal(jsByPosition.size, jsCalls.length, 'Archify emitted duplicate invocation spans');
+assert.equal(jsByPosition.size, jsCalls.length, 'Blueprint Lens emitted duplicate invocation spans');
 const unmatchedJs = jsCalls.filter(call => !jdkByPosition.has(key(call)));
-assert.equal(unmatchedJs.length, 0, 'Archify invocation spans did not match the javac source oracle');
+assert.equal(unmatchedJs.length, 0, 'Blueprint Lens invocation spans did not match the javac source oracle');
 
 const matched = rows.filter(row => jsByPosition.has(key(row))).map(jdk => ({ jdk, js: jsByPosition.get(key(jdk)) }));
 const sourceTargets = matched.filter(({ jdk }) => jdk.targetFile);
@@ -73,10 +73,10 @@ const queries = manifest.queries.map(query => {
   assert.ok(jdk && js, `missing query ${query.id} at ${position}`);
   const jdkTarget = jdk.targetFile ? `${jdk.targetFile}:${jdk.targetLine}` : null;
   assert.equal(jdkTarget, query.jdkTarget, `javac target changed for ${query.id}`);
-  if (!baseRevision) assert.equal(js.target ? 'known' : 'unresolved', enhanced && query.jdkTarget ? 'known' : query.jsStatus, `Archify status changed for ${query.id}`);
+  if (!baseRevision) assert.equal(js.target ? 'known' : 'unresolved', enhanced && query.jdkTarget ? 'known' : query.jsStatus, `Blueprint Lens status changed for ${query.id}`);
   if (js.target) {
-    assert.equal(`${js.targetFile}:${js.target.line}`, jdkTarget, `Archify target changed for ${query.id}`);
-    assert.equal(js.target.column, jdk.targetColumn, `Archify target column changed for ${query.id}`);
+    assert.equal(`${js.targetFile}:${js.target.line}`, jdkTarget, `Blueprint Lens target changed for ${query.id}`);
+    assert.equal(js.target.column, jdk.targetColumn, `Blueprint Lens target column changed for ${query.id}`);
   }
   return { id: query.id, position, text: jdk.text, kind: jdk.kind, owner: jdk.owner,
     method: jdk.method, jdkTarget, jsStatus: js.target ? 'known' : 'unresolved',
@@ -84,12 +84,12 @@ const queries = manifest.queries.map(query => {
 });
 
 console.log(JSON.stringify({ project: manifest.project, inputSha256: digest, sourceFiles: facts.files.length,
-  summary: { javacInvocations: rows.length, archifyInvocations: jsCalls.length,
+  summary: { javacInvocations: rows.length, blueprintLensInvocations: jsCalls.length,
     javacOnlyInvocations: jdkOnly.length,
     javacOnlyConstructorDelegations: jdkOnly.filter(row => /^(?:super|this)\(/.test(row.text)).length,
     matchedInvocations: matched.length,
     javacSourceTargets: rows.filter(row => row.targetFile).length,
-    matchedSourceTargets: sourceTargets.length, archifyKnownTargets: known.length,
+    matchedSourceTargets: sourceTargets.length, blueprintLensKnownTargets: known.length,
     knownTargetDisagreements: disagreements.length, sourceTargetsLeftUnresolved: missedSource.length,
     sourceTargetsAcrossPackagesLeftUnresolved: missedAcrossPackages.length,
     byKindScope, missedReasons }, queries }, null, 2));

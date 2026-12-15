@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ChromeVisualBrowser, findChrome } from '../../archify/bin/visual-check.mjs';
+import { ChromeVisualBrowser, findChrome } from '../../blueprint-lens/bin/visual-check.mjs';
 
 // Independent DOM observation: source/native pass receipts are never read here.
 // Unsupported geometry remains unknown rather than borrowing the source's claims.
@@ -37,7 +37,7 @@ export async function observeArtifact({ artifactPath, graph, chromePath, screens
 
 async function inspect(graph) {
   await document.fonts.ready;
-  if (window.Archify?.layoutStability?.whenStable) await window.Archify.layoutStability.whenStable();
+  if (window.BlueprintLens?.layoutStability?.whenStable) await window.BlueprintLens.layoutStability.whenStable();
   const svg = document.querySelector('.diagram-container > svg') || document.querySelector('svg');
   const unknownReasons = [];
   if (!svg) return { status: 'unverified', unknownReasons: ['No independently observable SVG board'], nodes: [], edges: [], texts: [], bounds: { x: 80, y: 90, width: 1280, height: 720 } };

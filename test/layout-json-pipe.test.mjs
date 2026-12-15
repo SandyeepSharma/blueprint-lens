@@ -6,7 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
 
 // A pipe holds 8 KiB on macOS and 64 KiB on Linux before it blocks, so every
 // fixture below produces a layout report well past both sizes.
@@ -84,7 +84,7 @@ const cases = [
 
 for (const [type, build] of cases) {
   test(`layout-json: ${type} report larger than a pipe buffer arrives complete through a stalled pipe`, { skip: process.platform === 'win32' && 'needs a POSIX shell pipeline' }, (t) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), `archify-layout-json-${type}-`));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), `blueprint-lens-layout-json-${type}-`));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     const input = path.join(dir, `wide.${type}.json`);
     const output = path.join(dir, 'wide.html');

@@ -1,8 +1,8 @@
-# First contact on an unfamiliar repository: repo-only vs repo + Archify scan
+# First contact on an unfamiliar repository: repo-only vs repo + Blueprint Lens scan
 
 Two isolated sessions received the same one-sentence request, “帮我看看这个项目”,
 on the same pinned repository. Session A could only read and run the repository.
-Session B had the same tools and also received the Archify `check` receipt with
+Session B had the same tools and also received the Blueprint Lens `check` receipt with
 `investigation.leads`. This record compares the first source-verified decision,
 the dead ends, and the claims that did not survive review. It records the
 outcome either way; it is not a claim that the scan improves every session.
@@ -11,7 +11,7 @@ outcome either way; it is not a claim that the scan improves every session.
 
 - Repository: `encode/httpx`
 - Revision: tag `0.27.0`, commit `326b9431c761e1ef1e00b9f760d1f654c8db48c6`
-  (2024-02-21). This repository had no earlier use in Archify's rule design or
+  (2024-02-21). This repository had no earlier use in Blueprint Lens's rule design or
   investigations.
 - Copies: `/private/tmp/first-contact-httpx-a` and `...-b`, both cloned from the
   same pinned checkout, each with its own venv.
@@ -30,7 +30,7 @@ outcome either way; it is not a claim that the scan improves every session.
 ## Scan cost and artifacts
 
 ```sh
-node archify/bin/archify.mjs code-analysis check /private/tmp/first-contact-httpx \
+node blueprint-lens/bin/blueprint-lens.mjs code-analysis check /private/tmp/first-contact-httpx \
   --language py --out /private/tmp/httpx-scan --json
 ```
 

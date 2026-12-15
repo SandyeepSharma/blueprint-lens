@@ -7,8 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-relationship-permalink-'));
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-relationship-permalink-'));
 
 const CASES = {
   architecture: { example: 'web-app.architecture.json', collection: 'connections' },
@@ -82,7 +82,7 @@ test('relationship ids stay optional and duplicate ids fail closed in the shared
 
     const duplicate = fixture(mode);
     duplicate[CASES[mode].collection][1].id = duplicate[CASES[mode].collection][0].id;
-    const rejected = run(mode, duplicate, 'duplicate', { ARCHIFY_DIAGNOSTIC_FORMAT: 'json' });
+    const rejected = run(mode, duplicate, 'duplicate', { BLUEPRINT_LENS_DIAGNOSTIC_FORMAT: 'json' });
     assert.notEqual(rejected.result.status, 0, mode);
     const receipt = JSON.parse(rejected.result.stderr);
     assert.match(receipt.error, /Relationship identity validation failed/);

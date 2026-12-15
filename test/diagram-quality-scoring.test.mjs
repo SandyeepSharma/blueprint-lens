@@ -11,7 +11,7 @@ const identity = {manifestHash:'manifest',evaluatorHash:'evaluator',profileHash:
 const task = {id:'one',type:'workflow',complexity:'small',expected:{nodes:[{id:'a',label:'Alpha'},{id:'b',label:'Beta'}],edges:[{from:'a',to:'b',label:'yes'}],requiredLabels:['Alpha','Beta','yes']}};
 const observation = () => ({status:'verified',bounds:rect(0,0,400,200),nodes:[{id:'a',label:'Alpha',visible:true,rect:rect(10,10),fontSize:12},{id:'b',label:'Beta',visible:true,rect:rect(160,10),fontSize:12}],texts:[{nodeId:'a',text:'Alpha',visible:true,rect:rect(15,15,30,12),fontSize:12},{nodeId:'b',text:'Beta',visible:true,rect:rect(165,15,30,12),fontSize:12},{edgeFrom:'a',edgeTo:'b',text:'yes',visible:true,rect:rect(90,45,20,12),fontSize:12}],edges:[{from:'a',to:'b',label:'yes',visible:true,points:[{x:50,y:25},{x:160,y:25}]}]});
 const review = (reviewerId,rating=5) => ({reviewerId,rubricVersion:'diagram-quality-human-v1',taskId:'one',artifactHash:'artifact',status:'completed',independent:true,ratings:{readability:rating,hierarchy:rating,layout:rating,style:rating,aesthetics:rating}});
-function receipt(change={}) { return {schemaVersion:2,benchmark:'diagram-quality',identity:structuredClone(identity),runId:'r1',taskId:'one',arm:'archify',model:'model',repeat:1,taskType:'workflow',complexity:'small',artifactHash:'artifact',status:'completed',startedAt:'2026-10-21T00:00:00Z',completedAt:'2026-10-21T00:00:40Z',candidates:[{artifactHash:'artifact',submittedAt:'2026-10-21T00:00:35Z'}],delivery:{status:'delivered'},editability:{status:'verified',passed:true},objective:{status:'verified',passed:true,semantic:{status:'verified',passed:true,nodes:{f1:1},edges:{f1:1}},geometry:{status:'verified',passed:true}},observation:observation(),usage:{status:'complete',inputTokens:100,outputTokens:20,totalTokens:120,costUsd:.13},human:{reviews:[review('first'),review('second')]},...change}; }
+function receipt(change={}) { return {schemaVersion:2,benchmark:'diagram-quality',identity:structuredClone(identity),runId:'r1',taskId:'one',arm:'blueprint-lens',model:'model',repeat:1,taskType:'workflow',complexity:'small',artifactHash:'artifact',status:'completed',startedAt:'2026-10-21T00:00:00Z',completedAt:'2026-10-21T00:00:40Z',candidates:[{artifactHash:'artifact',submittedAt:'2026-10-21T00:00:35Z'}],delivery:{status:'delivered'},editability:{status:'verified',passed:true},objective:{status:'verified',passed:true,semantic:{status:'verified',passed:true,nodes:{f1:1},edges:{f1:1}},geometry:{status:'verified',passed:true}},observation:observation(),usage:{status:'complete',inputTokens:100,outputTokens:20,totalTokens:120,costUsd:.13},human:{reviews:[review('first'),review('second')]},...change}; }
 const score = (r=receipt(), t=task) => scoreRun({task:t,receipt:r});
 const close = (actual, expected) => assert.ok(Math.abs(actual-expected)<1e-8, `${actual} != ${expected}`);
 
@@ -183,7 +183,7 @@ test('unrated optional human evidence is null and keeps automatic measurements c
  const row=score(receipt({human:{reviews:[]}}));
  assert.equal(row.scores.human,null);assert.equal(row.status,'complete');
  assert.deepEqual(row.human,{count:0,complete:false,provisional:false});
- assert.equal(scoring.SCORE_PROFILE.version,'archify-comparison-weighted-v1');
+ assert.equal(scoring.SCORE_PROFILE.version,'blueprint-lens-comparison-weighted-v1');
  assert.deepEqual(scoring.SCORE_PROFILE.weights,{content:.45,layout:.2,speed:.1,cost:.1,human:.15});
  assert.equal(scoring.aggregateScorecards,undefined);assert.equal(scoring.weightSensitivity,undefined);
 });

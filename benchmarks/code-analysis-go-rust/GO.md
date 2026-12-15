@@ -43,7 +43,7 @@ Actual analyzer scope: root module, Darwin/arm64, cgo disabled, empty custom tag
 
 Typing diagnostic counts include intentionally unavailable standard/external declarations and may repeat production diagnostics across test variants; they are not unique project defects. They are visible limitations, not parse failures or evidence that the official project does not compile. `--fail-on never` preserves the existing finding-gate semantics and exits 0; successful orientation does not make those limits disappear.
 
-Go 1.18+ compiler required; only installed Go 1.27.2 was exercised locally. The installed Homebrew distribution occupied 270 MiB. A tiny helper measurement used a fresh empty compiler cache (2.46 seconds, 80 MiB cache after build) then the same cache (0.27 seconds). A fresh toolchain download/install was not measured. Missing Go is tested through the public CLI: structured `extract/go-unavailable`, installation/ARCHIFY_GO guidance, exit 2. See [GO.md](../../archify/modules/code-analysis/docs/GO.md).
+Go 1.18+ compiler required; only installed Go 1.27.2 was exercised locally. The installed Homebrew distribution occupied 270 MiB. A tiny helper measurement used a fresh empty compiler cache (2.46 seconds, 80 MiB cache after build) then the same cache (0.27 seconds). A fresh toolchain download/install was not measured. Missing Go is tested through the public CLI: structured `extract/go-unavailable`, installation/BLUEPRINT_LENS_GO guidance, exit 2. See [GO.md](../../blueprint-lens/modules/code-analysis/docs/GO.md).
 
 ## Verification layers and limitations
 
@@ -61,9 +61,9 @@ Remaining Go gaps: external semantic types and full compilation, methods/interfa
 Create upstream clones/worktrees at the exact commits in manifest.json/supplemental-go-alias.json, named `cobra`, `cobra-base`, `chi`, `grpc-go` under a sample directory. Keep the original source hashes intact. From this repository:
 
 ```sh
-python3 benchmarks/code-analysis-go-rust/run-go.py --cli archify/bin/archify.mjs --samples-root /path/to/samples --out /tmp/archify-go-source
-unzip archify.zip -d /tmp/archify-go-package
-python3 benchmarks/code-analysis-go-rust/run-go.py --cli /tmp/archify-go-package/archify/bin/archify.mjs --samples-root /path/to/samples --out /tmp/archify-go-zip
+python3 benchmarks/code-analysis-go-rust/run-go.py --cli blueprint-lens/bin/blueprint-lens.mjs --samples-root /path/to/samples --out /tmp/blueprint-lens-go-source
+unzip blueprint-lens.zip -d /tmp/blueprint-lens-go-package
+python3 benchmarks/code-analysis-go-rust/run-go.py --cli /tmp/blueprint-lens-go-package/blueprint-lens/bin/blueprint-lens.mjs --samples-root /path/to/samples --out /tmp/blueprint-lens-go-zip
 ```
 
 The first CLI use may install the existing module parser/schema dependencies. This is isolated package setup, not installation into an Agent. Read each report's actual arguments, exit codes and build scope; do not generalize the finite score.

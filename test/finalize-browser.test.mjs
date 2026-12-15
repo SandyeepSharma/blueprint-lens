@@ -6,13 +6,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
-const cli = path.join(skillRoot, 'bin/archify.mjs');
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
+const cli = path.join(skillRoot, 'bin/blueprint-lens.mjs');
 
 test('finalize proves all four gates in real Chrome with bounded mixed-case sidecars and repeat delivery', {
-  skip: !process.env.ARCHIFY_CHROME,
+  skip: !process.env.BLUEPRINT_LENS_CHROME,
 }, t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-finalize-browser-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-finalize-browser-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const output = path.join(dir, `${'long-'.repeat(46)}.HTML`);
   const captureSentinel = path.join(dir, 'unrelated.visual-check.light.png');
@@ -41,9 +41,9 @@ test('finalize proves all four gates in real Chrome with bounded mixed-case side
   }
 });
 test('Explainer finalize passes the live Chrome gate at both desktop widths', {
-  skip: !process.env.ARCHIFY_CHROME,
+  skip: !process.env.BLUEPRINT_LENS_CHROME,
 }, t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-finalize-explainer-browser-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-finalize-explainer-browser-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const input = path.join(skillRoot, 'examples/delivery.explainer.json');
   const output = path.join(dir, 'explainer.html');
@@ -69,9 +69,9 @@ function relationshipRoutes(html) {
 }
 
 test('ERD finalize names co-located cardinality glyphs on authored routes until repaired', {
-  skip: !process.env.ARCHIFY_CHROME,
+  skip: !process.env.BLUEPRINT_LENS_CHROME,
 }, t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-erd-browser-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-erd-browser-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const diagram = {
     schema_version: 1,

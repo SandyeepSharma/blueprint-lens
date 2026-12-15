@@ -5,7 +5,7 @@
 .overview-map {
   position: absolute;
   right: 1rem;
-  bottom: calc(4.15rem + var(--archify-nav-reserve));
+  bottom: calc(4.15rem + var(--blueprint-lens-nav-reserve));
   z-index: 12;
   width: 11.25rem;
   overflow: hidden;
@@ -20,13 +20,13 @@
 .overview-map[hidden] { display: none; }
 .overview-map[data-docked="true"] {
   position: fixed;
-  right: var(--archify-radar-right, 1rem);
-  top: var(--archify-radar-top, 1rem);
+  right: var(--blueprint-lens-radar-right, 1rem);
+  top: var(--blueprint-lens-radar-top, 1rem);
   bottom: auto;
 }
 .overview-map[data-docked="true"][data-dock-side="left"] {
   right: auto;
-  left: var(--archify-radar-left, 1rem);
+  left: var(--blueprint-lens-radar-left, 1rem);
 }
 html[data-preset="blueprint"] .overview-map { border-radius: 0.28rem; }
 .overview-map-head {
@@ -75,7 +75,7 @@ html[data-preset="blueprint"] .overview-map { border-radius: 0.28rem; }
   border-radius: 50%;
   background: var(--backend-stroke);
   box-shadow: 0 0 0 0 color-mix(in srgb, var(--backend-stroke) 52%, transparent);
-  animation: archify-radar-live 2.4s ease-out infinite;
+  animation: blueprint-lens-radar-live 2.4s ease-out infinite;
 }
 .overview-map-copy { min-width: 0; line-height: 1.1; }
 .overview-map-copy strong {

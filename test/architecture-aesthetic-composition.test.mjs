@@ -5,12 +5,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { placeAutomaticLabels } from '../archify/renderers/shared/automatic-labels.mjs';
+import { placeAutomaticLabels } from '../blueprint-lens/renderers/shared/automatic-labels.mjs';
 
-const renderer = fileURLToPath(new URL('../archify/renderers/architecture/render-architecture.mjs', import.meta.url));
+const renderer = fileURLToPath(new URL('../blueprint-lens/renderers/architecture/render-architecture.mjs', import.meta.url));
 
 function layoutReport(t, spec) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-aesthetic-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-aesthetic-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const input = path.join(dir, 'diagram.json');
   fs.writeFileSync(input, JSON.stringify(spec));

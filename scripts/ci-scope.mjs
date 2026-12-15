@@ -5,21 +5,21 @@ import { pathToFileURL } from 'node:url';
 import { browserTestFiles, storyMediaBrowserTest } from './browser-test-inventory.mjs';
 
 const modes = 'architecture|workflow|sequence|dataflow|lifecycle|erd|class|tree|timeline|waterfall';
-const rendererPath = new RegExp(`^archify/(?:renderers/(${modes})/|schemas/(${modes})\\.schema\\.json$)`);
+const rendererPath = new RegExp(`^blueprint-lens/(?:renderers/(${modes})/|schemas/(${modes})\\.schema\\.json$)`);
 const renderShared = /^(geometry|utils|i18n|route-quality|diagnostics|brand-marks|generated-validators|legend|layout-report|engineering-profiles|validator|generated-brand-marks|desktop-readability|text-fit|svg-path-analysis|automatic-labels|spatial-grid|change-marks|svg-semantics|diagram-semantics)\.mjs$/;
 // Review export and PR pack code renders through the Viewer styles and ships in the package.
-const reviewExport = /^(archify\/renderers\/shared\/svg-(?:bake|export)\.mjs|archify\/pr\/[^/]+\.mjs)$/;
-const atlasClient = /^archify\/modules\/code-analysis\/overlay\/client\/atlas\.(?:js|css)$/;
-const atlasGuide = 'archify/modules/code-analysis/docs/USAGE.md';
+const reviewExport = /^(blueprint-lens\/renderers\/shared\/svg-(?:bake|export)\.mjs|blueprint-lens\/pr\/[^/]+\.mjs)$/;
+const atlasClient = /^blueprint-lens\/modules\/code-analysis\/overlay\/client\/atlas\.(?:js|css)$/;
+const atlasGuide = 'blueprint-lens/modules/code-analysis/docs/USAGE.md';
 const rootTest = /^test\/[^/]+\.test\.mjs$/;
 const maintainedBrowserTests = new Set(browserTestFiles.map(name => `test/${name}`));
 const browserGateTest = 'test/browser-gate.test.mjs';
 const storyTest = `test/${storyMediaBrowserTest}`;
-const viewerTemplate = 'archify/assets/template.html';
+const viewerTemplate = 'blueprint-lens/assets/template.html';
 const atlasBrowserTest = name => name.startsWith('test/code-analysis-') && maintainedBrowserTests.has(name);
-const sharedSvgBaker = 'archify/renderers/shared/svg-bake.mjs';
+const sharedSvgBaker = 'blueprint-lens/renderers/shared/svg-bake.mjs';
 const explainerBrowserTest = 'test/explainer-browser.test.mjs';
-const explainerPresentation = /^archify\/explainer\/(?:browser-check\.mjs|diagrams\.mjs|layout\.mjs|reader\.(?:css|js)|render\.mjs|writing\.mjs)$/;
+const explainerPresentation = /^blueprint-lens\/explainer\/(?:browser-check\.mjs|diagrams\.mjs|layout\.mjs|reader\.(?:css|js)|render\.mjs|writing\.mjs)$/;
 const dshDocs = new Set([
   'integrations/deepseek-harness/README.md', 'integrations/deepseek-harness/test/docs-contract.test.mjs',
 ]);
@@ -36,8 +36,8 @@ const viewerInteraction = /^viewer\/(?:focus|intent-trace|node-finder|node-outli
 const viewerWithoutMedia = new Set(['viewer/README.md', 'viewer/tree-branches.js']);
 const viewerMediaFixtures = new Set([
   'docs/gallery/artifacts/production-deployment.architecture.html', 'examples/checkout-platform-delta.html',
-  'archify/examples/web-app.architecture.json', 'archify/examples/cache-miss-request.sequence.json',
-  'archify/examples/product-analytics.dataflow.json', 'archify/examples/agent-run.lifecycle.json',
+  'blueprint-lens/examples/web-app.architecture.json', 'blueprint-lens/examples/cache-miss-request.sequence.json',
+  'blueprint-lens/examples/product-analytics.dataflow.json', 'blueprint-lens/examples/agent-run.lifecycle.json',
 ]);
 // Both committed Story HTML fixtures are compared against the current renderer
 // and their input in test:generated, even when this job only runs Viewer media.
@@ -47,13 +47,13 @@ const storyGoldenFixtures = new Set([
 
 function viewerRebuildCompanion(name) {
   return viewerInteraction.test(name) || viewerWithoutMedia.has(name) ||
-    name === viewerTemplate || name === 'archify.zip' || name === 'CHANGELOG.md' ||
-    rootTest.test(name) || /^(docs\/|examples\/|archify\/examples\/[^/]+\.html$)/.test(name);
+    name === viewerTemplate || name === 'blueprint-lens.zip' || name === 'CHANGELOG.md' ||
+    rootTest.test(name) || /^(docs\/|examples\/|blueprint-lens\/examples\/[^/]+\.html$)/.test(name);
 }
 
 function explainerPresentationCompanion(name) {
-  return explainerPresentation.test(name) || name === 'archify.zip' || name === 'CHANGELOG.md' ||
-    name === 'archify/references/explainer-authoring.md' || name.startsWith('docs/cases/explainer/') ||
+  return explainerPresentation.test(name) || name === 'blueprint-lens.zip' || name === 'CHANGELOG.md' ||
+    name === 'blueprint-lens/references/explainer-authoring.md' || name.startsWith('docs/cases/explainer/') ||
     name === 'test/skill-metadata.test.mjs' ||
     (/^test\/explainer-[^/]+\.test\.mjs$/.test(name) &&
       (!name.endsWith('-browser.test.mjs') || maintainedBrowserTests.has(name)));
@@ -61,7 +61,7 @@ function explainerPresentationCompanion(name) {
 
 function independentMediaPath(name) {
   return explainerPresentationCompanion(name) || dshDocs.has(name) ||
-    /^archify\/(?:modules\/code-analysis|explainer)\//.test(name) ||
+    /^blueprint-lens\/(?:modules\/code-analysis|explainer)\//.test(name) ||
     /^test\/(?:code-analysis(?:-[^/]+)?|explainer-[^/]+)\.test\.mjs$/.test(name);
 }
 
@@ -79,12 +79,12 @@ export function classifyPaths(paths, onFullPath) {
   let archiveChanged = false;
   let requireFull = false;
   for (const name of paths) {
-    if (/^(docs|examples|archify\/examples)\/.*\.(html|svg)$/.test(name) && !name.startsWith('docs/assets/community/')) own('artifact');
+    if (/^(docs|examples|blueprint-lens\/examples)\/.*\.(html|svg)$/.test(name) && !name.startsWith('docs/assets/community/')) own('artifact');
     if (/^examples\/checkout-platform-delta\.(html|receipt\.json)$/.test(name)) own('delta');
-    if (name === 'archify.zip') { archiveChanged = true; plan.package = true; continue; }
+    if (name === 'blueprint-lens.zip') { archiveChanged = true; plan.package = true; continue; }
     if (viewerMediaFixtures.has(name)) media.add('viewer');
-    if (name === 'archify/examples/agent-tool-call.workflow.json') media.add('full');
-    if (name === 'archify/examples/checkout-request.waterfall.json' ||
+    if (name === 'blueprint-lens/examples/agent-tool-call.workflow.json') media.add('full');
+    if (name === 'blueprint-lens/examples/checkout-request.waterfall.json' ||
         (storyGoldenFixtures.has(name) && !viewerRebuild)) media.add('story');
     if (name === 'scripts/package-archive.mjs') {
       // This resolver is shared by the installation, Cursor and website tests.
@@ -134,29 +134,29 @@ export function classifyPaths(paths, onFullPath) {
       sharedRenderChanged = true;
       own(renderer[1] || renderer[2]);
       // These mode-local helpers also serve other renderers directly.
-      if (name === 'archify/renderers/erd/grid.mjs') own('class');
+      if (name === 'blueprint-lens/renderers/erd/grid.mjs') own('class');
       if (['routing.mjs', 'routing-geometry.mjs', 'routing-readability.mjs', 'routing-finished.mjs']
-        .some(file => name === `archify/renderers/architecture/${file}`)) {
+        .some(file => name === `blueprint-lens/renderers/architecture/${file}`)) {
         own('erd'); own('class');
       }
       if (renderer[2]) own('schema');
       plan.generated = plan.browser = plan.package = true;
       continue;
     }
-    if (name === 'archify/schemas/story-choreography.schema.json') {
+    if (name === 'blueprint-lens/schemas/story-choreography.schema.json') {
       media.add('story');
       own('schema'); plan.generated = plan.browser = plan.package = true; continue;
     }
-    if (name.startsWith('archify/story/') && storyPresentationFiles.has(name.slice('archify/story/'.length))) {
+    if (name.startsWith('blueprint-lens/story/') && storyPresentationFiles.has(name.slice('blueprint-lens/story/'.length))) {
       media.add('story');
       own('viewer'); plan.generated = plan.browser = plan.package = true; continue;
     }
-    if (name.startsWith('archify/renderers/shared/') && renderShared.test(name.slice('archify/renderers/shared/'.length))) {
-      if (name === 'archify/renderers/shared/svg-semantics.mjs') {
+    if (name.startsWith('blueprint-lens/renderers/shared/') && renderShared.test(name.slice('blueprint-lens/renderers/shared/'.length))) {
+      if (name === 'blueprint-lens/renderers/shared/svg-semantics.mjs') {
         own('svg-semantics'); own('pr'); own('viewer');
         media.add('full'); // Trace timing and link markup reach both Viewer and Story exports.
       }
-      if (name === 'archify/renderers/shared/diagram-semantics.mjs') own('diagram-semantics');
+      if (name === 'blueprint-lens/renderers/shared/diagram-semantics.mjs') own('diagram-semantics');
       sharedRenderChanged = true;
       own('renderer'); plan.generated = plan.browser = plan.package = true; continue;
     }
@@ -168,7 +168,7 @@ export function classifyPaths(paths, onFullPath) {
       }
       continue;
     }
-    if (/^(viewer\/|archify\/assets\/)/.test(name)) {
+    if (/^(viewer\/|blueprint-lens\/assets\/)/.test(name)) {
       if (viewerInteraction.test(name)) {
         media.add('viewer');
       } else if (!viewerWithoutMedia.has(name) && (name !== viewerTemplate || !viewerRebuild)) {
@@ -176,14 +176,14 @@ export function classifyPaths(paths, onFullPath) {
       }
       own('viewer'); plan.generated = plan.browser = plan.package = true; continue;
     }
-    // The companion PR Skill ships outside archify.zip, so it needs the PR
+    // The companion PR Skill ships outside blueprint-lens.zip, so it needs the PR
     // authoring suites and release-identity check without packaging gates.
-    if (name.startsWith('archify-pr/')) {
+    if (name.startsWith('blueprint-lens-pr/')) {
       own('pr'); own('authoring'); plan.generated = true; continue;
     }
-    if (/^archify\/(SKILL\.md$|references\/|recipes\/|examples\/)/.test(name)) {
+    if (/^blueprint-lens\/(SKILL\.md$|references\/|recipes\/|examples\/)/.test(name)) {
       own('authoring'); plan.generated = plan.package = true;
-      if (name.startsWith('archify/recipes/')) plan.website = true;
+      if (name.startsWith('blueprint-lens/recipes/')) plan.website = true;
       continue;
     }
     if (name === 'scripts/replay-corpus.mjs') { own('corpus-replay'); continue; }
@@ -194,7 +194,7 @@ export function classifyPaths(paths, onFullPath) {
     onFullPath?.(name);
   }
   const unownedArchive = archiveChanged && !plan.owners.some(owner => ['renderer', 'viewer', 'authoring', 'schema', 'pr', 'atlas', 'explainer', ...modes.split('|')].includes(owner));
-  if (unownedArchive) onFullPath?.('archify.zip');
+  if (unownedArchive) onFullPath?.('blueprint-lens.zip');
   if (requireFull) return full(!paths.every(independentMediaPath));
   if (unownedArchive) return full();
   plan.webm = media.size > 0;
@@ -211,7 +211,7 @@ export function classifyPaths(paths, onFullPath) {
     plan.browser = plan.browserTests.length > 0;
     if (plan.browser) plan.browserProfile = 'changed';
   } else if (paths.some(name => atlasClient.test(name)) &&
-      paths.every(name => atlasClient.test(name) || name === atlasGuide || name === 'archify.zip' || atlasBrowserTest(name))) {
+      paths.every(name => atlasClient.test(name) || name === atlasGuide || name === 'blueprint-lens.zip' || atlasBrowserTest(name))) {
     plan.browserProfile = 'atlas';
   }
   if (plan.owners.every(owner => ['readme', 'llms', 'changelog', 'policy', 'readme-assets', 'dsh-docs'].includes(owner)) && !plan.changedTests.length && !gates.some(name => plan[name])) plan.scope = 'docs';

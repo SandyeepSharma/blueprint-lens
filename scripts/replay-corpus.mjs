@@ -8,21 +8,21 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { TYPES } from '../archify/bin/cli/runtime.mjs';
-import { containedBy, sameEntry, sameLocation } from '../archify/renderers/shared/path-semantics.mjs';
-import { extractCanonicalSvg } from '../archify/renderers/shared/svg-bake.mjs';
+import { TYPES } from '../blueprint-lens/bin/cli/runtime.mjs';
+import { containedBy, sameEntry, sameLocation } from '../blueprint-lens/renderers/shared/path-semantics.mjs';
+import { extractCanonicalSvg } from '../blueprint-lens/renderers/shared/svg-bake.mjs';
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const compareText = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const help = `Usage: node scripts/replay-corpus.mjs [options]
 
-Compare deterministic diagram output between two Archify revisions or directories.
+Compare deterministic diagram output between two Blueprint Lens revisions or directories.
 
 Options:
   --base <ref|dir>       Baseline Git ref or directory (default: origin/dev)
   --candidate <ref|dir>  Candidate Git ref or directory (default: .)
   --corpus <path>        JSON file or directory; repeat for multiple inputs
-                         (default: examples/ and archify/examples/)
+                         (default: examples/ and blueprint-lens/examples/)
   --types <csv>          Comma-separated diagram_type filter
   --limit <N>            Replay at most the first N discovered JSON files
   --repo-root <dir>      Source checkout forwarded to render/finalize evidence checks
@@ -93,7 +93,7 @@ function jsonFiles(target) {
 }
 
 export function discoverCorpus(corpus, { types = null, limit = null, repoRoot = repositoryRoot } = {}) {
-  const targets = corpus.length ? corpus : ['examples', 'archify/examples'].map(name => path.join(repoRoot, name));
+  const targets = corpus.length ? corpus : ['examples', 'blueprint-lens/examples'].map(name => path.join(repoRoot, name));
   const displayPaths = new Map();
   for (const [index, target] of targets.entries()) {
     const absolute = path.resolve(target);
@@ -144,8 +144,8 @@ function directorySource(value) {
     }
     return null; // Names such as origin/dev are valid Git refs.
   }
-  if (!fs.statSync(directory).isDirectory() || !fs.existsSync(path.join(directory, 'archify/bin/archify.mjs'))) {
-    throw new Error(`Directory does not contain archify/bin/archify.mjs: ${directory}`);
+  if (!fs.statSync(directory).isDirectory() || !fs.existsSync(path.join(directory, 'blueprint-lens/bin/blueprint-lens.mjs'))) {
+    throw new Error(`Directory does not contain blueprint-lens/bin/blueprint-lens.mjs: ${directory}`);
   }
   return { requested: value, kind: 'directory', root: fs.realpathSync(directory) };
 }
@@ -249,7 +249,7 @@ async function runChild(args, root, directory, index, signal) {
   const child = spawn(process.execPath, args, {
     cwd: root, detached: process.platform !== 'win32', windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, TMPDIR: directory, TMP: directory, TEMP: directory,
-      ARCHIFY_UPDATE_CACHE_DIRECTORY: cache, ARCHIFY_DIAGNOSTIC_FORMAT: 'json', ARCHIFY_UPDATE_CHECK_DISABLED: '1' },
+      BLUEPRINT_LENS_UPDATE_CACHE_DIRECTORY: cache, BLUEPRINT_LENS_DIAGNOSTIC_FORMAT: 'json', BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' },
   });
   let stopTimer;
   let captureError;
@@ -313,7 +313,7 @@ async function replaySide(source, input, outputRoot, { browserCheck, evidenceRep
   const directory = path.join(outputRoot, `${index}-${source.kind}`);
   fs.mkdirSync(directory, { recursive: true });
   const output = path.join(directory, 'diagram.html');
-  const cli = path.join(source.root, 'archify/bin/archify.mjs');
+  const cli = path.join(source.root, 'blueprint-lens/bin/blueprint-lens.mjs');
   const repoRootArgs = evidenceRepoRoot ? ['--repo-root', evidenceRepoRoot] : [];
   const result = {
     exitCode: null, htmlSha256: null, svgSha256: null, diagnosticCodes: [], metrics: {}, durationMs: 0,
@@ -370,7 +370,7 @@ async function replaySide(source, input, outputRoot, { browserCheck, evidenceRep
       } else if (!fs.existsSync(output)) {
         throw new Error('render succeeded without an HTML artifact');
       } else {
-        const checker = path.join(source.root, 'archify/scripts/check-render-output.mjs');
+        const checker = path.join(source.root, 'blueprint-lens/scripts/check-render-output.mjs');
         const checked = await runChild([checker, output, '--json'], source.root, directory, index, signal);
         result.exitCode = checked.status;
         const receipt = parseVerdict(checked.stdout.trim() || checked.stderr, 'check-render-output', checked.status);
@@ -478,7 +478,7 @@ export async function runReplay(options, { repoRoot = repositoryRoot, signal } =
   }
   const corpus = discoverCorpus(options.corpus, { ...options, repoRoot });
   if (!corpus.inputs.length) throw new Error('No diagram inputs to replay');
-  const temporaryRoot = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'archify-replay-'));
+  const temporaryRoot = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'blueprint-lens-replay-'));
   const sources = [];
   try {
     for (const [label, value] of [['base', options.base], ['candidate', options.candidate]]) {

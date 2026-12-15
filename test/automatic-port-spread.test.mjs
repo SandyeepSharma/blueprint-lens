@@ -1,4 +1,4 @@
-// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
+// Modified by Blueprint Lens: upstream README assertions read GUIDE.md (README.md is the fork README).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -8,10 +8,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
 
 function render(mode, doc) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-port-spread-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-port-spread-'));
   const input = path.join(tmp, 'input.json');
   const output = path.join(tmp, 'output.html');
   const renderDoc = structuredClone(doc);
@@ -455,7 +455,7 @@ test('authoring defaults point to the bounded automatic port rules and READMEs d
   assert.match(authoringContract, /unobstructed facing ports.*may share one horizontal or vertical axis/);
 
   const repoRoot = path.resolve(skillRoot, '..');
-  for (const file of ['README_EN.md']) {
+  for (const file of ['GUIDE.md']) {
     assert.match(fs.readFileSync(path.join(repoRoot, file), 'utf8'), /shared automatic endpoints spread deterministically/);
   }
   assert.match(fs.readFileSync(path.join(repoRoot, 'README_ZH.md'), 'utf8'), /共享的自动端点会确定性展开/);

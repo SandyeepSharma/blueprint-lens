@@ -4,15 +4,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { findChrome } from '../archify/bin/visual-check.mjs';
-import { buildPrPack } from '../archify/pr/build.mjs';
-import { exportSvgArtifacts } from '../archify/renderers/shared/svg-export.mjs';
+import { findChrome } from '../blueprint-lens/bin/visual-check.mjs';
+import { buildPrPack } from '../blueprint-lens/pr/build.mjs';
+import { exportSvgArtifacts } from '../blueprint-lens/renderers/shared/svg-export.mjs';
 import { desktopBrowser } from './helpers/desktop-browser.mjs';
 import { git } from './helpers/repository-evidence-fixture.mjs';
 import { createScratchDirectory } from './helpers/scratch-directory.mjs';
 
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
 
 function changeSequence() {
   return {
@@ -119,9 +119,9 @@ function viewBoxOf(svgFile) {
 const PRESETS = ['classic', 'signal-flow', 'blueprint', 'editorial'];
 
 for (const preset of PRESETS) test(`baked ${preset} SVGs render inside a sandboxed <img> with their authored size in both themes`, {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run real-browser SVG export checks.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run real-browser SVG export checks.',
 }, async (t) => {
-  const scratch = createScratchDirectory(path.join(os.tmpdir(), `archify-svg-export-img-${preset}-`));
+  const scratch = createScratchDirectory(path.join(os.tmpdir(), `blueprint-lens-svg-export-img-${preset}-`));
   const input = path.join(scratch, 'change.sequence.json');
   fs.writeFileSync(input, JSON.stringify(changeSequence()));
   const receipt = await exportSvgArtifacts({ type: 'sequence', input, output: path.join(scratch, `change-${preset}`), preset });
@@ -270,9 +270,9 @@ function v2BrowserFixtures() {
 
 for (const [type, document] of Object.entries(v2BrowserFixtures())) {
   test(`V2 baked ${type} change marks keep non-overlapping Chrome geometry in light and dark themes`, {
-    skip: chrome ? false : 'Set ARCHIFY_CHROME to run real-browser SVG export checks.',
+    skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run real-browser SVG export checks.',
   }, async (t) => {
-    const scratch = createScratchDirectory(path.join(os.tmpdir(), `archify-v2-${type}-`));
+    const scratch = createScratchDirectory(path.join(os.tmpdir(), `blueprint-lens-v2-${type}-`));
     const input = path.join(scratch, `${type}.json`);
     fs.writeFileSync(input, JSON.stringify(document));
     const receipt = await exportSvgArtifacts({ type, input, output: path.join(scratch, type), preset: 'classic' });
@@ -307,9 +307,9 @@ for (const [type, document] of Object.entries(v2BrowserFixtures())) {
 }
 
 test('pr build story walkthrough SVGs animate infinitely in Chrome and keep captions clear of the viewport', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run real-browser SVG export checks.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run real-browser SVG export checks.',
 }, async (t) => {
-  const scratch = createScratchDirectory(path.join(os.tmpdir(), 'archify-story-browser-'));
+  const scratch = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-story-browser-'));
   const repoDir = path.join(scratch, 'repo');
   fs.mkdirSync(path.join(repoDir, 'src'), { recursive: true });
   fs.writeFileSync(path.join(repoDir, 'src', 'handler.mjs'), [
@@ -319,8 +319,8 @@ test('pr build story walkthrough SVGs animate infinitely in Chrome and keep capt
     '}',
   ].join('\n'));
   git(repoDir, 'init', '-b', 'main');
-  git(repoDir, 'config', 'user.name', 'Archify Tests');
-  git(repoDir, 'config', 'user.email', 'archify@example.test');
+  git(repoDir, 'config', 'user.name', 'Blueprint Lens Tests');
+  git(repoDir, 'config', 'user.email', 'blueprint-lens@example.test');
   git(repoDir, 'remote', 'add', 'origin', 'https://github.com/acme/checkout.git');
   git(repoDir, 'add', '.');
   git(repoDir, 'commit', '-q', '-m', 'base');

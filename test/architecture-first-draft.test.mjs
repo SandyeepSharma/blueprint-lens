@@ -5,11 +5,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkRenderOutputHtml } from '../archify/scripts/check-render-output.mjs';
+import { checkRenderOutputHtml } from '../blueprint-lens/scripts/check-render-output.mjs';
 import { failedDiagnostic, showcase } from './helpers/showcase-validation.mjs';
 
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
-const cli = path.join(skillRoot, 'bin/archify.mjs');
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
+const cli = path.join(skillRoot, 'bin/blueprint-lens.mjs');
 const fixtures = path.join(skillRoot, '..', 'test', 'fixtures/architecture-first-draft');
 
 function validate(type, input, ...extra) {
@@ -23,7 +23,7 @@ function layout(input) {
 }
 
 test('architecture: automatic routes avoid the final minimum title rail while keeping authored sides', t => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-title-rail-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-title-rail-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const input = path.join(directory, 'diagram.json');
   const spec = {
@@ -57,7 +57,7 @@ test('architecture: automatic routes avoid the final minimum title rail while ke
 });
 
 test('architecture: adjacent request and callback stay straight when their complete labels fit outside the pair', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-reciprocal-label-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-reciprocal-label-'));
   try {
     const input = path.join(tmp, 'pair.json');
     const spec = { schema_version: 1, diagram_type: 'architecture',
@@ -90,7 +90,7 @@ test('architecture: adjacent request and callback stay straight when their compl
 });
 
 test('architecture: pinned sides clear a boundary without changing authored geometry', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-border-corridor-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-border-corridor-'));
   try {
     const input = path.join(tmp, 'border.json');
     const spec = { schema_version: 1, diagram_type: 'architecture',
@@ -127,7 +127,7 @@ test('architecture: pinned sides clear a boundary without changing authored geom
 });
 
 test('architecture: automatic side changes keep incoming arrowheads distinct', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-final-ports-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-final-ports-'));
   try {
     const input = path.join(tmp, 'ports.json');
     fs.writeFileSync(input, JSON.stringify({
@@ -155,7 +155,7 @@ test('architecture: automatic side changes keep incoming arrowheads distinct', (
 });
 
 test('architecture: wide incoming arrows reserve a whole side before routing', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-wide-ports-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-wide-ports-'));
   try {
     for (const { widths, height } of [
       { widths: [4, 4], height: 68 },
@@ -235,7 +235,7 @@ function assertVerifiedBoundaryRepair(t, input, receipt) {
     else item[field] = value;
   }
   assert.deepEqual(repaired.boundaries, original.boundaries);
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-boundary-repair-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-boundary-repair-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const patched = path.join(directory, 'repaired.json');
   const output = path.join(directory, 'repaired.html');
@@ -296,7 +296,7 @@ test('architecture: the queue first draft gives a complete boundary repair and n
   );
   assertVerifiedBoundaryRepair(t, input, receipt);
 
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-self-loop-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-self-loop-'));
   try {
     const candidate = JSON.parse(fs.readFileSync(input, 'utf8'));
     for (const conn of candidate.connections) {
@@ -376,7 +376,7 @@ test('architecture: repeated boundary members preserve the showcase enclosure di
 });
 
 test('architecture: the CLI showcase override diagnoses an enclosure and offers a verified repair', t => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-enclosure-override-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-enclosure-override-'));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const input = path.join(tmp, 'enclosure.json');
   fs.writeFileSync(input, JSON.stringify({
@@ -399,7 +399,7 @@ test('architecture: the CLI showcase override diagnoses an enclosure and offers 
 });
 
 test('architecture: route-relative label offsets follow a verified boundary repair', t => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-boundary-relative-label-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-boundary-relative-label-'));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const input = path.join(tmp, 'relative-label.json');
   fs.writeFileSync(input, JSON.stringify({
@@ -443,7 +443,7 @@ test('architecture: route-relative label offsets follow a verified boundary repa
 });
 
 test('architecture: non-member enclosure keeps standard compatibility and rejects misleading showcase membership', (t) => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-boundary-profile-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-boundary-profile-'));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const candidate = JSON.parse(fs.readFileSync(path.join(fixtures, 'queue-sol.architecture.json'), 'utf8'));
   // Isolate ownership from the source fixture's unrelated label-gap defects.

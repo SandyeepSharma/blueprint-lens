@@ -1,6 +1,6 @@
 packages:
-  - archify
-  - archify/modules/code-analysis
+  - blueprint-lens
+  - blueprint-lens/modules/code-analysis
 
 overrides:
   fast-uri: ^3.1.7

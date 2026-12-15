@@ -8,14 +8,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { checkRenderOutputHtml } from '../archify/scripts/check-render-output.mjs';
-import { textUnits } from '../archify/renderers/shared/utils.mjs';
-import { polylineSegments, rectsOverlap, roundedPathSegments, segmentRectClearanceWithin } from '../archify/renderers/shared/geometry.mjs';
-import { drawnPathRectClearance, prepareCrossingPath } from '../archify/renderers/shared/route-crossings.mjs';
-import { bandedLayout, resolveEntityPos } from '../archify/renderers/erd/grid.mjs';
+import { checkRenderOutputHtml } from '../blueprint-lens/scripts/check-render-output.mjs';
+import { textUnits } from '../blueprint-lens/renderers/shared/utils.mjs';
+import { polylineSegments, rectsOverlap, roundedPathSegments, segmentRectClearanceWithin } from '../blueprint-lens/renderers/shared/geometry.mjs';
+import { drawnPathRectClearance, prepareCrossingPath } from '../blueprint-lens/renderers/shared/route-crossings.mjs';
+import { bandedLayout, resolveEntityPos } from '../blueprint-lens/renderers/erd/grid.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
 const renderer = path.join(skillRoot, 'renderers', 'class', 'render-class.mjs');
 const small = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples', 'payments.class.json'), 'utf8'));
 const large = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples', 'payment-processors.class.json'), 'utf8'));
@@ -23,7 +23,7 @@ const large = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples', 'payme
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
 function render(diagram) {
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-class-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-class-'));
   const input = path.join(directory, 'candidate.class.json');
   const output = path.join(directory, 'candidate.html');
   fs.writeFileSync(input, JSON.stringify(diagram));
@@ -516,10 +516,10 @@ test('class: overlap repairs do not move the association under its pinned label 
 });
 
 test('class: overlap repairs keep foreign routes farther from a pinned association label', t => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-pinned-association-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-pinned-association-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const input = path.join(directory, 'class.json');
-  const cli = path.join(skillRoot, 'bin', 'archify.mjs');
+  const cli = path.join(skillRoot, 'bin', 'blueprint-lens.mjs');
   const validate = (diagram, ...options) => {
     fs.writeFileSync(input, JSON.stringify(diagram));
     const result = spawnSync(process.execPath, [cli, 'validate', 'class', input, '--quality', 'showcase', ...options],
@@ -601,9 +601,9 @@ test('class: dense routed overlaps report relationship-specific gaps without pro
 });
 
 test('class: unrouted overlap repairs cap box probes and summarize omitted overlaps', () => {
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-class-box-probes-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-class-box-probes-'));
   const input = path.join(directory, 'input.class.json');
-  const cli = path.join(skillRoot, 'bin', 'archify.mjs');
+  const cli = path.join(skillRoot, 'bin', 'blueprint-lens.mjs');
   const validateLayout = (types) => {
     fs.writeFileSync(input, JSON.stringify({
       schema_version: 1, diagram_type: 'class', meta: { title: 'Box probes' }, types,
@@ -718,14 +718,14 @@ test('class: overlap repair runs at most eight scene probes and reports every pa
     });
   }
   types.push(type('spacer', 40, 328), ...lastPair);
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-class-probes-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-class-probes-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const input = path.join(directory, 'input.class.json');
   fs.writeFileSync(input, JSON.stringify({
     schema_version: 1, diagram_type: 'class', meta: { title: 'Overlap probes', output: 'diagram.html', ...meta },
     types, relationships,
   }));
-  const cli = path.join(skillRoot, 'bin', 'archify.mjs');
+  const cli = path.join(skillRoot, 'bin', 'blueprint-lens.mjs');
   const result = spawnSync(process.execPath,
     [cli, 'validate', 'class', input, '--quality', 'showcase', '--layout-json'],
     { cwd: directory, encoding: 'utf8' });

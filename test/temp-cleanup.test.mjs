@@ -3,13 +3,13 @@ import os from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { createOwnedTempDirectory } from '../archify/renderers/shared/owned-temp-directory.mjs';
+import { createOwnedTempDirectory } from '../blueprint-lens/renderers/shared/owned-temp-directory.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
-import { ChromeVisualBrowser } from '../archify/bin/visual-check.mjs';
+import { ChromeVisualBrowser } from '../blueprint-lens/bin/visual-check.mjs';
 
 function browserWithChild(kill) {
   const child = new EventEmitter();
@@ -66,7 +66,7 @@ test('Chrome close waits for exit after SIGKILL before removing its profile', as
 });
 
 function fixture(t) {
-  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-owned-test-'));
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-owned-test-'));
   t.after(() => fs.rmSync(parent, { recursive: true, force: true }));
   return parent;
 }
@@ -95,10 +95,10 @@ function mockWindowsTempAncestors(t, { denied = 'parent' } = {}) {
   }
   Object.defineProperty(process, 'platform', { ...platform, value: 'win32' });
   t.after(() => Object.defineProperty(process, 'platform', platform));
-  const parent = String.raw`C:\archify-tests\parent`;
-  const ancestor = String.raw`C:\archify-tests`;
+  const parent = String.raw`C:\blueprint-lens-tests\parent`;
+  const ancestor = String.raw`C:\blueprint-lens-tests`;
   const root = 'C:\\';
-  const ownedPath = String.raw`C:\archify-tests\parent\test-owned`;
+  const ownedPath = String.raw`C:\blueprint-lens-tests\parent\test-owned`;
   const identities = new Map([[root, 1n], [ancestor, 2n], [parent, 3n]]);
   const reads = new Map();
   let canonicalParentResolved = false;
@@ -144,7 +144,7 @@ function mockWindowsTempAncestors(t, { denied = 'parent' } = {}) {
     return statFor(name);
   });
   t.mock.method(fs, 'mkdtempSync', prefix => {
-    assert.equal(prefix, String.raw`C:\archify-tests\parent\test-`);
+    assert.equal(prefix, String.raw`C:\blueprint-lens-tests\parent\test-`);
     existing(parent);
     identities.set(ownedPath, 4n);
     return ownedPath;
@@ -180,7 +180,7 @@ test('Windows EPERM retains distinct ancestor identities through cleanup', async
   const fixture = mockWindowsTempAncestors(t);
   const owned = createOwnedTempDirectory('test-', { parent: fixture.parent });
   fixture.replace(fixture.ancestor);
-  await assert.rejects(owned.cleanup(), error => error.code === 'ARCHIFY_TEMP_CLEANUP'
+  await assert.rejects(owned.cleanup(), error => error.code === 'BLUEPRINT_LENS_TEMP_CLEANUP'
     && /identity changed/i.test(error.cause.message) && error.cause.message.includes(fixture.ancestor));
   assert.equal(fs.existsSync(fixture.ownedPath), true);
 });
@@ -203,7 +203,7 @@ test('Windows EPERM refuses a parent changed at the verified ancestry handoff', 
 test('Windows non-root EPERM creates and cleans a stable ancestry chain', async t => {
   const fixture = mockWindowsTempAncestors(t);
   const owned = createOwnedTempDirectory('test-', { parent: fixture.parent });
-  assert.equal(owned.path, String.raw`C:\archify-tests\parent\test-owned`);
+  assert.equal(owned.path, String.raw`C:\blueprint-lens-tests\parent\test-owned`);
   assert.equal(fs.existsSync(owned.path), true);
   await owned.cleanup();
   assert.equal(fs.existsSync(owned.path), false);
@@ -239,7 +239,7 @@ test('relative temp parent stays bound across a cwd change', t => {
   const base = fixture(t);
   fs.mkdirSync(path.join(base, 'temp'));
   fs.mkdirSync(path.join(base, 'other'));
-  const moduleUrl = new URL('../archify/renderers/shared/owned-temp-directory.mjs', import.meta.url).href;
+  const moduleUrl = new URL('../blueprint-lens/renderers/shared/owned-temp-directory.mjs', import.meta.url).href;
   const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
     import { createOwnedTempDirectory } from ${JSON.stringify(moduleUrl)};
     import fs from 'node:fs';
@@ -278,7 +278,7 @@ test('permanent cleanup failure reports the retained path after bounded attempts
     }
     return realRemove(target, options);
   });
-  await assert.rejects(owned.cleanup(), error => error.code === 'ARCHIFY_TEMP_CLEANUP'
+  await assert.rejects(owned.cleanup(), error => error.code === 'BLUEPRINT_LENS_TEMP_CLEANUP'
     && error.directory === owned.path && error.cause.code === 'EBUSY');
   mock.mock.restore();
   assert.equal(attempts, 4);
@@ -324,14 +324,14 @@ test('validate emits one failed JSON receipt when temporary cleanup is blocked',
     import path from 'node:path';
     const remove = fs.rmSync;
     fs.rmSync = (target, options) => {
-      if (path.basename(String(target)).startsWith('archify-validate-')) {
+      if (path.basename(String(target)).startsWith('blueprint-lens-validate-')) {
         throw Object.assign(new Error('injected temporary lock'), { code: 'EPERM' });
       }
       return remove(target, options);
     };
   `);
-  const cli = new URL('../archify/bin/archify.mjs', import.meta.url);
-  const input = new URL('../archify/examples/agent-tool-call.workflow.json', import.meta.url);
+  const cli = new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url);
+  const input = new URL('../blueprint-lens/examples/agent-tool-call.workflow.json', import.meta.url);
   const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href,
     fileURLToPath(cli), 'validate', 'workflow', fileURLToPath(input), '--json'], {
     encoding: 'utf8',
@@ -355,12 +355,12 @@ test('Windows file share lock is reported, then cleanup succeeds after release',
   fs.writeFileSync(lockedFile, 'keep');
   const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `
     $ErrorActionPreference = 'Stop'
-    $stream = [System.IO.File]::Open($env:ARCHIFY_TEST_LOCK, 'Open', 'Read', 'None')
+    $stream = [System.IO.File]::Open($env:BLUEPRINT_LENS_TEST_LOCK, 'Open', 'Read', 'None')
     try {
-      [System.IO.File]::WriteAllText($env:ARCHIFY_TEST_READY, 'ready')
+      [System.IO.File]::WriteAllText($env:BLUEPRINT_LENS_TEST_READY, 'ready')
       $null = [Console]::ReadLine()
     } finally { $stream.Dispose() }
-  `], { env: { ...process.env, ARCHIFY_TEST_LOCK: lockedFile, ARCHIFY_TEST_READY: ready }, stdio: ['pipe', 'pipe', 'pipe'] });
+  `], { env: { ...process.env, BLUEPRINT_LENS_TEST_LOCK: lockedFile, BLUEPRINT_LENS_TEST_READY: ready }, stdio: ['pipe', 'pipe', 'pipe'] });
   child.stdin.on('error', () => {});
   let stderr = '';
   child.stderr.on('data', chunk => { stderr += chunk; });
@@ -376,7 +376,7 @@ test('Windows file share lock is reported, then cleanup succeeds after release',
       await delay(50);
     }
     assert.ok(fs.existsSync(ready), `lock process did not become ready (exit ${child.exitCode}, signal ${child.signalCode}): ${stderr}`);
-    await assert.rejects(owned.cleanup(), { code: 'ARCHIFY_TEMP_CLEANUP' });
+    await assert.rejects(owned.cleanup(), { code: 'BLUEPRINT_LENS_TEMP_CLEANUP' });
     assert.ok(fs.existsSync(lockedFile));
   } finally {
     child.stdin.end('\n');

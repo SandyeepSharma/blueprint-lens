@@ -5,9 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { compileTree } from '../archify/renderers/tree/render-tree.mjs';
-import { compileTimeline } from '../archify/renderers/timeline/render-timeline.mjs';
-import { renderSequence } from '../archify/renderers/sequence/render-sequence.mjs';
+import { compileTree } from '../blueprint-lens/renderers/tree/render-tree.mjs';
+import { compileTimeline } from '../blueprint-lens/renderers/timeline/render-timeline.mjs';
+import { renderSequence } from '../blueprint-lens/renderers/sequence/render-sequence.mjs';
 import { createScratchDirectory } from './helpers/scratch-directory.mjs';
 
 const oversized = `e${'\u0301'.repeat(36)}`;
@@ -78,7 +78,7 @@ test('Tree and Timeline segment long unbroken tokens once instead of once per wr
 });
 
 test('Class hard-wraps whole graphemes and segments an 8,192-character member once', () => {
-  const dir = createScratchDirectory(path.join(os.tmpdir(), 'archify-class-graphemes-'));
+  const dir = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-class-graphemes-'));
   const input = path.join(dir, 'class.json');
   const output = path.join(dir, 'class.html');
   const memberClusters = Array(24).fill('👩‍💻').concat(oversized, 'Z');
@@ -89,7 +89,7 @@ test('Class hard-wraps whole graphemes and segments an 8,192-character member on
       attributes: [{ name: memberClusters.join('') }, { name: longToken }] }],
     relationships: [],
   }));
-  const renderer = new URL('../archify/renderers/class/render-class.mjs', import.meta.url);
+  const renderer = new URL('../blueprint-lens/renderers/class/render-class.mjs', import.meta.url);
   const run = spawnSync(process.execPath, ['--input-type=module', '-e', `
     let longSegmentCalls = 0;
     const segment = Intl.Segmenter.prototype.segment;

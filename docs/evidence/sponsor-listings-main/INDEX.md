@@ -5,7 +5,7 @@ Base-vs-candidate 2× screenshots for the main-targeted port of #1645 and #1640.
 - Base = `origin/main` at `0c968f64` (stable v3.3.5).
 - Candidate = this branch (`docs/sponsor-listings-main`).
 - README shots use GitHub-like markdown CSS at 1100×3600, `deviceScaleFactor: 2`.
-- Website shots are from the Cloudflare (`archify.si`, base `/`) build at 1440×2800, `deviceScaleFactor: 2`.
+- Website shots are from the Cloudflare (`sandyeepsharma.github.io/blueprint-lens`, base `/`) build at 1440×2800, `deviceScaleFactor: 2`.
 
 | File | Role | Size (px) |
 | --- | --- | --- |

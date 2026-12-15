@@ -5,20 +5,20 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs';
+import { ChromeVisualBrowser, findChrome } from '../blueprint-lens/bin/visual-check.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const skill = path.join(root, 'archify');
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
+const skill = path.join(root, 'blueprint-lens');
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
 
 test('Viewer toolbars move focus between enabled top-level controls with directional keys', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run real-browser toolbar keyboard checks.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run real-browser toolbar keyboard checks.',
 }, async (t) => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-toolbar-keyboard-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-toolbar-keyboard-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const input = path.join(skill, 'examples', 'web-app.architecture.json');
   const artifact = path.join(directory, 'diagram.html');
-  execFileSync(process.execPath, [path.join(skill, 'bin/archify.mjs'), 'render', 'architecture', input, artifact]);
+  execFileSync(process.execPath, [path.join(skill, 'bin/blueprint-lens.mjs'), 'render', 'architecture', input, artifact]);
 
   const browser = new ChromeVisualBrowser(chrome);
   t.after(() => browser.close());

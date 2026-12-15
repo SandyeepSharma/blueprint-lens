@@ -5,10 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { applyRepairChanges } from '../archify/renderers/shared/reference-repair.mjs';
+import { applyRepairChanges } from '../blueprint-lens/renderers/shared/reference-repair.mjs';
 import { createScratchDirectory } from './helpers/scratch-directory.mjs';
 
-const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
 const tree = {
   schema_version: 1, diagram_type: 'tree', meta: { title: 'Team hierarchy' },
   nodes: [
@@ -21,7 +21,7 @@ const tree = {
 };
 
 function workspace() {
-  const dir = fs.realpathSync(createScratchDirectory(path.join(os.tmpdir(), 'archify-authored-repair-')));
+  const dir = fs.realpathSync(createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-authored-repair-')));
   return {
     file: name => path.join(dir, name),
     write(name, value) {
@@ -31,7 +31,7 @@ function workspace() {
     },
     run(status, ...args) {
       const result = spawnSync(process.execPath, [cli, ...args, '--json'], {
-        cwd: dir, encoding: 'utf8', env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' },
+        cwd: dir, encoding: 'utf8', env: { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' },
       });
       assert.ifError(result.error);
       assert.equal(result.status, status, result.stdout + result.stderr);
@@ -109,7 +109,7 @@ test('Story inline schema failures identify the authored view and field', () => 
 test('Story rebases duplicate ID evidence to the inline view in the manifest', () => {
   const { write, run } = workspace();
   const story = storyDraft();
-  const diagram = JSON.parse(fs.readFileSync(new URL('../archify/examples/agent-tool-call.workflow.json', import.meta.url)));
+  const diagram = JSON.parse(fs.readFileSync(new URL('../blueprint-lens/examples/agent-tool-call.workflow.json', import.meta.url)));
   diagram.nodes[3].id = diagram.nodes[0].id;
   story.views[1] = { id: 'detail', type: 'workflow', diagram };
   const input = write('story.json', story);
@@ -264,7 +264,7 @@ test('Story preserves malformed cards schema fixes and rebases nested adjacentEd
   assert.doesNotMatch(schemaErrors[0].supportedFixes.join(' '), /Shorten the label/u);
   assert.match(schemaErrors[0].supportedFixes.join(' '), /array/u);
 
-  const wf = JSON.parse(fs.readFileSync(new URL('../archify/examples/agent-tool-call.workflow.json', import.meta.url), 'utf8'));
+  const wf = JSON.parse(fs.readFileSync(new URL('../blueprint-lens/examples/agent-tool-call.workflow.json', import.meta.url), 'utf8'));
   wf.mainPath = ['user', 'external'];
   const missingEdgeStory = storyDraft();
   missingEdgeStory.views[1] = { id: 'detail', type: 'workflow', diagram: wf };
@@ -280,7 +280,7 @@ test('Story preserves malformed cards schema fixes and rebases nested adjacentEd
 
 test('Explainer inline Workflow rebases repeated-reference sibling pointers', () => {
   const { write, run } = workspace();
-  const wf = JSON.parse(fs.readFileSync(new URL('../archify/examples/agent-tool-call.workflow.json', import.meta.url), 'utf8'));
+  const wf = JSON.parse(fs.readFileSync(new URL('../blueprint-lens/examples/agent-tool-call.workflow.json', import.meta.url), 'utf8'));
   wf.edges[7].to = 'extenral';
   wf.edges[8].from = 'extenral';
   const page = explainerDraft();

@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {parseExplainer} from '../archify/explainer/parse.mjs';
-import {validateExplainer} from '../archify/explainer/validate.mjs';
-import {prepareExplainerDiagrams} from '../archify/explainer/diagrams.mjs';
+import {parseExplainer} from '../blueprint-lens/explainer/parse.mjs';
+import {validateExplainer} from '../blueprint-lens/explainer/validate.mjs';
+import {prepareExplainerDiagrams} from '../blueprint-lens/explainer/diagrams.mjs';
 
 const draft = content => `# Cache choice {#cache-choice}\n\nRead the cache first on the request path.\n\n@source docs title="Fixture facts"\n\n## What follows? {#reasoning}\n\n${content}\n`;
 const parse = value => { const result=parseExplainer(value,{inputPath:'answer.md'}); assert.ok(result.document,JSON.stringify(result.diagnostics));return result; };
@@ -54,8 +54,8 @@ test('native shorthand failures identify authored rows before and after locale r
     const before = JSON.stringify(document);
     if (text === workflow) assert.match(document.panels[0].blocks[0].spec.lanes[1].label, /^Branch /);
     await assert.rejects(prepareExplainerDiagrams(document, { sourcePath: 'answer.md', sourceMap }), error => {
-      const diagnostic = error.archifyDiagnostics.find(item => item.evidence.native.code === nativeCode);
-      assert.ok(diagnostic, JSON.stringify(error.archifyDiagnostics));
+      const diagnostic = error.blueprintLensDiagnostics.find(item => item.evidence.native.code === nativeCode);
+      assert.ok(diagnostic, JSON.stringify(error.blueprintLensDiagnostics));
       const rowLine = text.split('\n').findIndex(line => line.includes(row)) + 1;
       assert.deepEqual([diagnostic.subject.input, diagnostic.subject.path, diagnostic.subject.line],
         ['answer.md', '/panels/0/blocks/0', rowLine]);

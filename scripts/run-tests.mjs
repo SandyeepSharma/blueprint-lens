@@ -28,7 +28,7 @@ try {
   // Node-only files benefit from independent CPU slots. Keep Chrome's lower
   // ceiling when a full run explicitly enables browser cases.
   const parallelism = os.availableParallelism?.() ?? os.cpus().length;
-  const defaultConcurrency = process.env.ARCHIFY_CHROME ? 2 : Math.max(1, Math.min(4, parallelism));
+  const defaultConcurrency = process.env.BLUEPRINT_LENS_CHROME ? 2 : Math.max(1, Math.min(4, parallelism));
   options = testRunnerOptions(process.argv.slice(2), {
     repoRoot, testFiles, allowRequireFiles: true, defaultConcurrency, allowShards: true, shardFirst, snakeShards: true,
   });
@@ -46,10 +46,10 @@ if (options.files.length === 1 && options.files[0] === path.join('test', 'core-s
 }
 
 // Delivery commands check for updates; keep that state out of the user's cache.
-const updateCache = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'archify-test-update-')));
+const updateCache = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-test-update-')));
 let result;
 try {
-  const env = { ...process.env, ARCHIFY_UPDATE_CACHE_DIRECTORY: updateCache };
+  const env = { ...process.env, BLUEPRINT_LENS_UPDATE_CACHE_DIRECTORY: updateCache };
   // The CLI subprocesses repeatedly import the same renderer modules. Share
   // compiled code within this run. V8 coverage needs fresh compilation.
   if (!env.NODE_V8_COVERAGE && !env.NODE_OPTIONS?.includes('--experimental-test-coverage')) {

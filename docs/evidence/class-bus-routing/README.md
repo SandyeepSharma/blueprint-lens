@@ -64,22 +64,22 @@ TDD 原始版本的 6 项核心回归失败；第一版局部回退又被 2 项�
 在基线或候选 checkout 的根目录，使用本目录中的同一输入：
 
 ```sh
-node archify/bin/archify.mjs validate class docs/evidence/class-bus-routing/fixtures/bus-with-dependency.class.json --quality showcase --json
-node archify/bin/archify.mjs render class docs/evidence/class-bus-routing/fixtures/bus-with-dependency.class.json /tmp/class-bus-review.html --quality showcase
-node archify/bin/archify.mjs check /tmp/class-bus-review.html --json
+node blueprint-lens/bin/blueprint-lens.mjs validate class docs/evidence/class-bus-routing/fixtures/bus-with-dependency.class.json --quality showcase --json
+node blueprint-lens/bin/blueprint-lens.mjs render class docs/evidence/class-bus-routing/fixtures/bus-with-dependency.class.json /tmp/class-bus-review.html --quality showcase
+node blueprint-lens/bin/blueprint-lens.mjs check /tmp/class-bus-review.html --json
 ```
 
 基线 checkout 没有此目录时，先将候选的 fixtures 复制到单独目录，并在上述命令中使用该目录的绝对输入路径。其余复现为 `bus-with-ordinary.class.json`、`mixedbus.class.json`、`interleaved.class.json`；Shapes 使用仓库已有的 `test/fixtures/class-first-draft/shapes.class.json`。
 
 ```sh
 npm ci
-npm --prefix archify ci
+npm --prefix blueprint-lens ci
 npm run test:focus -- test/class-bus-routing.test.mjs test/class-rendering.test.mjs test/class-first-draft-layout.test.mjs
 npm test
 npm run test:generated
-ARCHIFY_CHROME="/path/to/chrome" npm run test:browser -- test/class-motion-browser.test.mjs
-scripts/build-zip.sh /tmp/class-bus-archify.zip
-node scripts/package-smoke.mjs /path/to/extracted/archify
+BLUEPRINT_LENS_CHROME="/path/to/chrome" npm run test:browser -- test/class-motion-browser.test.mjs
+scripts/build-zip.sh /tmp/class-bus-blueprint-lens.zip
+node scripts/package-smoke.mjs /path/to/extracted/blueprint-lens
 ```
 
 两次 canonical ZIP 构建逐字节一致，149 个文件。SHA-256：`fc4cc8d7e88a6532ab110d39104994f70f91ccb6bef6a1c05ceb74fd95e2a2ef`。解包 smoke 在仓库外、无已安装包依赖的环境下验证，结果见 PR；未进行 live Skill 安装、发布或部署。

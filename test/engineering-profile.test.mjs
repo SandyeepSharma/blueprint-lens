@@ -13,12 +13,12 @@ import {
   malformedTextDiagnostics,
   validateEngineeringProfile,
   validateShowcaseSourceText,
-} from '../archify/renderers/shared/engineering-profiles.mjs';
-import { loadDiagram } from '../archify/renderers/shared/cli.mjs';
+} from '../blueprint-lens/renderers/shared/engineering-profiles.mjs';
+import { loadDiagram } from '../blueprint-lens/renderers/shared/cli.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
-const cli = path.join(skillRoot, 'bin', 'archify.mjs');
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
+const cli = path.join(skillRoot, 'bin', 'blueprint-lens.mjs');
 const examplePath = path.join(skillRoot, 'examples', 'production-deployment.architecture.json');
 const example = JSON.parse(fs.readFileSync(examplePath, 'utf8'));
 
@@ -66,7 +66,7 @@ test('native examples reject malformed Showcase text and retain Standard compati
       const malformed = { ...diagram, meta: { ...diagram.meta, title: diagram.meta.title + character } };
       assert.doesNotThrow(() => validateShowcaseSourceText(type, malformed, 'standard'), name);
       assert.throws(() => validateShowcaseSourceText(type, malformed, 'showcase'), error => {
-        const [issue] = error.archifyDiagnostics;
+        const [issue] = error.blueprintLensDiagnostics;
         assert.equal(issue.code, 'source/malformed-text');
         assert.deepEqual(issue.subject, { diagramType: type, path: '/meta/title' });
         assert.deepEqual(issue.evidence, { kind, codeUnit, offset });
@@ -77,7 +77,7 @@ test('native examples reject malformed Showcase text and retain Standard compati
 });
 
 test('native CLI quality overrides delivery and preserves the prior HTML on malformed Showcase text', t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-scalar-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-scalar-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const input = path.join(root, 'request.json'), output = path.join(root, 'request.html');
   const document = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples', 'cache-miss-request.sequence.json'), 'utf8'));
@@ -87,7 +87,7 @@ test('native CLI quality overrides delivery and preserves the prior HTML on malf
     document.meta.quality_profile = sourceQuality;
     fs.writeFileSync(input, JSON.stringify(document));
     return spawnSync(process.execPath, [cli, 'deliver', 'sequence', input, output, '--quality', quality, '--json'], {
-      cwd: root, env: { ...process.env, ARCHIFY_QUALITY_PROFILE: sourceQuality, ARCHIFY_UPDATE_CHECK_DISABLED: '1' },
+      cwd: root, env: { ...process.env, BLUEPRINT_LENS_QUALITY_PROFILE: sourceQuality, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' },
       encoding: 'utf8',
     });
   };
@@ -200,7 +200,7 @@ test('other diagram modes reject the architecture-only engineering profile', () 
     ['dataflow', 'product-analytics.dataflow.json'],
     ['lifecycle', 'agent-run.lifecycle.json'],
   ];
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-engineering-schema-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-engineering-schema-'));
   try {
     for (const [mode, fixture] of fixtures) {
       const candidate = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples', fixture), 'utf8'));
@@ -221,7 +221,7 @@ test('other diagram modes reject the architecture-only engineering profile', () 
 });
 
 test('validate and deliver expose one truthful engineering-profile receipt', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-engineering-profile-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-engineering-profile-'));
   try {
     const invalidPath = path.join(tmp, 'invalid.architecture.json');
     const invalid = clone(example);

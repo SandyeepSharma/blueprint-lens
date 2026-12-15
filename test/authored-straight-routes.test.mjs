@@ -5,10 +5,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { prepareExplainerDiagrams } from '../archify/explainer/diagrams.mjs';
+import { prepareExplainerDiagrams } from '../blueprint-lens/explainer/diagrams.mjs';
 
-const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-straight-routes-'));
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'blueprint-lens');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-straight-routes-'));
 after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 const common = { schema_version: 1, meta: { title: 'Direct handoff', quality_profile: 'standard' } };
 const cases = {
@@ -37,7 +37,7 @@ const cases = {
 };
 
 function run(...args) {
-  return spawnSync(process.execPath, [path.join(skillRoot, 'bin/archify.mjs'), ...args], { encoding: 'utf8' });
+  return spawnSync(process.execPath, [path.join(skillRoot, 'bin/blueprint-lens.mjs'), ...args], { encoding: 'utf8' });
 }
 function orthogonalCheck(result) {
   return JSON.parse(result.stdout).checks.find((check) => check.name === 'orthogonal_arrows');
@@ -129,7 +129,7 @@ test('dataflow: diagonal via identifies the authored waypoint even when the firs
     id: 'flow', type: 'diagram', diagramType: 'dataflow', spec: { ...document, meta: { ...document.meta, output: 'flow.html' } },
   }] }] };
   await assert.rejects(prepareExplainerDiagrams(inline, { baseDir: tmp, quality: 'standard' }), error => {
-    const diagnostic = error.archifyDiagnostics.find(({ evidence }) => evidence.native?.code === first.code);
+    const diagnostic = error.blueprintLensDiagnostics.find(({ evidence }) => evidence.native?.code === first.code);
     assert.equal(diagnostic?.subject.path, '/panels/0/blocks/0/spec/flows/0/via/1');
     assert.deepEqual(diagnostic.supportedFixes, first.supportedFixes);
     return true;

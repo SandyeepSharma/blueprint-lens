@@ -6,9 +6,9 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'parse5';
-import { chartFromData } from '../archify/explainer/charts.mjs';
+import { chartFromData } from '../blueprint-lens/explainer/charts.mjs';
 
-const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
 
 test('Showcase rejects rounded integers and nonzero underflow in CSV and JSON', () => {
   const csv = cells => 'name,value\n' + cells.map((value, index) => `Row ${index + 1},"${value}"\n`).join('');
@@ -78,7 +78,7 @@ function chartText(html) {
 }
 
 function setup(t, { file = 'values.csv', kind = 'bar', x = 'name', y = ['value'], unit } = {}) {
-  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'archify-chart-data-')));
+  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-chart-data-')));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const input = path.join(directory, 'draft.json'), output = path.join(directory, 'page.html');
   const dataFile = path.join(directory, file);
@@ -97,7 +97,7 @@ function setup(t, { file = 'values.csv', kind = 'bar', x = 'name', y = ['value']
     fs.writeFileSync(dataFile, bytes);
     const result = spawnSync(process.execPath, [cli, 'finalize', 'explainer', input, output, '--json'], {
       encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, timeout: 20_000,
-      env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' },
+      env: { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' },
     });
     assert.ifError(result.error);
     assert.equal(fs.readFileSync(input, 'utf8'), source, '渲染和失败都不能改写作者原稿');

@@ -1,10 +1,10 @@
 (function (global) {
   'use strict';
 
-  var STORAGE_KEY = 'archify-lang';
+  var STORAGE_KEY = 'blueprint-lens-lang';
   var LEGACY_STORAGE_KEYS = Object.freeze([
-    'archify-gallery-language',
-    'archify-guide-language',
+    'blueprint-lens-gallery-language',
+    'blueprint-lens-guide-language',
   ]);
 
   function normalize(value) {
@@ -58,7 +58,7 @@
     return language;
   }
 
-  global.ArchifySiteLanguage = Object.freeze({
+  global.BlueprintLensSiteLanguage = Object.freeze({
     key: STORAGE_KEY,
     read: read,
     write: write,

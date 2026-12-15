@@ -6,12 +6,12 @@ import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs';
-const chrome=process.env.ARCHIFY_CHROME?findChrome():null;
-const cli=fileURLToPath(new URL('../archify/bin/archify.mjs',import.meta.url));
+import { ChromeVisualBrowser, findChrome } from '../blueprint-lens/bin/visual-check.mjs';
+const chrome=process.env.BLUEPRINT_LENS_CHROME?findChrome():null;
+const cli=fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs',import.meta.url));
 
-test('standalone workbench keeps Atlas alongside evidence, both locales/themes and narrow task access',{skip:chrome?false:'Set ARCHIFY_CHROME for standalone browser acceptance.'},async t=>{
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'archify-standalone-browser-'));
+test('standalone workbench keeps Atlas alongside evidence, both locales/themes and narrow task access',{skip:chrome?false:'Set BLUEPRINT_LENS_CHROME for standalone browser acceptance.'},async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'blueprint-lens-standalone-browser-'));
   let browser;
   t.after(async () => {
     if (browser) {
@@ -175,7 +175,7 @@ test('standalone workbench keeps Atlas alongside evidence, both locales/themes a
     // selections replace that file. Protect the actual browser transitions.
     await click(priority);
     const cycle = atlas.findings.find(f => f.kind === 'cycle');
-    await run('window.__archifyAtlas.focusFinding(' + JSON.stringify(cycle.id) + ')');
+    await run('window.__blueprintLensAtlas.focusFinding(' + JSON.stringify(cycle.id) + ')');
     await wait("document.documentElement.getAttribute('data-bauify-atlas-flow') === 'on'", 'cycle animation did not start');
     await click('#atlas-tab-files');
     assert.equal(await run(`new Promise(resolve => {
@@ -198,14 +198,14 @@ test('standalone workbench keeps Atlas alongside evidence, both locales/themes a
     const downloaded=path.join(downloadDir,'index.md'),deadline=Date.now()+5000;
     while(!fs.existsSync(downloaded)&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,25));
     assert.equal(fs.readFileSync(downloaded,'utf8'),exported,'actual Markdown download matches the preview');
-    await run('window.__fileSelection = window.__archifyAtlas.saveSelection()');
+    await run('window.__fileSelection = window.__blueprintLensAtlas.saveSelection()');
     await click('#atlas-tab-map');
     await wait(canvasSized,'Map did not resize after Files');
     await click(list+' [data-module="1"]');
     assert.equal(await run("!!document.querySelector('.atlas-file-markdown')"),false,'module selection replaces a file');
     await click('.atlas-clear');
     assert.equal(await run("!document.querySelector('.atlas-selection .selected')"),true,'clear removes file selection');
-    await run('window.__archifyAtlas.restoreSelection(window.__fileSelection)');
+    await run('window.__blueprintLensAtlas.restoreSelection(window.__fileSelection)');
     assert.equal(await run("!document.querySelector('#atlas-files-panel').hidden"),true);
     assert.equal(await run("document.querySelector('.atlas-file-query').value"),atlas.files[0][0]);
     assert.equal(await run("document.querySelector('.atlas-file-markdown').value"),exported);

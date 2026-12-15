@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { compileDataflow } from '../archify/renderers/dataflow/dataflow-compiler.mjs';
-import { hasPinnedFlowGeometry } from '../archify/renderers/dataflow/joint-label-routing.mjs';
-import { renderDiagramHtml } from '../archify/renderers/shared/cli.mjs';
-import { recordDiagnostic, withIsolatedDiagnosticRecording } from '../archify/renderers/shared/diagnostics.mjs';
-import { labelPoint, segmentRectClearanceWithin } from '../archify/renderers/shared/geometry.mjs';
-import { checkRenderOutputHtml } from '../archify/scripts/check-render-output.mjs';
+import { compileDataflow } from '../blueprint-lens/renderers/dataflow/dataflow-compiler.mjs';
+import { hasPinnedFlowGeometry } from '../blueprint-lens/renderers/dataflow/joint-label-routing.mjs';
+import { renderDiagramHtml } from '../blueprint-lens/renderers/shared/cli.mjs';
+import { recordDiagnostic, withIsolatedDiagnosticRecording } from '../blueprint-lens/renderers/shared/diagnostics.mjs';
+import { labelPoint, segmentRectClearanceWithin } from '../blueprint-lens/renderers/shared/geometry.mjs';
+import { checkRenderOutputHtml } from '../blueprint-lens/scripts/check-render-output.mjs';
 import { renderedArrowheadMasks } from './helpers/showcase-validation.mjs';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -14,7 +14,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
 
 test('explicit zero-valued geometry and empty waypoints pin a Dataflow route', () => {
   const flow = { from: 'a', to: 'b', route: 'auto' };
@@ -26,14 +26,14 @@ test('explicit zero-valued geometry and empty waypoints pin a Dataflow route', (
 });
 
 function inspect(t, diagram, { quality, envQuality, withLayout = false } = {}) {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-dataflow-auto-'));
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-dataflow-auto-'));
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
   const input = path.join(cwd, 'source.json');
   const source = JSON.stringify(diagram);
   fs.writeFileSync(input, source);
   const env = { ...process.env };
-  delete env.ARCHIFY_QUALITY_PROFILE;
-  if (envQuality !== undefined) env.ARCHIFY_QUALITY_PROFILE = envQuality;
+  delete env.BLUEPRINT_LENS_QUALITY_PROFILE;
+  if (envQuality !== undefined) env.BLUEPRINT_LENS_QUALITY_PROFILE = envQuality;
   const qualityArgs = quality ? ['--quality', quality] : [];
   const layoutArgs = withLayout ? ['--with-layout'] : [];
   const result = spawnSync(process.execPath, [cli, 'validate', 'dataflow', input, '--json', ...qualityArgs, ...layoutArgs], { encoding: 'utf8', env });
@@ -1046,7 +1046,7 @@ function dataflowFailure(options) {
   let failure;
   assert.throws(() => withIsolatedDiagnosticRecording(() => compileDataflow(options), { capture: true, diagnostics }), error => {
     assert.match(error.message, /^Data-flow layout validation failed:/);
-    failure = { message: error.message, diagnostics: error.archifyDiagnostics };
+    failure = { message: error.message, diagnostics: error.blueprintLensDiagnostics };
     return true;
   });
   return { failure, diagnostics };
@@ -1080,7 +1080,7 @@ test('rowless rejected-grid recovery needs a complete Showcase check and keeps i
   const { result, receipt } = inspect(t, dataflow, { quality: 'showcase', withLayout: true });
   assert.equal(result.status, 0, JSON.stringify(receipt));
   assert.deepEqual(receipt.composition.issues, []);
-  const template = fs.readFileSync(new URL('../archify/assets/template.html', import.meta.url), 'utf8');
+  const template = fs.readFileSync(new URL('../blueprint-lens/assets/template.html', import.meta.url), 'utf8');
   let checked;
   const svg = compileDataflow({
     ...options,

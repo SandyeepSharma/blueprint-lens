@@ -6,20 +6,20 @@ import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs';
-import { startAnalysisView } from '../archify/modules/code-analysis/bin/serve.mjs';
-import { factsSnapshotId } from '../archify/modules/code-analysis/lib/snapshot.mjs';
+import { ChromeVisualBrowser, findChrome } from '../blueprint-lens/bin/visual-check.mjs';
+import { startAnalysisView } from '../blueprint-lens/modules/code-analysis/bin/serve.mjs';
+import { factsSnapshotId } from '../blueprint-lens/modules/code-analysis/lib/snapshot.mjs';
 import { assertOfflineArtifact } from './helpers/offline-fonts.mjs';
 
-const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
+const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
 
 test('Code Analysis highlights exact duplicate characters and retains both locations through source navigation', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run Code Analysis browser coverage.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run Code Analysis browser coverage.',
 }, async t => {
-  const { buildGraph } = await import('../archify/modules/code-analysis/lib/analysis.mjs');
-  const { buildOverlay } = await import('../archify/modules/code-analysis/overlay/inject.mjs');
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-c6-browser-'));
+  const { buildGraph } = await import('../blueprint-lens/modules/code-analysis/lib/analysis.mjs');
+  const { buildOverlay } = await import('../blueprint-lens/modules/code-analysis/overlay/inject.mjs');
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-c6-browser-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   // A UI contract fixture: detector correctness belongs to the real-engine
   // module tests. Equal tokens here occupy different UTF-16 columns on one line.
@@ -72,13 +72,13 @@ test('Code Analysis highlights exact duplicate characters and retains both locat
     components: [{ id: 'app', type: 'backend', label: 'App', pos: [40, 40], size: [180, 64] }], connections: [] };
   const irPath = path.join(scratch, 'input.json'), basePath = path.join(scratch, 'base.html');
   fs.writeFileSync(irPath, JSON.stringify(ir));
-  execFileSync(process.execPath, [fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url)),
+  execFileSync(process.execPath, [fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url)),
     'render', 'architecture', irPath, basePath], { encoding: 'utf8' });
   const overlaid = buildOverlay({ ir, graph, html: fs.readFileSync(basePath, 'utf8'), map: { app: graph.modules.map(mod => mod.id) },
     facts, findings: diagnostics, findingsDocument, sourceRoot: scratch, run: { rules: findingsDocument.rules } });
   const htmlPath = path.join(scratch, 'duplicates.html');
   fs.writeFileSync(htmlPath, overlaid.html);
-  if (process.env.ARCHIFY_C6_HIGHLIGHT_HTML) fs.writeFileSync(process.env.ARCHIFY_C6_HIGHLIGHT_HTML, overlaid.html);
+  if (process.env.BLUEPRINT_LENS_C6_HIGHLIGHT_HTML) fs.writeFileSync(process.env.BLUEPRINT_LENS_C6_HIGHLIGHT_HTML, overlaid.html);
   const browser = new ChromeVisualBrowser(chrome);
   t.after(() => browser.close());
   const session = await browser.sessionPromise;
@@ -147,16 +147,16 @@ test('Code Analysis highlights exact duplicate characters and retains both locat
   await run(`(() => {
     const ref = document.querySelectorAll(${JSON.stringify(section + ' .ref')})[1];
     const keys = ['data-file', 'data-line', 'data-range-start', 'data-range-end', 'data-match'];
-    window.__archifyRestoreReading({ reading: { kind: 'finding', id: 'REDU-0001' }, open: true,
+    window.__blueprintLensRestoreReading({ reading: { kind: 'finding', id: 'REDU-0001' }, open: true,
       sourceOpen: true, sourceRef: keys.map(key => ref.getAttribute(key)), scroll: 0 });
   })()`);
   assert.equal(await run("document.getElementById('bauify-code').hidden"), false);
   assert.equal((await marks('#bauify-code pre'))[0].before, shortMarks[1].before, 'the second same-line occurrence is restored');
   await run("document.querySelector('#bauify-code .source-back').click()");
 
-  if (process.env.ARCHIFY_C6_HIGHLIGHT_SCREENSHOT) {
+  if (process.env.BLUEPRINT_LENS_C6_HIGHLIGHT_SCREENSHOT) {
     const shot = await send('Page.captureScreenshot', { format: 'png' });
-    fs.writeFileSync(process.env.ARCHIFY_C6_HIGHLIGHT_SCREENSHOT, Buffer.from(shot.data, 'base64'));
+    fs.writeFileSync(process.env.BLUEPRINT_LENS_C6_HIGHLIGHT_SCREENSHOT, Buffer.from(shot.data, 'base64'));
   }
 
   await openFinding('REDU-0002');
@@ -203,11 +203,11 @@ test('Code Analysis highlights exact duplicate characters and retains both locat
 });
 
 test('Code Analysis marks an empty or incomplete duplicate scan instead of showing a checked all-clear', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run Code Analysis browser coverage.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run Code Analysis browser coverage.',
 }, async t => {
-  const { buildGraph } = await import('../archify/modules/code-analysis/lib/analysis.mjs');
-  const { buildOverlay } = await import('../archify/modules/code-analysis/overlay/inject.mjs');
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-c6-coverage-browser-'));
+  const { buildGraph } = await import('../blueprint-lens/modules/code-analysis/lib/analysis.mjs');
+  const { buildOverlay } = await import('../blueprint-lens/modules/code-analysis/overlay/inject.mjs');
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-c6-coverage-browser-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const repository = { revision: null, baseRevision: null, sourceKind: 'working-tree', root: '.',
     url: null, language: 'ts', adapter: 'typescript@5.9.3', adapterRevision: 22 };
@@ -220,7 +220,7 @@ test('Code Analysis marks an empty or incomplete duplicate scan instead of showi
     components: [{ id: 'app', type: 'backend', label: 'App', pos: [40, 40], size: [180, 64] }], connections: [] };
   const irPath = path.join(scratch, 'input.json'), basePath = path.join(scratch, 'base.html');
   fs.writeFileSync(irPath, JSON.stringify(ir));
-  execFileSync(process.execPath, [fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url)),
+  execFileSync(process.execPath, [fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url)),
     'render', 'architecture', irPath, basePath], { encoding: 'utf8' });
   const rules = ['complexity/function', 'redundancy/duplicate-block'];
   const page = (name, coverage) => {
@@ -264,9 +264,9 @@ test('Code Analysis marks an empty or incomplete duplicate scan instead of showi
 });
 
 test('Code Analysis presents Java cycles as structural dependencies in the browser', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run Code Analysis browser coverage.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run Code Analysis browser coverage.',
 }, async t => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-java-browser-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-java-browser-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const root = path.join(scratch, 'repo');
   for (const name of ['a', 'b']) fs.mkdirSync(path.join(root, name), { recursive: true });
@@ -324,9 +324,9 @@ test('Code Analysis presents Java cycles as structural dependencies in the brows
 });
 
 test('Code Analysis refuses changed IR and preserves captured source in the current Viewer', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run Code Analysis browser coverage.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run Code Analysis browser coverage.',
 }, async t => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-analysis-browser-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-analysis-browser-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const root = path.join(scratch, 'repo');
   fs.mkdirSync(root);
@@ -383,7 +383,7 @@ test('Code Analysis refuses changed IR and preserves captured source in the curr
     return output;
   };
   await t.test('the offline diagnosis entry is gated, keyboard accessible, localized and absent from exports', async () => {
-    const workflow = JSON.parse(fs.readFileSync(new URL('../archify/examples/agent-tool-call.workflow.json', import.meta.url), 'utf8'));
+    const workflow = JSON.parse(fs.readFileSync(new URL('../blueprint-lens/examples/agent-tool-call.workflow.json', import.meta.url), 'utf8'));
     workflow.meta.repository = repository;
     workflow.nodes[0].sources = [{ path: 'a.mjs' }];
     const unpinned = {
@@ -406,8 +406,8 @@ test('Code Analysis refuses changed IR and preserves captured source in the curr
     }, 'localized');
     // The prompt targets the reader's own project, so a pinned public repository stays out of it.
     for (const [file, theme, label, title, prompt] of [
-      [view.delivered, 'dark', 'Code Analysis', 'Architecture Diagnosis', 'Use Archify to create an architecture diagram for this project and start Architecture Diagnosis.'],
-      [localized, 'light', '架构诊断', '架构诊断', '用 Archify 为当前项目生成架构图，并启动架构诊断'],
+      [view.delivered, 'dark', 'Code Analysis', 'Architecture Diagnosis', 'Use Blueprint Lens to create an architecture diagram for this project and start Architecture Diagnosis.'],
+      [localized, 'light', '架构诊断', '架构诊断', '用 Blueprint Lens 为当前项目生成架构图，并启动架构诊断'],
     ]) {
       const html = fs.readFileSync(file, 'utf8');
       assertOfflineArtifact(html, file);
@@ -454,9 +454,9 @@ test('Code Analysis refuses changed IR and preserves captured source in the curr
         return createUrl.call(URL, blob);
       };
       HTMLAnchorElement.prototype.click = () => {};
-      await Archify.exportMenu.run('svg');
-      await Archify.exportMenu.run('png');
-      await Archify.motion.recordWebm({ duration: 350, fps: 10 });
+      await BlueprintLens.exportMenu.run('svg');
+      await BlueprintLens.exportMenu.run('png');
+      await BlueprintLens.motion.recordWebm({ duration: 350, fps: 10 });
       return Promise.all(sources);
     })()`);
     assert.equal(svgSources.length, 3, 'each export serialized a diagram SVG');
@@ -474,9 +474,9 @@ test('Code Analysis refuses changed IR and preserves captured source in the curr
   assert.equal(await run(aligned), true, 'the notification sits directly below the button, right-aligned');
   await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 900, deviceScaleFactor: 1, mobile: false });
   await wait(aligned);
-  if (process.env.ARCHIFY_ANALYSIS_NOTICE_SCREENSHOT) {
+  if (process.env.BLUEPRINT_LENS_ANALYSIS_NOTICE_SCREENSHOT) {
     const shot = await send('Page.captureScreenshot', { format: 'png' });
-    fs.writeFileSync(process.env.ARCHIFY_ANALYSIS_NOTICE_SCREENSHOT, Buffer.from(shot.data, 'base64'));
+    fs.writeFileSync(process.env.BLUEPRINT_LENS_ANALYSIS_NOTICE_SCREENSHOT, Buffer.from(shot.data, 'base64'));
   }
   await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 1000, deviceScaleFactor: 1, mobile: false });
   assert.equal(await run("document.getElementById('code-analysis-start').disabled"), true);
@@ -564,9 +564,9 @@ test('Code Analysis refuses changed IR and preserves captured source in the curr
   assert.match(await run("document.querySelector('#bauify-detail h3').textContent"), /Import cycle · 2 files/);
   assert.match(await run("document.getElementById('bauify-detail').textContent"), /Same structure, also reported as/);
   assert.equal(await run("document.querySelector('g[data-node-id=app]').classList.contains('bauify-focus')"), true);
-  if (process.env.ARCHIFY_ANALYSIS_OVERVIEW_SCREENSHOT) {
+  if (process.env.BLUEPRINT_LENS_ANALYSIS_OVERVIEW_SCREENSHOT) {
     const shot = await send('Page.captureScreenshot', { format: 'png' });
-    fs.writeFileSync(process.env.ARCHIFY_ANALYSIS_OVERVIEW_SCREENSHOT, Buffer.from(shot.data, 'base64'));
+    fs.writeFileSync(process.env.BLUEPRINT_LENS_ANALYSIS_OVERVIEW_SCREENSHOT, Buffer.from(shot.data, 'base64'));
   }
   // Narrow window: the detail panel covers the overview instead of colliding with it.
   await send('Emulation.setDeviceMetricsOverride', { width: 1100, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -592,9 +592,9 @@ test('Code Analysis refuses changed IR and preserves captured source in the curr
   assert.match(await run("document.querySelector('#bauify-code .diff-legend').textContent"), /Captured changes vs base commit/);
   assert.equal(await run("getComputedStyle(document.querySelector('#bauify-code .diff-added')).borderLeftWidth"), '3px');
   assert.match(await run("JSON.parse(document.getElementById('bauify-analysis').textContent).snippets['b.mjs'].lines.join('\\n')"), /<!--<script>/);
-  if (process.env.ARCHIFY_ANALYSIS_SCREENSHOT) {
+  if (process.env.BLUEPRINT_LENS_ANALYSIS_SCREENSHOT) {
     const shot = await send('Page.captureScreenshot', { format: 'png' });
-    fs.writeFileSync(process.env.ARCHIFY_ANALYSIS_SCREENSHOT, Buffer.from(shot.data, 'base64'));
+    fs.writeFileSync(process.env.BLUEPRINT_LENS_ANALYSIS_SCREENSHOT, Buffer.from(shot.data, 'base64'));
   }
   assert.equal(await run("document.getElementById('bauify-overview').hidden"), true, 'a component panel replaces the overview');
   await run("document.querySelector('#bauify-code .source-back').click()");
@@ -618,10 +618,10 @@ test('Code Analysis refuses changed IR and preserves captured source in the curr
 });
 
 test('Code Analysis Atlas draws the analyzed tree, focuses a module and hands a finding back to the Classic view', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run Code Analysis browser coverage.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run Code Analysis browser coverage.',
 }, async t => {
-  const fixture = fileURLToPath(new URL('../archify/modules/code-analysis/test/fixtures/py-tasks', import.meta.url));
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-atlas-browser-'));
+  const fixture = fileURLToPath(new URL('../blueprint-lens/modules/code-analysis/test/fixtures/py-tasks', import.meta.url));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-atlas-browser-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const root = path.join(scratch, 'repo');
   fs.cpSync(fixture, root, { recursive: true, filter: src => !src.includes('__pycache__') });
@@ -666,7 +666,7 @@ test('Code Analysis Atlas draws the analyzed tree, focuses a module and hands a 
   assert.deepEqual(await run("Array.from(document.querySelectorAll('#bauify-views .views-option'), b => [b.dataset.view, b.getAttribute('aria-pressed')])"), [['diagram', 'true'], ['atlas', 'false'], ['atlas3d', 'false']], 'the diagram tab starts selected');
   assert.equal(await run("document.getElementById('bauify-views').getBoundingClientRect().bottom <= document.querySelector('.diagram-container').getBoundingClientRect().top"), true, 'the tabs sit above the diagram');
   assert.equal(await run("typeof window.THREE"), 'undefined', 'three.js stays inert until Atlas 3D opens');
-  await run("if (document.documentElement.getAttribute('data-theme') !== 'light') Archify.theme.toggle()");
+  await run("if (document.documentElement.getAttribute('data-theme') !== 'light') BlueprintLens.theme.toggle()");
   await run("document.querySelector('.views-option[data-view=atlas]').click()");
   // In place of the diagram, full width with the summary column hidden, on the dark page theme.
   assert.deepEqual(await run(`(() => { const a = document.getElementById('bauify-atlas'), r = document.getElementById('bauify-reader');
@@ -705,7 +705,7 @@ test('Code Analysis Atlas draws the analyzed tree, focuses a module and hands a 
       return stroke.apply(this, args);
     };
     proto.fill = function (...args) { if (this.testDot && !this.canvas.isConnected) window.atlasDots.push(this.testDot); return fill.apply(this, args); };
-    window.__archifyAtlas.focusFinding('');
+    window.__blueprintLensAtlas.focusFinding('');
   })()`);
   await until(`window.atlasArcs.length === ${atlas.modules.length}`, 'module strokes not captured');
   const resting = await run('window.atlasArcs');
@@ -905,7 +905,7 @@ test('Code Analysis Atlas draws the analyzed tree, focuses a module and hands a 
   // Escape in 3D must not activate the hidden Classic finding's Atlas return.
   await run("document.querySelector('#bauify-atlas .atlas-evidence').click(); document.querySelector('.views-option[data-view=atlas3d]').click(); document.querySelector('.views-option[data-view=atlas3d]').focus(); document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))");
   assert.equal(await run("document.documentElement.getAttribute('data-bauify-views')"), 'atlas3d', 'Escape does not restore the hidden Classic finding over the active 3D view');
-  await run(`window.__archifyShowFinding(${JSON.stringify(atlas.findings[complex].id)}); document.querySelector('#bauify-detail h3').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))`);
+  await run(`window.__blueprintLensShowFinding(${JSON.stringify(atlas.findings[complex].id)}); document.querySelector('#bauify-detail h3').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))`);
   assert.equal(await run("document.documentElement.hasAttribute('data-bauify-views')"), false, 'a 3D evidence entry does not inherit an earlier 2D Atlas return');
   await run("document.querySelector('.views-option[data-view=atlas]').click()");
 
@@ -930,9 +930,9 @@ test('Code Analysis Atlas draws the analyzed tree, focuses a module and hands a 
   if (hasWebGl) {
     assert.equal(await run("typeof window.THREE"), 'object', 'three.js loads on first open');
     await until(`document.documentElement.getAttribute('data-bauify-atlas3d-drawn') === '${atlas.functions.length}'`, 'Atlas 3D did not draw');
-    assert.deepEqual(await run("[window.__archifyAtlas3d.view.consistent, window.__archifyAtlas3d.view.counts.files]"), [true, atlas.files.length], 'every file, function and finding of the run is in the model');
+    assert.deepEqual(await run("[window.__blueprintLensAtlas3d.view.consistent, window.__blueprintLensAtlas3d.view.counts.files]"), [true, atlas.files.length], 'every file, function and finding of the run is in the model');
     assert.deepEqual(await run(`(() => {
-      const view = window.__archifyAtlas3d.view;
+      const view = window.__blueprintLensAtlas3d.view;
       view.select({ type: 'file', index: 0 });
       const saved = view.saveSelection();
       view.select({ type: 'module', index: 0 });
@@ -957,11 +957,11 @@ test('Code Analysis Atlas draws the analyzed tree, focuses a module and hands a 
 });
 
 test('Code Analysis Atlas keeps complexity spike lengths when a focused module is constrained', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run Code Analysis browser coverage.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run Code Analysis browser coverage.',
 }, async t => {
-  const { buildGraph } = await import('../archify/modules/code-analysis/lib/analysis.mjs');
-  const { buildOverlay } = await import('../archify/modules/code-analysis/overlay/inject.mjs');
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-atlas-spike-scale-'));
+  const { buildGraph } = await import('../blueprint-lens/modules/code-analysis/lib/analysis.mjs');
+  const { buildOverlay } = await import('../blueprint-lens/modules/code-analysis/overlay/inject.mjs');
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-atlas-spike-scale-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const modulePath = 'extremely_long_module_name_for_constrained_labels';
   const file = `${modulePath}/scales.ts`;

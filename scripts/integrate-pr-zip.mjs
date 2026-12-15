@@ -3,13 +3,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { sameLocation } from '../archify/renderers/shared/path-semantics.mjs';
+import { sameLocation } from '../blueprint-lens/renderers/shared/path-semantics.mjs';
 
 const help = `Usage: node scripts/integrate-pr-zip.mjs --base <ref> --expect-head <sha> --expect-base <sha> [--apply]
 
 Default: inspect a pinned merge without changing the index or working tree.
 --apply requires a clean linked worktree on a branch and leaves an uncommitted
-merge for review. Only an archify.zip conflict is allowed. The canonical builder
+merge for review. Only an blueprint-lens.zip conflict is allowed. The canonical builder
 must be runnable with the required Node/zlib on PATH. No fetch, commit or push.
 Required final-revision CI (including ZIP freshness) and maintainer review remain.
 `;
@@ -65,8 +65,8 @@ function main() {
   if (![0, 1].includes(preview.status)) throw new Error(`Cannot inspect merge: ${preview.stderr.trim()}`);
   const [tree, ...entries] = preview.stdout.split('\0');
   const conflicts = entries.filter(Boolean);
-  if (preview.status !== 1 || conflicts.length !== 1 || conflicts[0] !== 'archify.zip') {
-    throw new Error(`Requires exactly the archify.zip conflict; found: ${conflicts.join(', ') || 'no conflicts'}`);
+  if (preview.status !== 1 || conflicts.length !== 1 || conflicts[0] !== 'blueprint-lens.zip') {
+    throw new Error(`Requires exactly the blueprint-lens.zip conflict; found: ${conflicts.join(', ') || 'no conflicts'}`);
   }
   const receipt = { mode: options.apply ? 'apply' : 'plan', head, base, combinedTree: tree, conflicts,
     required: 'Review the uncommitted merge; final-revision required CI including ZIP freshness remains.' };
@@ -77,13 +77,13 @@ function main() {
   try {
     started = true;
     const merge = git(['-c', 'rerere.enabled=false', 'merge', '--no-commit', '--no-ff', '--no-autostash', base], true);
-    if (merge.status !== 1 || git(['diff', '--name-only', '--diff-filter=U', '-z']).stdout !== 'archify.zip\0') {
+    if (merge.status !== 1 || git(['diff', '--name-only', '--diff-filter=U', '-z']).stdout !== 'blueprint-lens.zip\0') {
       throw new Error(`Merge did not leave the expected sole ZIP conflict: ${merge.stderr.trim() || merge.stdout.trim()}`);
     }
-    git(['checkout', '--ours', '--', 'archify.zip']);
-    git(['add', '--', 'archify.zip']);
+    git(['checkout', '--ours', '--', 'blueprint-lens.zip']);
+    git(['add', '--', 'blueprint-lens.zip']);
     const verifySource = () => {
-      for (const args of [['diff', '--cached', '--quiet', tree, '--', '.', ':(exclude)archify.zip'], ['diff', '--quiet', '--', '.', ':(exclude)archify.zip']]) {
+      for (const args of [['diff', '--cached', '--quiet', tree, '--', '.', ':(exclude)blueprint-lens.zip'], ['diff', '--quiet', '--', '.', ':(exclude)blueprint-lens.zip']]) {
         if (git(args, true).status !== 0) throw new Error('Source differs from Git’s conflict-free combined result');
       }
       if (git(['ls-files', '--others', '--exclude-standard', '-z']).stdout) throw new Error('Build left unexpected untracked files');
@@ -92,11 +92,11 @@ function main() {
     const build = run('bash', ['scripts/build-zip.sh'], root);
     if (build.status !== 0) throw new Error(`Canonical ZIP build failed (${build.status}): ${build.stderr.trim()}\n${build.stdout.trim()}`);
     verifySource();
-    git(['add', '--', 'archify.zip']);
+    git(['add', '--', 'blueprint-lens.zip']);
     const mergeHead = fs.readFileSync(path.resolve(root, git(['rev-parse', '--git-path', 'MERGE_HEAD']).stdout.trim()), 'utf8').trim();
     if (resolve('HEAD') !== head || mergeHead !== base) throw new Error('Merge identity changed');
     receipt.resultTree = git(['write-tree']).stdout.trim();
-    receipt.zipBlob = git(['rev-parse', ':archify.zip']).stdout.trim();
+    receipt.zipBlob = git(['rev-parse', ':blueprint-lens.zip']).stdout.trim();
     receipt.state = 'Uncommitted merge; HEAD unchanged; both parent histories retained in MERGE_HEAD';
     console.log(JSON.stringify(receipt, null, 2));
   } catch (error) {

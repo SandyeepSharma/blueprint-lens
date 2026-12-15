@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs';
-import { startAnalysisView } from '../archify/modules/code-analysis/bin/serve.mjs';
+import { ChromeVisualBrowser, findChrome } from '../blueprint-lens/bin/visual-check.mjs';
+import { startAnalysisView } from '../blueprint-lens/modules/code-analysis/bin/serve.mjs';
 
-const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
+const chrome = process.env.BLUEPRINT_LENS_CHROME ? findChrome() : null;
 
 // One function with complexity 27 (warning), deepest block on line 9.
 const DISPATCH = ['def dispatch(kind, items, flag):', '    total = 0', '    for item in items:', '        if item.ready:', '            while item.pending:',
@@ -14,9 +14,9 @@ const DISPATCH = ['def dispatch(kind, items, flag):', '    total = 0', '    for 
   '                item.pending -= 1', '    return total if flag else 0', ''].join('\n');
 
 test('Code Analysis shows complex Python functions in the overview, problem page, source and component panel', {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run Code Analysis browser coverage.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run Code Analysis browser coverage.',
 }, async t => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-complexity-browser-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-complexity-browser-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const root = path.join(scratch, 'repo');
   fs.mkdirSync(path.join(root, 'engine'), { recursive: true });
@@ -109,9 +109,9 @@ server.on('request', req => { if (req) return 2; return 0; });`,
     titles: ['Service.remove(Object) is complex', 'Service.remove(String) is complex'],
   },
 ]) test(`Code Analysis preserves complexity titles for ${fixture.language} callbacks and signatures`, {
-  skip: chrome ? false : 'Set ARCHIFY_CHROME to run Code Analysis browser coverage.',
+  skip: chrome ? false : 'Set BLUEPRINT_LENS_CHROME to run Code Analysis browser coverage.',
 }, async t => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-complexity-title-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-complexity-title-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const root = path.join(scratch, 'repo');
   fs.mkdirSync(path.join(root, 'src'), { recursive: true });

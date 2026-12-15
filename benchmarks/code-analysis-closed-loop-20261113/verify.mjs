@@ -1,5 +1,5 @@
 // Replay the reviewed mapping failures through the normal CLI, then follow a
-// structural lead on the same Archify source tree for source/ZIP comparison.
+// structural lead on the same Blueprint Lens source tree for source/ZIP comparison.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,8 +16,8 @@ for (let i = 2; i < process.argv.length; i += 2) {
 }
 assert.ok(options['--out'], 'Pass --out <evidence-directory>.');
 const out = options['--out'];
-const cli = options['--cli'] || path.join(repo, 'archify/bin/archify.mjs');
-const root = options['--root'] || path.join(repo, 'archify');
+const cli = options['--cli'] || path.join(repo, 'blueprint-lens/bin/blueprint-lens.mjs');
+const root = options['--root'] || path.join(repo, 'blueprint-lens');
 fs.mkdirSync(out, { recursive: true });
 
 function write(file, value) {
@@ -119,13 +119,13 @@ const first = command(cli, args, 'self-first');
 assert.equal(first.counts.offDiagram, null);
 const brief = first.investigation.architecture;
 const leak = [...first.investigation.leads, ...brief.structuralSignals].find((lead) => lead.code === 'coupling/internal-leak');
-assert.ok(leak, 'The fixed Archify investigation has an internal-leak lead.');
+assert.ok(leak, 'The fixed Blueprint Lens investigation has an internal-leak lead.');
 const task = command(cli, ['task', analysis, '--finding', leak.id, '--root', root, '--format', 'json', '--require-valid'], 'self-task');
 assert.equal(task.evidence.status, 'valid');
 const second = command(cli, args, 'self-reanalysis');
 assert.equal(second.review.comparison.new, 0);
 assert.equal(second.review.comparison.notDetected, 0);
-const aligned = command(cli, [...args, '--ir', path.join(here, 'archify-self.architecture.json')], 'self-diagram');
+const aligned = command(cli, [...args, '--ir', path.join(here, 'blueprint-lens-self.architecture.json')], 'self-diagram');
 assert.equal(aligned.diagram.mappedComponents, 4);
 assert.deepEqual(aligned.diagram.ambiguousModules, []);
 result.self = {

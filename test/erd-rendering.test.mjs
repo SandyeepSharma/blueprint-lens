@@ -8,10 +8,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { collectAmbiguousCorridors, polylineSegments, rectsOverlap, segmentIntersectsRect, segmentRectClearance } from '../archify/renderers/shared/geometry.mjs';
+import { collectAmbiguousCorridors, polylineSegments, rectsOverlap, segmentIntersectsRect, segmentRectClearance } from '../blueprint-lens/renderers/shared/geometry.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
 const renderer = path.join(skillRoot, 'renderers', 'erd', 'render-erd.mjs');
 const checker = path.join(skillRoot, 'scripts', 'check-render-output.mjs');
 const examplePath = path.join(skillRoot, 'examples', 'orders.erd.json');
@@ -112,7 +112,7 @@ function crossingsOfUnrelatedEntities(html) {
 }
 
 test('the example renders with every artifact check passing', () => {
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-'));
   const { status, output } = render(example, directory);
   assert.equal(status, 0, 'renderer should exit cleanly');
   assert.equal(crossingsOfUnrelatedEntities(fs.readFileSync(output, 'utf8')).length, 0);
@@ -125,7 +125,7 @@ test('the example renders with every artifact check passing', () => {
 });
 
 test('ERD fields are visible at the default read level', () => {
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-fields-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-fields-'));
   const { status, output } = render(example, directory);
   assert.equal(status, 0, 'renderer should exit cleanly');
   const html = fs.readFileSync(output, 'utf8');
@@ -150,7 +150,7 @@ test('an entity between two aligned anchors is routed around, never through', ()
       { id: 'blocker_alpha', from: 'blocker', to: 'alpha', fromCardinality: 'many', toCardinality: 'one' },
     ],
   };
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-blocked-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-blocked-'));
   const { status, output } = render(diagram, directory);
   assert.equal(status, 0, 'a blocked corridor should still route');
   const html = fs.readFileSync(output, 'utf8');
@@ -180,7 +180,7 @@ function outerRowDiagram(row) {
 }
 
 function renderOuterRow(diagram) {
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-outer-row-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-outer-row-'));
   const result = render(diagram, directory);
   assert.equal(result.status, 0, result.stderr);
   const html = fs.readFileSync(result.output, 'utf8');
@@ -211,7 +211,7 @@ test('an outer ERD bypass keeps the complete showcase diagram free of crossings'
     [['a', 0, 0, 3], ['b', 0, 1, 4], ['c', 0, 2, 5], ['d', 0, 3, 1], ['g', 1, 2, 4]],
     [['a', 'c', { label: 'A to C' }], ['b', 'd', { label: 'B to D' }], ['c', 'g', { label: 'C to G' }]],
   );
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-crossing-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-crossing-'));
   const { status, stderr, output } = render(diagram, directory);
   assert.equal(status, 0, stderr);
   const checked = artifactReceipt(output);
@@ -397,7 +397,7 @@ test('an author-forced through-box route fails with the clean-flow diagnostic', 
       via: [[380, 104]],
     },
   ];
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-wall-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-wall-'));
   const { status, stdout, stderr } = render(diagram, directory);
   assert.notEqual(status, 0, 'a through-box route must fail');
   const output = `${stdout}${stderr}`;
@@ -430,7 +430,7 @@ test('relationships sharing one target side bundle into a trunk with short branc
       { id: 'b_hub', from: 'east_b', to: 'hub', fromCardinality: 'many', toCardinality: 'one' },
     ],
   };
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-trunk-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-trunk-'));
   const { status, output } = render(diagram, directory);
   assert.equal(status, 0, 'a bundled fan-in should render');
   const html = fs.readFileSync(output, 'utf8');
@@ -471,7 +471,7 @@ test('relationships sharing one target side bundle into a trunk with short branc
   // group dissolves it instead of drawing a trunk with a borrowed style.
   const mixed = clone(diagram);
   mixed.relationships[1].identifying = false;
-  const mixedDirectory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-trunk-mixed-'));
+  const mixedDirectory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-trunk-mixed-'));
   const mixedResult = render(mixed, mixedDirectory);
   assert.equal(mixedResult.status, 0);
   assert.doesNotMatch(fs.readFileSync(mixedResult.output, 'utf8'), /data-er-trunk/);
@@ -494,7 +494,7 @@ test('automatic route changes clear cardinality glyphs and authored waypoints re
       { id: 'far_parent', from: 'far', to: 'parent', fromCardinality: 'many', toCardinality: 'one' },
     ],
   };
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-erd-coincident-port-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-erd-coincident-port-'));
   const result = render(diagram, directory);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const routes = relationshipRoutes(fs.readFileSync(result.output, 'utf8'));
@@ -531,7 +531,7 @@ test('differently styled parallel foreign keys use separate corridor lanes', () 
     [['child', 'parent', { id: 'primary_parent' }],
       ['child', 'parent', { id: 'backup_parent', identifying: false }]],
   );
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-parallel-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-parallel-'));
   const { status, stderr, output } = render(diagram, directory);
   assert.equal(status, 0, stderr);
   const routes = relationshipRoutes(fs.readFileSync(output, 'utf8'));
@@ -583,7 +583,7 @@ test('differently styled fan-in groups never share one trunk coordinate', () => 
       { id: 'b2_hub', from: 'east_b2', to: 'hub_b', fromCardinality: 'many', toCardinality: 'one', identifying: false },
     ],
   };
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-trunk-styles-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-trunk-styles-'));
   const { status, output } = render(diagram, directory);
   assert.equal(status, 0, 'two styled trunk lanes should render');
   const html = fs.readFileSync(output, 'utf8');
@@ -612,25 +612,25 @@ test('schema and reference mistakes fail with an addressed diagnostic', () => {
   const unknownEntity = cloneWithoutViews(example);
   unknownEntity.relationships[0].to = 'ghost';
   unknownEntity.relationships[0].id = 'ghost_link';
-  let result = render(unknownEntity, createScratchDirectory(path.join(os.tmpdir(), 'archify-er-bad-')));
+  let result = render(unknownEntity, createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-bad-')));
   assert.notEqual(result.status, 0);
   assert.match(`${result.stdout}${result.stderr}`, /unknown target entity "ghost"/);
 
   const unknownColumn = cloneWithoutViews(example);
   unknownColumn.entities[1].attributes[1].references = 'customer.nope';
-  result = render(unknownColumn, createScratchDirectory(path.join(os.tmpdir(), 'archify-er-bad-')));
+  result = render(unknownColumn, createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-bad-')));
   assert.notEqual(result.status, 0);
   assert.match(`${result.stdout}${result.stderr}`, /references unknown attribute "customer\.nope"/);
 
   const duplicateColumn = cloneWithoutViews(example);
   duplicateColumn.entities[0].attributes.push({ name: 'id', type: 'bigint' });
-  result = render(duplicateColumn, createScratchDirectory(path.join(os.tmpdir(), 'archify-er-bad-')));
+  result = render(duplicateColumn, createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-bad-')));
   assert.notEqual(result.status, 0);
   assert.match(`${result.stdout}${result.stderr}`, /declares attribute "id" twice/);
 
   const tooNarrow = cloneWithoutViews(example);
   tooNarrow.entities[0].width = 90;
-  result = render(tooNarrow, createScratchDirectory(path.join(os.tmpdir(), 'archify-er-bad-')));
+  result = render(tooNarrow, createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-bad-')));
   assert.notEqual(result.status, 0);
   assert.match(`${result.stdout}${result.stderr}`, /of text but only|too short|is too short/);
 
@@ -647,7 +647,7 @@ test('schema and reference mistakes fail with an addressed diagnostic', () => {
     ],
     relationships: [],
   };
-  result = render(defaultWidthOverflow, createScratchDirectory(path.join(os.tmpdir(), 'archify-er-bad-')));
+  result = render(defaultWidthOverflow, createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-bad-')));
   assert.notEqual(result.status, 0);
   assert.match(`${result.stdout}${result.stderr}`, /attribute 0 "extremely_long_attribute_name_here" needs \d+px of text but only \d+px/);
 
@@ -670,12 +670,12 @@ test('schema and reference mistakes fail with an addressed diagnostic', () => {
     ],
     relationships: [],
   };
-  result = render(compositeOverflow, createScratchDirectory(path.join(os.tmpdir(), 'archify-er-bad-')));
+  result = render(compositeOverflow, createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-bad-')));
   assert.notEqual(result.status, 0, 'the widened key column is charged to the field name');
   assert.match(`${result.stdout}${result.stderr}`, /attribute 0 "external_reference_code" needs \d+px of text but only \d+px/);
   compositeOverflow.entities[0].attributes[0].key = 'pk';
   delete compositeOverflow.entities[0].attributes[0].references;
-  result = render(compositeOverflow, createScratchDirectory(path.join(os.tmpdir(), 'archify-er-ok-')));
+  result = render(compositeOverflow, createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-ok-')));
   assert.equal(result.status, 0, `the same table fits under a single marker: ${result.stdout}${result.stderr}`);
 });
 
@@ -691,7 +691,7 @@ test('declared cardinality is drawn at both ends', () => {
     ],
     relationships: [{ id: 'child_parent', from: 'child', to: 'parent', fromCardinality: 'many', toCardinality: 'one' }],
   };
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-cardinality-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-cardinality-'));
   const { status, output } = render(diagram, directory);
   assert.equal(status, 0);
   const html = fs.readFileSync(output, 'utf8');
@@ -711,7 +711,7 @@ test('a relationship that drops its declared cardinality is rejected', () => {
     delete relationship.fromCardinality;
     delete relationship.toCardinality;
   }
-  const result = render(diagram, createScratchDirectory(path.join(os.tmpdir(), 'archify-er-unstated-cardinality-')));
+  const result = render(diagram, createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-unstated-cardinality-')));
   assert.notEqual(result.status, 0);
   assert.match(`${result.stdout}${result.stderr}`, /must have required property 'fromCardinality'/);
 });
@@ -725,14 +725,14 @@ test('an fk attribute that drops its references target is rejected', () => {
       if (attribute.key === 'fk') delete attribute.references;
     }
   }
-  const result = render(diagram, createScratchDirectory(path.join(os.tmpdir(), 'archify-er-unresolved-fk-')));
+  const result = render(diagram, createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-unresolved-fk-')));
   assert.notEqual(result.status, 0);
   assert.match(`${result.stdout}${result.stderr}`, /must have required property 'references'/);
 });
 
 test('optionality adds the zero marker and identifying false draws the dashed variant', () => {
   const diagram = cloneWithoutViews(example);
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-optional-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-optional-'));
   const { status, output } = render(diagram, directory);
   assert.equal(status, 0);
   const html = fs.readFileSync(output, 'utf8');
@@ -802,7 +802,7 @@ function attributeNameX(html, entityId, name) {
 }
 
 test('a column that is both a primary and a foreign key draws both markers', () => {
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-composite-key-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-composite-key-'));
   const { status, stdout, stderr, output } = render(junctionDiagram(), directory);
   assert.equal(status, 0, stdout + stderr);
   const html = fs.readFileSync(output, 'utf8');
@@ -842,7 +842,7 @@ test('a column that is both a primary and a foreign key draws both markers', () 
 test('a foreign key role inside a list is still checked against the declared schema', () => {
   const diagram = junctionDiagram();
   diagram.entities[2].attributes[0].references = 'tenant.missing';
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-composite-target-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-composite-target-'));
   const { status, stdout, stderr } = render(diagram, directory);
   assert.notEqual(status, 0);
   assert.match(`${stdout}${stderr}`, /has no attribute "missing"/);
@@ -882,7 +882,7 @@ test('an entity that omits its width is placed at the grid default', () => {
     ],
     relationships: [{ id: 'child_parent', from: 'child', to: 'parent', fromCardinality: 'many', toCardinality: 'one' }],
   };
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-default-width-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-default-width-'));
   const { status, stdout, stderr, output } = render(diagram, directory);
   assert.equal(status, 0, stdout + stderr);
   const boxes = entityBoxes(fs.readFileSync(output, 'utf8'));
@@ -905,7 +905,7 @@ test('a contiguous domain draws a band and a scattered tag does not', () => {
       entities,
       relationships,
     };
-    const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-band-'));
+    const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-band-'));
     const { status, stdout, stderr, output } = render(diagram, directory);
     assert.equal(status, 0, stdout + stderr);
     return fs.readFileSync(output, 'utf8');
@@ -933,7 +933,7 @@ test('a contiguous domain draws a band and a scattered tag does not', () => {
     entities: nodes((id) => (id === 'alpha' || id === 'delta' ? 'checkout' : 'other')),
     relationships: links,
   };
-  const scatteredDirectory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-band-scattered-'));
+  const scatteredDirectory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-band-scattered-'));
   const scattered = render(scatteredDiagram, scatteredDirectory);
   assert.notEqual(scattered.status, 0, 'a tag split across the canvas must not render');
   assert.match(scattered.stderr + scattered.stdout, /erd\/domain-not-drawn/);
@@ -960,7 +960,7 @@ test('same-side ports clear the marker glyph and the markers carry the stronger 
       { id: 'b_hub', from: 'left_b', to: 'hub', fromCardinality: 'many', toCardinality: 'one' },
     ],
   };
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-ports-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-ports-'));
   const { status, stdout, stderr, output } = render(diagram, directory);
   assert.equal(status, 0, stdout + stderr);
   const html = fs.readFileSync(output, 'utf8');
@@ -995,7 +995,7 @@ test('relationship labels are drawn and checked with one measured box', () => {
       { id: 'right_left', from: 'right', to: 'left', fromCardinality: 'many', toCardinality: 'one', label: 'settles by', labelDx: 0 },
     ],
   };
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-label-box-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-label-box-'));
   const { status, stdout, stderr } = render(diagram, directory);
   assert.notEqual(status, 0, 'a label that sits on a table edge is not a pass');
   const message = stdout + stderr;
@@ -1047,7 +1047,7 @@ test('a side that cannot space its cardinality glyphs is a layout diagnostic', (
     entities: [hub, ...spokes],
     relationships,
   };
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-side-capacity-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-side-capacity-'));
   const { status, stdout, stderr } = render(diagram, directory);
   assert.notEqual(status, 0, 'overlapping glyphs are not a pass');
   const message = stdout + stderr;
@@ -1079,7 +1079,7 @@ test('an automatic canvas is sized so the default legend is always in the conten
     ],
     relationships: [{ id: 'a_b', from: 'a', to: 'b', fromCardinality: 'many', toCardinality: 'one', fromOptional: true }],
   };
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-legend-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-legend-'));
   const { status, stdout, stderr, output } = render(diagram, directory);
   assert.equal(status, 0, stdout + stderr);
   const html = fs.readFileSync(output, 'utf8');
@@ -1146,7 +1146,7 @@ test('an authored viewBox that cannot hold the legend fails with a capacity diag
     ],
     relationships: [{ id: 'a_b', from: 'a', to: 'b', fromCardinality: 'many', toCardinality: 'one' }],
   };
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-legend-fixed-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-legend-fixed-'));
   const { status, stdout, stderr } = render(diagram, directory);
   assert.notEqual(status, 0, 'a fixed area that cannot hold the legend is not a pass');
   const message = stdout + stderr;
@@ -1158,7 +1158,7 @@ test('an authored viewBox that cannot hold the legend fails with a capacity diag
 // reader's own review said that is fine. Declaring the height as intrinsic is
 // what lets the Viewer scroll instead of shrinking the tables.
 test('an automatic canvas declares its height as intrinsic for the reader', () => {
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-reader-fit-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-reader-fit-'));
   const automatic = render(cloneWithoutViews(example), directory);
   assert.equal(automatic.status, 0, automatic.stdout + automatic.stderr);
   const automaticHtml = fs.readFileSync(automatic.output, 'utf8');
@@ -1204,7 +1204,7 @@ test('the crow\u2019s foot opens toward the entity at both ends', () => {
       { id: 'ticket_note', from: 'ticket', to: 'note', fromCardinality: 'one', toCardinality: 'many', toOptional: true },
     ],
   };
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-foot-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-foot-'));
   const { status, stdout, stderr, output } = render(diagram, directory);
   assert.equal(status, 0, stdout + stderr);
   const html = fs.readFileSync(output, 'utf8');
@@ -1252,7 +1252,7 @@ test('a bundled trunk is painted under the markers it passes', () => {
       { id: 'b_hub', from: 'child_b', to: 'hub', fromCardinality: 'many', toCardinality: 'many', toOptional: true },
     ],
   };
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-trunk-order-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-trunk-order-'));
   const { status, stdout, stderr, output } = render(diagram, directory);
   assert.equal(status, 0, stdout + stderr);
   const html = fs.readFileSync(output, 'utf8');
@@ -1278,7 +1278,7 @@ test('the header draws the centered title alone and reports a title that cannot 
     attributes: [{ name: 'id', type: 'bigint', key: 'pk' }],
   }];
   diagram.relationships = [];
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-header-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-header-'));
   const success = render(diagram, directory);
   assert.equal(success.status, 0, success.stderr);
   const html = fs.readFileSync(success.output, 'utf8');
@@ -1301,7 +1301,7 @@ test('the header draws the centered title alone and reports a title that cannot 
     attributes: [{ name: 'id', type: 'bigint', key: 'pk' }],
   }];
   shortDiagram.relationships = [];
-  const shortDirectory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-header-short-'));
+  const shortDirectory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-header-short-'));
   const short = render(shortDiagram, shortDirectory);
   assert.equal(short.status, 0, short.stderr);
   const shortTitle = attrs(fs.readFileSync(short.output, 'utf8').match(/<text data-node-label=""[^>]*>sub<\/text>/)[0]);
@@ -1317,7 +1317,7 @@ test('the header draws the centered title alone and reports a title that cannot 
     attributes: [{ name: 'id', type: 'bigint', key: 'pk' }],
   }];
   wideDiagram.relationships = [];
-  const wideDirectory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-header-wide-'));
+  const wideDirectory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-header-wide-'));
   const wide = render(wideDiagram, wideDirectory);
   assert.equal(wide.status, 0, wide.stderr);
   const wideTitle = attrs(fs.readFileSync(wide.output, 'utf8').match(/<text data-node-label=""[^>]*>subscription_billing_cycle<\/text>/)[0]);
@@ -1328,12 +1328,12 @@ test('the header draws the centered title alone and reports a title that cannot 
   // The header is one string wide, so a title past the interval has no second
   // place to go: the render names it instead of shrinking it past readability.
   diagram.entities[0].label = 'customer_subscription_billing_cycle_archive';
-  const failureDirectory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-header-capacity-'));
+  const failureDirectory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-header-capacity-'));
   const failure = render(diagram, failureDirectory);
   assert.notEqual(failure.status, 0, 'an oversized title must never be drawn past the header');
   assert.match(failure.stderr + failure.stdout, /erd\/header-text-capacity/);
   assert.equal(fs.existsSync(failure.output), false);
-  const cli = path.join(skillRoot, 'bin', 'archify.mjs');
+  const cli = path.join(skillRoot, 'bin', 'blueprint-lens.mjs');
   const validate = spawnSync(process.execPath, [cli, 'validate', 'erd', failure.input, '--quality', 'showcase', '--json'], { encoding: 'utf8' });
   const diagnostic = JSON.parse(validate.stdout).diagnostics.find(({ code }) => code === 'erd/header-text-capacity');
   const fix = diagnostic.supportedFixes.find((entry) => /^set \/entities\/0\/width to \d+$/.test(entry));
@@ -1781,7 +1781,7 @@ test('ERD: a header width repair cannot make a tied route closer to a pinned lab
         fromSide: 'bottom', toSide: 'top' },
     ],
   };
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-erd-tied-label-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-erd-tied-label-'));
   const clearances = candidate => {
     const result = render(candidate, directory);
     assert.equal(result.status, 0, result.stderr);
@@ -1835,7 +1835,7 @@ test('ERD header width repairs do not put a cardinality marker under a label', t
   // The widened table moves the crow's foot without changing the shaft line.
   const widened = structuredClone(diagram);
   widened.entities[0].width = 300;
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-erd-marker-mask-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-erd-marker-mask-'));
   const rendered = render(widened, directory);
   assert.equal(rendered.status, 0, rendered.stderr);
   const html = fs.readFileSync(rendered.output, 'utf8');
@@ -1866,7 +1866,7 @@ test('a domain that cannot be drawn as a band stops the render instead of losing
     table('c', 1, 0, 'core'), table('d', 1, 1, 'core'),
   ];
   solid.relationships = [];
-  const solidDirectory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-domain-block-'));
+  const solidDirectory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-domain-block-'));
   const solidRun = render(solid, solidDirectory);
   assert.equal(solidRun.status, 0, solidRun.stderr);
   assert.match(fs.readFileSync(solidRun.output, 'utf8'), /data-domain-band="core"/,
@@ -1877,7 +1877,7 @@ test('a domain that cannot be drawn as a band stops the render instead of losing
     const strip = clone(base);
     strip.entities = cells.map(([row, col], index) => table(`t${index}`, row, col, 'core'));
     strip.relationships = [];
-    const stripDirectory = createScratchDirectory(path.join(os.tmpdir(), `archify-er-domain-${name}-`));
+    const stripDirectory = createScratchDirectory(path.join(os.tmpdir(), `blueprint-lens-er-domain-${name}-`));
     const stripRun = render(strip, stripDirectory);
     assert.equal(stripRun.status, 0, stripRun.stderr);
     assert.match(fs.readFileSync(stripRun.output, 'utf8'), /data-domain-band="core"/, `a ${name} is a band`);
@@ -1887,7 +1887,7 @@ test('a domain that cannot be drawn as a band stops the render instead of losing
   const ell = clone(base);
   ell.entities = [table('a', 0, 0, 'core'), table('b', 0, 1, 'core'), table('c', 1, 0, 'core')];
   ell.relationships = [];
-  const ellDirectory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-domain-ell-'));
+  const ellDirectory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-domain-ell-'));
   const ellRun = render(ell, ellDirectory);
   assert.notEqual(ellRun.status, 0, 'an L-shaped domain must not be banded');
   assert.match(ellRun.stderr + ellRun.stdout, /erd\/domain-not-drawn/);
@@ -1901,7 +1901,7 @@ test('a domain that cannot be drawn as a band stops the render instead of losing
     attributes: [{ name: 'id', type: 'bigint', key: 'pk' }],
   }];
   absolute.relationships = [];
-  const absoluteDirectory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-domain-pos-'));
+  const absoluteDirectory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-domain-pos-'));
   const absoluteRun = render(absolute, absoluteDirectory);
   assert.notEqual(absoluteRun.status, 0, 'a tagged table outside the grid must not render');
   assert.match(absoluteRun.stderr + absoluteRun.stdout, /have no grid cells, and a band is measured from them/);
@@ -1911,7 +1911,7 @@ test('a domain that cannot be drawn as a band stops the render instead of losing
   const shared = clone(base);
   shared.entities = [table('a', 0, 0, 'core'), table('b', 0, 0, 'core')];
   shared.relationships = [];
-  const sharedDirectory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-domain-shared-'));
+  const sharedDirectory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-domain-shared-'));
   const sharedRun = render(shared, sharedDirectory);
   assert.notEqual(sharedRun.status, 0, 'two tables in one cell must not render');
   assert.match(sharedRun.stderr + sharedRun.stdout, /share grid cell/);
@@ -1925,7 +1925,7 @@ test('a domain that cannot be drawn as a band stops the render instead of losing
     attributes: [{ name: 'id', type: 'bigint', key: 'pk' }],
   }];
   untagged.relationships = [];
-  const untaggedDirectory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-domain-untagged-'));
+  const untaggedDirectory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-domain-untagged-'));
   const untaggedRun = render(untagged, untaggedDirectory);
   assert.equal(untaggedRun.status, 0, untaggedRun.stderr);
 });
@@ -1945,7 +1945,7 @@ test('a domain band rejects intrusion into another tagged domain', () => {
       entity.row = orientation === 'vertical' ? index : 0;
       entity.col = orientation === 'horizontal' ? index : 0;
     });
-    const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-domain-intrusion-'));
+    const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-domain-intrusion-'));
     const rejected = render(input, directory);
     assert.notEqual(rejected.status, 0, `${orientation}: tagged neighbours must not bypass membership checking`);
     assert.match(rejected.stderr + rejected.stdout, /erd\/domain-not-drawn/);
@@ -1953,14 +1953,14 @@ test('a domain band rejects intrusion into another tagged domain', () => {
     assert.equal(fs.existsSync(rejected.output), false);
     input.layout.gapX = 72;
     input.layout.gapY = 38;
-    const spacedDirectory = createScratchDirectory(path.join(os.tmpdir(), 'archify-er-domain-separated-'));
+    const spacedDirectory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-er-domain-separated-'));
     const spaced = render(input, spacedDirectory);
     assert.equal(spaced.status, 0, spaced.stderr);
   }
 });
 
 test('grid-placed entities without a layout block use the default grid', t => {
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-erd-default-grid-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-erd-default-grid-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const diagram = cloneWithoutViews(example);
   delete diagram.layout;
@@ -1971,7 +1971,7 @@ test('grid-placed entities without a layout block use the default grid', t => {
 });
 
 test('a self-relationship reports only its own unsupported-shape problem', t => {
-  const directory = createScratchDirectory(path.join(os.tmpdir(), 'archify-erd-self-'));
+  const directory = createScratchDirectory(path.join(os.tmpdir(), 'blueprint-lens-erd-self-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const diagram = cloneWithoutViews(example);
   diagram.meta.quality_profile = 'showcase';

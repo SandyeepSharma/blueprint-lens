@@ -5,14 +5,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderSequence } from '../archify/renderers/sequence/render-sequence.mjs';
-import { renderDiagramHtml } from '../archify/renderers/shared/cli.mjs';
-import { checkRenderOutputHtml } from '../archify/scripts/check-render-output.mjs';
+import { renderSequence } from '../blueprint-lens/renderers/sequence/render-sequence.mjs';
+import { renderDiagramHtml } from '../blueprint-lens/renderers/shared/cli.mjs';
+import { checkRenderOutputHtml } from '../blueprint-lens/scripts/check-render-output.mjs';
 import { failedDiagnostic, showcase } from './helpers/showcase-validation.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const cli = path.resolve(__dirname, '..', 'archify', 'bin', 'archify.mjs');
-const template = fs.readFileSync(new URL('../archify/assets/template.html', import.meta.url), 'utf8');
+const cli = path.resolve(__dirname, '..', 'blueprint-lens', 'bin', 'blueprint-lens.mjs');
+const template = fs.readFileSync(new URL('../blueprint-lens/assets/template.html', import.meta.url), 'utf8');
 // An unedited first draft with two abutting segments (140-300, 300-520). On
 // dev the first label climbed behind the participant headers and the second
 // climbed into the first segment, where it named the wrong phase.
@@ -21,7 +21,7 @@ const PARTICIPANT_BOTTOM = 72 + 60;
 
 test('Sequence verifies message and activation typos against the full timeline', t => {
   const validate = showcase(t, 'sequence');
-  const good = JSON.parse(fs.readFileSync(new URL('../archify/examples/cache-miss-request.sequence.json', import.meta.url), 'utf8'));
+  const good = JSON.parse(fs.readFileSync(new URL('../blueprint-lens/examples/cache-miss-request.sequence.json', import.meta.url), 'utf8'));
   assert.equal(validate(good).ok, true);
   for (const [collection, field, typo, expected, suffix, evidenceKey, pattern] of [
     ['messages', 'from', 'uesr', 'user', 'unknown-endpoint', 'verifiedNodeId',
@@ -91,11 +91,11 @@ function render(diagram, publicCli = false) {
       });
       return { status: 0, stdout: '', stderr: '', html };
     } catch (error) {
-      if (!error.archifyDiagnostics?.length) throw error;
-      return { status: 1, stdout: '', stderr: error.message, html: '', diagnostics: error.archifyDiagnostics };
+      if (!error.blueprintLensDiagnostics?.length) throw error;
+      return { status: 1, stdout: '', stderr: error.message, html: '', diagnostics: error.blueprintLensDiagnostics };
     }
   }
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-sequence-segments-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-sequence-segments-'));
   try {
     const input = path.join(directory, 'candidate.json');
     const output = path.join(directory, 'candidate.html');
@@ -357,7 +357,7 @@ function validateSchedule(diagram, { json = true } = {}) {
 }
 
 function validateScheduleOnCli(diagram, { json = true } = {}) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-sequence-schedule-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-sequence-schedule-'));
   try {
     const input = path.join(directory, 'input.json');
     fs.writeFileSync(input, JSON.stringify(diagram));

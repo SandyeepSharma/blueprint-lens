@@ -4,13 +4,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkRenderOutputHtml } from '../../archify/scripts/check-render-output.mjs';
-import { applyRepairChanges } from '../../archify/renderers/shared/reference-repair.mjs';
+import { checkRenderOutputHtml } from '../../blueprint-lens/scripts/check-render-output.mjs';
+import { applyRepairChanges } from '../../blueprint-lens/renderers/shared/reference-repair.mjs';
 
-const cli = fileURLToPath(new URL('../../archify/bin/archify.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
 
 export function diagramCheck(t, type) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-scene-repairs-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-scene-repairs-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const input = path.join(dir, 'diagram.json');
   const output = path.join(dir, 'diagram.html');

@@ -36,8 +36,8 @@ the diagram and may require ordinary page scrolling.
 Reproduce the candidate from the repository root:
 
 ```sh
-node archify/bin/archify.mjs render sequence test/fixtures/reader-readability/compact-roundtrip.sequence.json /tmp/compact-sequence.html
-ARCHIFY_CHROME="/path/to/chrome" npm run test:focus -- test/reader-layout-browser.test.mjs
+node blueprint-lens/bin/blueprint-lens.mjs render sequence test/fixtures/reader-readability/compact-roundtrip.sequence.json /tmp/compact-sequence.html
+BLUEPRINT_LENS_CHROME="/path/to/chrome" npm run test:focus -- test/reader-layout-browser.test.mjs
 ```
 
 The added browser regression fails on the base and passes on the candidate.

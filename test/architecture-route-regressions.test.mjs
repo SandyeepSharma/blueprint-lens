@@ -5,18 +5,18 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { automaticComponentPositions } from '../archify/renderers/architecture/automatic-placement.mjs';
-import { placeAutomaticLabels } from '../archify/renderers/shared/automatic-labels.mjs';
-import { arrowheadTriangle, maskCoversArrowhead } from '../archify/renderers/shared/arrowhead.mjs';
-import { drawnPathRectClearance, prepareCrossingPath } from '../archify/renderers/shared/route-crossings.mjs';
-import { measuredCrossingPairs, routeSpanMeasures, sharedNeighborCandidates } from '../archify/renderers/architecture/automatic-placement-candidates.mjs';
-import { connectionLabelBoxAt, createArchitectureRouter, parallelRunMeasures } from '../archify/renderers/architecture/routing.mjs';
-import { frameBorderSegments, properSegmentIntersection, rectsOverlap, roundedPath, roundedPathSegments, segmentRectClearance } from '../archify/renderers/shared/geometry.mjs';
+import { automaticComponentPositions } from '../blueprint-lens/renderers/architecture/automatic-placement.mjs';
+import { placeAutomaticLabels } from '../blueprint-lens/renderers/shared/automatic-labels.mjs';
+import { arrowheadTriangle, maskCoversArrowhead } from '../blueprint-lens/renderers/shared/arrowhead.mjs';
+import { drawnPathRectClearance, prepareCrossingPath } from '../blueprint-lens/renderers/shared/route-crossings.mjs';
+import { measuredCrossingPairs, routeSpanMeasures, sharedNeighborCandidates } from '../blueprint-lens/renderers/architecture/automatic-placement-candidates.mjs';
+import { connectionLabelBoxAt, createArchitectureRouter, parallelRunMeasures } from '../blueprint-lens/renderers/architecture/routing.mjs';
+import { frameBorderSegments, properSegmentIntersection, rectsOverlap, roundedPath, roundedPathSegments, segmentRectClearance } from '../blueprint-lens/renderers/shared/geometry.mjs';
 
 const fixtureUrl = name => new URL(`fixtures/architecture-route-regressions/${name}.json`, import.meta.url);
 const load = name => JSON.parse(readFileSync(fixtureUrl(name), 'utf8'));
-const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
-const renderer = fileURLToPath(new URL('../archify/renderers/architecture/render-architecture.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
+const renderer = fileURLToPath(new URL('../blueprint-lens/renderers/architecture/render-architecture.mjs', import.meta.url));
 
 function measuredLayout(name) {
   const result = spawnSync(process.execPath, [renderer, '--layout-json', fileURLToPath(fixtureUrl(name))], { encoding: 'utf8' });
@@ -26,7 +26,7 @@ function measuredLayout(name) {
 }
 
 function inferredLayout(t, components, connections, boundaries, quality = 'showcase') {
-  const dir = mkdtempSync(join(tmpdir(), 'archify-inferred-layout-'));
+  const dir = mkdtempSync(join(tmpdir(), 'blueprint-lens-inferred-layout-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const input = join(dir, 'input.json');
   writeFileSync(input, JSON.stringify({
@@ -40,7 +40,7 @@ function inferredLayout(t, components, connections, boundaries, quality = 'showc
 }
 
 function renderFacingCards(t, { horizontal = true, gap, connection, peer = false }) {
-  const dir = mkdtempSync(join(tmpdir(), 'archify-facing-cards-'));
+  const dir = mkdtempSync(join(tmpdir(), 'blueprint-lens-facing-cards-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const input = join(dir, 'input.json');
   const output = join(dir, 'output.html');
@@ -277,7 +277,7 @@ test('automatic Queue Gateway places the service frame above the worker and pres
   const spec = JSON.parse(readFileSync(new URL('fixtures/architecture-first-draft/queue-luna.architecture.json', import.meta.url)));
   spec.layout = { mode: 'auto' };
   for (const component of spec.components) delete component.pos;
-  const directory = mkdtempSync(join(tmpdir(), 'archify-queue-route-'));
+  const directory = mkdtempSync(join(tmpdir(), 'blueprint-lens-queue-route-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const input = join(directory, 'queue.json');
   const positions = automaticComponentPositions(spec);
@@ -552,7 +552,7 @@ test('large automatic terminal branches stay readable within the placement routi
     .map(({ from, to }) => [from, cardOrder.get(to)]));
   sorted.components.sort((a, b) => (sourceRank.get(a.id) ?? sorted.components.length)
     - (sourceRank.get(b.id) ?? sorted.components.length));
-  const dir = mkdtempSync(join(tmpdir(), 'archify-terminal-branches-'));
+  const dir = mkdtempSync(join(tmpdir(), 'blueprint-lens-terminal-branches-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const sortedInput = join(dir, 'sorted.json');
   writeFileSync(sortedInput, JSON.stringify(sorted));
@@ -592,7 +592,7 @@ test('router and delivered artifact count crossings with a shared endpoint and a
   const pairs = createArchitectureRouter(boxes, connections).crossingPairs();
   assert.ok(pairs.some(pair => pair.some(conn => conn.id === 'r1') && pair.some(conn => conn.id === 'r10')));
 
-  const dir = mkdtempSync(join(tmpdir(), 'archify-pinned-crossing-'));
+  const dir = mkdtempSync(join(tmpdir(), 'blueprint-lens-pinned-crossing-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const output = join(dir, 'chart.html');
   const result = spawnSync(process.execPath, [cli, 'finalize', 'architecture', fileURLToPath(fixtureUrl(name)), output, '--json'],
@@ -635,7 +635,7 @@ test('automatic enclosure recovery can keep a partial improvement and fix anothe
       ({ ...frame, label: `${zone} ${frame.label}`, wraps: frame.wraps.map(id) })));
     diagram.boundaries.push({ kind: 'region', label: `${zone} zone`, wraps: source.components.map(box => id(box.id)) });
   }
-  const dir = mkdtempSync(join(tmpdir(), 'archify-two-scopes-'));
+  const dir = mkdtempSync(join(tmpdir(), 'blueprint-lens-two-scopes-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const input = join(dir, 'architecture.json');
   writeFileSync(input, JSON.stringify(diagram));
@@ -806,7 +806,7 @@ for (const [name, text] of [
     assert.deepEqual(receipt.components.map(({ x, y }) => [x, y]), input.components.map(({ pos }) => pos));
     const points = receipt.connections.map(route => route.points);
     const ownerIndex = receipt.connections.findIndex(({ label }) => label === text);
-    const scratch = mkdtempSync(join(tmpdir(), 'archify-label-mask-'));
+    const scratch = mkdtempSync(join(tmpdir(), 'blueprint-lens-label-mask-'));
     t.after(() => rmSync(scratch, { recursive: true, force: true }));
     const artifact = join(scratch, 'chart.html');
     const rendered = spawnSync(process.execPath, [renderer, fileURLToPath(fixtureUrl(name)), artifact], { encoding: 'utf8' });
@@ -879,7 +879,7 @@ test('external readers face their own frame members without crossing a separate 
     kind: 'region', label: 'Job service', wraps: ['entry', 'starter', 'listener', 'queue', 'scanner'],
   }];
 
-  const dir = mkdtempSync(join(tmpdir(), 'archify-frame-lanes-'));
+  const dir = mkdtempSync(join(tmpdir(), 'blueprint-lens-frame-lanes-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const input = join(dir, 'input.json');
   const output = join(dir, 'chart.html');

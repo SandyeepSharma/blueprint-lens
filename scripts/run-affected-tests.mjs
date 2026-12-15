@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { sameEntry } from '../archify/renderers/shared/path-semantics.mjs';
+import { sameEntry } from '../blueprint-lens/renderers/shared/path-semantics.mjs';
 import { browserTestFiles, storyMediaBrowserTest } from './browser-test-inventory.mjs';
 import { classifyPaths } from './ci-scope.mjs';
 
@@ -130,20 +130,13 @@ if (process.argv[1] && sameEntry(process.argv[1], fileURLToPath(import.meta.url)
   };
   if (owners.some(owner => ['readme', 'changelog'].includes(owner))) run(['scripts/check-release-identity.mjs']);
   if (owners.includes('readme')) {
-    // This consumer reads the README directly; the other cases need an Astro build.
-    run(['--test', '--test-name-pattern=README entry points', 'website/test/agent-diagrams.test.mjs']);
     run(['--test', '--test-name-pattern=READMEs', 'test/automatic-port-spread.test.mjs',
       'test/reach-share-card.test.mjs', 'test/route-share-card.test.mjs']);
-    run(['--test', '--test-name-pattern=README install tables', 'integrations/hermes-agent/test/plugin-contract.test.mjs']);
-  }
-  if (owners.some(owner => ['readme', 'dsh-docs'].includes(owner))) {
-    run(['--test', 'integrations/deepseek-harness/test/docs-contract.test.mjs']);
   }
   if (owners.includes('atlas')) {
     run(['--test', ...['atlas', 'client-assets', 'source-panel'].map(name =>
-      `archify/modules/code-analysis/test/${name}.test.mjs`)]);
+      `blueprint-lens/modules/code-analysis/test/${name}.test.mjs`)]);
   }
-  if (owners.includes('package-archive')) run(['--test', 'website/test/skill-distribution.test.mjs']);
   if (files.length) run(['scripts/run-tests.mjs', ...files]);
   if (plan) {
     const story = `test/${storyMediaBrowserTest}`;

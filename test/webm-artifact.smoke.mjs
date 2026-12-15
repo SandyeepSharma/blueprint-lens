@@ -7,21 +7,21 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { findChrome } from '../archify/bin/visual-check.mjs';
+import { findChrome } from '../blueprint-lens/bin/visual-check.mjs';
 import { storyMediaBrowserTest } from '../scripts/browser-test-inventory.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
 const [profile = 'full', ...extra] = process.argv.slice(2);
 assert.ok(['full', 'viewer', 'story'].includes(profile) && !extra.length,
   'Expected one WebM profile: full, viewer or story');
-const externalReachSource = process.env.ARCHIFY_REACH_CARD_SOURCE
-  ? path.resolve(process.env.ARCHIFY_REACH_CARD_SOURCE)
+const externalReachSource = process.env.BLUEPRINT_LENS_REACH_CARD_SOURCE
+  ? path.resolve(process.env.BLUEPRINT_LENS_REACH_CARD_SOURCE)
   : '';
-const externalReachOutput = process.env.ARCHIFY_REACH_CARD_OUTPUT
-  ? path.resolve(process.env.ARCHIFY_REACH_CARD_OUTPUT)
+const externalReachOutput = process.env.BLUEPRINT_LENS_REACH_CARD_OUTPUT
+  ? path.resolve(process.env.BLUEPRINT_LENS_REACH_CARD_OUTPUT)
   : '';
-assert.equal(Boolean(externalReachSource), Boolean(externalReachOutput), 'ARCHIFY_REACH_CARD_SOURCE and ARCHIFY_REACH_CARD_OUTPUT must be set together');
+assert.equal(Boolean(externalReachSource), Boolean(externalReachOutput), 'BLUEPRINT_LENS_REACH_CARD_SOURCE and BLUEPRINT_LENS_REACH_CARD_OUTPUT must be set together');
 
 function executable(candidates) {
   for (const candidate of candidates) {
@@ -31,7 +31,7 @@ function executable(candidates) {
       continue;
     }
     try {
-      return execFileSync('sh', ['-c', `command -v "$1"`, 'archify-which', candidate], { encoding: 'utf8' }).trim();
+      return execFileSync('sh', ['-c', `command -v "$1"`, 'blueprint-lens-which', candidate], { encoding: 'utf8' }).trim();
     } catch (_) {
       // Try the next platform-specific name.
     }
@@ -40,25 +40,25 @@ function executable(candidates) {
 }
 
 const chrome = executable([
-  process.env.ARCHIFY_CHROME,
+  process.env.BLUEPRINT_LENS_CHROME,
   'google-chrome',
   'google-chrome-stable',
   'chromium',
   'chromium-browser',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 ]);
-const ffmpeg = executable([process.env.ARCHIFY_FFMPEG, 'ffmpeg']);
+const ffmpeg = executable([process.env.BLUEPRINT_LENS_FFMPEG, 'ffmpeg']);
 
-assert.ok(chrome, 'Chrome/Chromium is required for the WebM artifact smoke test (or set ARCHIFY_CHROME)');
-assert.ok(ffmpeg, 'ffmpeg is required for the WebM artifact smoke test (or set ARCHIFY_FFMPEG)');
+assert.ok(chrome, 'Chrome/Chromium is required for the WebM artifact smoke test (or set BLUEPRINT_LENS_CHROME)');
+assert.ok(ffmpeg, 'ffmpeg is required for the WebM artifact smoke test (or set BLUEPRINT_LENS_FFMPEG)');
 
 function runStoryTests() {
-  const ffprobe = executable([process.env.ARCHIFY_FFPROBE, 'ffprobe']);
-  assert.ok(ffprobe, 'ffprobe is required for the Story audio gate (or set ARCHIFY_FFPROBE)');
+  const ffprobe = executable([process.env.BLUEPRINT_LENS_FFPROBE, 'ffprobe']);
+  assert.ok(ffprobe, 'ffprobe is required for the Story audio gate (or set BLUEPRINT_LENS_FFPROBE)');
   // The browser suite normally allows skips. A requested media check requires Chrome.
-  assert.ok(findChrome({ env: { ...process.env, ARCHIFY_CHROME: chrome } }), 'Story media tests require an executable Chrome');
+  assert.ok(findChrome({ env: { ...process.env, BLUEPRINT_LENS_CHROME: chrome } }), 'Story media tests require an executable Chrome');
   execFileSync(process.execPath, ['--test', path.join(__dirname, storyMediaBrowserTest)], {
-    env: { ...process.env, ARCHIFY_CHROME: chrome, ARCHIFY_FFMPEG: ffmpeg, ARCHIFY_FFPROBE: ffprobe },
+    env: { ...process.env, BLUEPRINT_LENS_CHROME: chrome, BLUEPRINT_LENS_FFMPEG: ffmpeg, BLUEPRINT_LENS_FFPROBE: ffprobe },
     stdio: 'inherit',
     timeout: 60_000,
   });
@@ -70,7 +70,7 @@ if (profile === 'story') {
   process.exit(0);
 }
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-webm-artifact-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-webm-artifact-'));
 
 const source = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples/web-app.architecture.json'), 'utf8'));
 source.meta.animation = 'trace';
@@ -401,7 +401,7 @@ try {
     async function inspectKinds(file, expectedKinds, theme) {
       const url = new URL(pathToFileURL(file).href);
       url.searchParams.set('theme', theme);
-      await navigateReady(url, '!!(window.Archify && Archify.semanticLens)', `legend ${theme}`);
+      await navigateReady(url, '!!(window.BlueprintLens && BlueprintLens.semanticLens)', `legend ${theme}`);
       const result = await evaluate(cdp, sessionId, `(() => {
         var svg = document.querySelector('.diagram-container > svg');
         var entries = Array.from(svg.querySelectorAll('[data-legend-semantic-kind]'));
@@ -437,7 +437,7 @@ try {
       assert.equal(lifecycle.bridge, true);
     }
 
-    await navigateReady(outputs.dataflow, '!!(window.Archify && Archify.semanticLens && Archify.exportMenu)', 'Dataflow database legend runtime');
+    await navigateReady(outputs.dataflow, '!!(window.BlueprintLens && BlueprintLens.semanticLens && BlueprintLens.exportMenu)', 'Dataflow database legend runtime');
     const databaseRuntime = await evaluate(cdp, sessionId, String.raw`(async function () {
       var entry = document.querySelector('[data-legend-kind="database"]');
       entry.focus();
@@ -447,16 +447,16 @@ try {
       var captured;
       URL.createObjectURL = function (blob) {
         captured = blob.text();
-        return 'blob:archify-dataflow-legend-smoke';
+        return 'blob:blueprint-lens-dataflow-legend-smoke';
       };
       HTMLAnchorElement.prototype.click = function () {};
       try {
-        await Archify.exportMenu.run('svg');
+        await BlueprintLens.exportMenu.run('svg');
         var exportedText = await captured;
         var exported = new DOMParser().parseFromString(exportedText, 'image/svg+xml').documentElement;
         return {
-          selected: Archify.semanticLens.active(),
-          lensOpen: Archify.semanticLens.isOpen(),
+          selected: BlueprintLens.semanticLens.active(),
+          lensOpen: BlueprintLens.semanticLens.isOpen(),
           exportedKinds: Array.from(exported.querySelectorAll('[data-legend-semantic-kind]')).map(function (item) { return item.getAttribute('data-legend-semantic-kind'); }),
           exportedBridgeResidue: exported.querySelectorAll('[data-legend-bridge], [data-legend-kind], [data-legend-label], [data-legend-count], [data-legend-bridge-runtime]').length
         };
@@ -470,7 +470,7 @@ try {
     assert.deepEqual(databaseRuntime.exportedKinds, ['database', 'default']);
     assert.equal(databaseRuntime.exportedBridgeResidue, 0);
 
-    await navigateReady(outputs.custom, '!!(window.Archify && Archify.semanticLens && Archify.exportMenu)', 'custom legend runtime');
+    await navigateReady(outputs.custom, '!!(window.BlueprintLens && BlueprintLens.semanticLens && BlueprintLens.exportMenu)', 'custom legend runtime');
     const runtime = await evaluate(cdp, sessionId, String.raw`(async function () {
       var svg = document.querySelector('.diagram-container > svg');
       var entries = Array.from(svg.querySelectorAll('[data-legend-semantic-kind]'));
@@ -481,10 +481,10 @@ try {
       first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
       var arrowMoved = document.activeElement === second;
       second.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-      var selected = Archify.semanticLens.active();
+      var selected = BlueprintLens.semanticLens.active();
       var visualMatrix = [];
       for (var preset of ['classic', 'signal-flow', 'blueprint', 'editorial']) {
-        if (!Archify.preset.apply(preset)) throw new Error('could not apply preset ' + preset);
+        if (!BlueprintLens.preset.apply(preset)) throw new Error('could not apply preset ' + preset);
         for (var theme of ['dark', 'light']) {
           document.documentElement.setAttribute('data-theme', theme);
           visualMatrix.push({
@@ -501,11 +501,11 @@ try {
       var captured;
       URL.createObjectURL = function (blob) {
         captured = blob.text();
-        return 'blob:archify-legend-smoke';
+        return 'blob:blueprint-lens-legend-smoke';
       };
       HTMLAnchorElement.prototype.click = function () {};
       try {
-        await Archify.exportMenu.run('svg');
+        await BlueprintLens.exportMenu.run('svg');
         var exportedText = await captured;
         var exported = new DOMParser().parseFromString(exportedText, 'image/svg+xml').documentElement;
         return {
@@ -515,7 +515,7 @@ try {
           tabStops: interactive.filter(function (entry) { return entry.getAttribute('tabindex') === '0'; }).length,
           arrowMoved: arrowMoved,
           selected: selected,
-          lensOpen: Archify.semanticLens.isOpen(),
+          lensOpen: BlueprintLens.semanticLens.isOpen(),
           visualMatrix: visualMatrix,
           forcedUnusedInteractive: entries.at(-1).hasAttribute('data-legend-kind'),
           exportedKinds: Array.from(exported.querySelectorAll('[data-legend-semantic-kind]')).map(function (entry) { return entry.getAttribute('data-legend-semantic-kind'); }),
@@ -555,7 +555,7 @@ try {
 
     const embedUrl = new URL(pathToFileURL(outputs.custom).href);
     embedUrl.searchParams.set('embed', '1');
-    await navigateReady(embedUrl, '!!(window.Archify && Archify.semanticLens)', 'embedded legend');
+    await navigateReady(embedUrl, '!!(window.BlueprintLens && BlueprintLens.semanticLens)', 'embedded legend');
     const embed = await evaluate(cdp, sessionId, `(() => ({
       roles: document.querySelectorAll('[data-legend-kind][role]').length,
       runtime: document.querySelectorAll('[data-legend-bridge-runtime]').length,
@@ -563,7 +563,7 @@ try {
     }))()`);
     assert.deepEqual(embed, { roles: 0, runtime: 0, kinds: ['frontend', 'database', 'external'] });
 
-    await navigateReady(outputs.hidden, '!!(window.Archify && Archify.semanticLens)', 'hidden legend');
+    await navigateReady(outputs.hidden, '!!(window.BlueprintLens && BlueprintLens.semanticLens)', 'hidden legend');
     const hidden = await evaluate(cdp, sessionId, `(() => ({
       root: !!document.querySelector('[data-legend]'),
       bridge: !!document.querySelector('[data-legend-bridge]'),
@@ -574,7 +574,7 @@ try {
   }
 
   async function verifySemanticPassportDismissal(file) {
-    await navigateReady(file, '!!(window.Archify && Archify.focus && document.querySelector("#btn-focus-clear"))', 'Semantic Passport dismissal');
+    await navigateReady(file, '!!(window.BlueprintLens && BlueprintLens.focus && document.querySelector("#btn-focus-clear"))', 'Semantic Passport dismissal');
     const result = await evaluate(cdp, sessionId, `(() => {
       var chip = document.querySelector('#focus-chip');
       var close = document.querySelector('#btn-focus-clear');
@@ -584,10 +584,10 @@ try {
       var neighbor = svg.querySelector('[data-node-id]:not([data-node-id="clients"])');
       if (!origin || !neighbor) return { ok: false, error: 'missing smoke-test nodes' };
       function state() {
-        return { hidden: chip.hidden, active: Archify.focus.active() };
+        return { hidden: chip.hidden, active: BlueprintLens.focus.active() };
       }
 
-      Archify.focus.set('clients', { toggle: false, updateUrl: false });
+      BlueprintLens.focus.set('clients', { toggle: false, updateUrl: false });
       var cardRect = chip.getBoundingClientRect();
       var closeRect = close.getBoundingClientRect();
       var layout = {
@@ -601,13 +601,13 @@ try {
       var afterClose = state();
       var restoredFocus = document.activeElement && document.activeElement.getAttribute('data-node-id');
 
-      Archify.focus.set('clients', { toggle: false, updateUrl: false });
+      BlueprintLens.focus.set('clients', { toggle: false, updateUrl: false });
       chip.querySelector('.relationship-lens-head').dispatchEvent(new MouseEvent('click', { bubbles: true }));
       var afterInside = state();
       container.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       var afterOutside = state();
 
-      Archify.focus.set('clients', { toggle: false, updateUrl: false });
+      BlueprintLens.focus.set('clients', { toggle: false, updateUrl: false });
       neighbor.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       var afterNode = state();
       return {
@@ -840,13 +840,13 @@ try {
       var frames = Array.from(document.querySelectorAll('.snapshot-frame'));
       var explorers = frames.map(function (frame) {
         var child = frame.contentWindow;
-        return Boolean(child && child.Archify && child.Archify.focus && child.Archify.routeProbe && child.document.querySelector('#btn-node-finder'));
+        return Boolean(child && child.BlueprintLens && child.BlueprintLens.focus && child.BlueprintLens.routeProbe && child.document.querySelector('#btn-node-finder'));
       });
-      var svgA = Archify.deltaExport.canonicalSvg();
+      var svgA = BlueprintLens.deltaExport.canonicalSvg();
       document.querySelector('#theme').click();
       document.querySelector('#preset').click();
       document.querySelector('.change-row').click();
-      var svgB = Archify.deltaExport.canonicalSvg();
+      var svgB = BlueprintLens.deltaExport.canonicalSvg();
       var parsed = new DOMParser().parseFromString(svgB, 'image/svg+xml');
       var baselineMarkers = Array.from(parsed.querySelectorAll('path[data-edge-id][data-delta-state="removed"], path[data-edge-id][data-delta-state="moved-from"]')).map(function (edge) {
         var markerId = (edge.getAttribute('marker-end') || '').match(/^url\(#([^)]+)\)$/)?.[1];
@@ -858,7 +858,7 @@ try {
         };
       }).sort(function (a, b) { return a.edge.localeCompare(b.edge); });
       var exportStyle = parsed.querySelector('style')?.textContent || '';
-      var blob = await Archify.deltaExport.shareCard();
+      var blob = await BlueprintLens.deltaExport.shareCard();
       var bytes = new Uint8Array(await blob.arrayBuffer());
       return {
         explorers: explorers,
@@ -912,17 +912,17 @@ try {
   }
 
   async function captureRouteShareCard(file, label, sourceId, targetId, options = {}) {
-    await navigateReady(file, '!!(window.Archify && Archify.routeProbe && Archify.exportMenu && Archify.exportMenu.downloadRouteShareCard)', label);
+    await navigateReady(file, '!!(window.BlueprintLens && BlueprintLens.routeProbe && BlueprintLens.exportMenu && BlueprintLens.exportMenu.downloadRouteShareCard)', label);
     const routePayload = await withTimeout(evaluate(cdp, sessionId, String.raw`(async function () {
       try {
-        window.alert = function (message) { window.__archifyRouteAlert = message; };
-        Archify.routeProbe.begin({ source: ${JSON.stringify(sourceId)}, focusNode: false });
-        if (!Archify.routeProbe.choose(${JSON.stringify(targetId)}, { updateUrl: false })) {
+        window.alert = function (message) { window.__blueprintLensRouteAlert = message; };
+        BlueprintLens.routeProbe.begin({ source: ${JSON.stringify(sourceId)}, focusNode: false });
+        if (!BlueprintLens.routeProbe.choose(${JSON.stringify(targetId)}, { updateUrl: false })) {
           throw new Error('route did not resolve');
         }
-        var snapshot = Archify.routeProbe.exportSnapshot();
+        var snapshot = BlueprintLens.routeProbe.exportSnapshot();
         if (!snapshot) throw new Error('resolved route exposed no export snapshot');
-        Archify.exportMenu.syncRouteShare();
+        BlueprintLens.exportMenu.syncRouteShare();
         var routeMenuItem = document.querySelector('[data-action="route-share-card"]');
         var menuResolved = !!routeMenuItem && !routeMenuItem.hidden && !routeMenuItem.disabled;
         var svg = document.querySelector('.diagram-container svg');
@@ -939,9 +939,9 @@ try {
           duplicateGeometry.setAttribute('d', duplicateGeometry.getAttribute('d') + ' M 0 0 L 1 1');
         }
         svg.appendChild(duplicateCarrier);
-        var duplicateGeometryRejected = Archify.routeProbe.exportSnapshot() === null;
+        var duplicateGeometryRejected = BlueprintLens.routeProbe.exportSnapshot() === null;
         var duplicateExportError = '';
-        try { await Archify.exportMenu.shareCard({ variant: 'route' }); }
+        try { await BlueprintLens.exportMenu.shareCard({ variant: 'route' }); }
         catch (error) { duplicateExportError = String(error && error.message || error); }
         duplicateCarrier.remove();
         var primaryGeometry = /^(path|line|polyline)$/i.test(primaryCarrier.tagName)
@@ -951,9 +951,9 @@ try {
           primaryGeometry.tagName.toLowerCase() === 'polyline' ? 'points' : 'x2';
         var originalGeometry = primaryGeometry.getAttribute(geometryAttribute);
         primaryGeometry.setAttribute(geometryAttribute, '');
-        var emptyGeometryRejected = Archify.routeProbe.exportSnapshot() === null;
+        var emptyGeometryRejected = BlueprintLens.routeProbe.exportSnapshot() === null;
         var emptyGeometryExportError = '';
-        try { await Archify.exportMenu.shareCard({ variant: 'route' }); }
+        try { await BlueprintLens.exportMenu.shareCard({ variant: 'route' }); }
         catch (error) { emptyGeometryExportError = String(error && error.message || error); }
         primaryGeometry.setAttribute(geometryAttribute, originalGeometry);
         await new Promise(function (resolve) {
@@ -997,7 +997,7 @@ try {
         var routeReceipt;
         var routeFingerprints = [];
         try {
-          blob = await Archify.exportMenu.downloadRouteShareCard();
+          blob = await BlueprintLens.exportMenu.downloadRouteShareCard();
           routeReceipt = {
             format: document.documentElement.getAttribute('data-last-export-format'),
             variant: document.documentElement.getAttribute('data-last-export-variant'),
@@ -1022,42 +1022,42 @@ try {
             async function captureJourneySource(action) {
               action();
               var captureIndex = captured.length;
-              await Archify.exportMenu.shareCard({ variant: 'route' });
+              await BlueprintLens.exportMenu.shareCard({ variant: 'route' });
               routeFingerprints.push(fingerprint(await captured[captureIndex]));
             }
-            await captureJourneySource(function () { Archify.routeProbe.selectJourneyIndex(0); });
-            await captureJourneySource(function () { Archify.routeProbe.selectJourneyIndex(Math.floor(snapshot.nodeIds.length / 2)); });
-            await captureJourneySource(function () { Archify.routeProbe.selectJourneyIndex(snapshot.nodeIds.length - 1); });
-            Archify.routeProbe.showOverview({ reveal: false });
-            Archify.motionGovernor.resume();
-            var started = Archify.routeProbe.playJourney();
+            await captureJourneySource(function () { BlueprintLens.routeProbe.selectJourneyIndex(0); });
+            await captureJourneySource(function () { BlueprintLens.routeProbe.selectJourneyIndex(Math.floor(snapshot.nodeIds.length / 2)); });
+            await captureJourneySource(function () { BlueprintLens.routeProbe.selectJourneyIndex(snapshot.nodeIds.length - 1); });
+            BlueprintLens.routeProbe.showOverview({ reveal: false });
+            BlueprintLens.motionGovernor.resume();
+            var started = BlueprintLens.routeProbe.playJourney();
             if (!started) throw new Error('Route Journey could not enter playing state for invariance check');
             await captureJourneySource(function () {});
-            Archify.routeProbe.pauseJourney({ preserveElapsed: false });
+            BlueprintLens.routeProbe.pauseJourney({ preserveElapsed: false });
             await captureJourneySource(function () {});
             document.documentElement.setAttribute('data-motion', 'still');
             await captureJourneySource(function () {});
             document.documentElement.setAttribute('data-motion', 'live');
-            Archify.routeProbe.showOverview({ reveal: false });
+            BlueprintLens.routeProbe.showOverview({ reveal: false });
           }
 
           var toBlobError = '';
           var originalToBlob = HTMLCanvasElement.prototype.toBlob;
           HTMLCanvasElement.prototype.toBlob = function (callback) { callback(null); };
-          try { await Archify.exportMenu.shareCard({ variant: 'route' }); }
+          try { await BlueprintLens.exportMenu.shareCard({ variant: 'route' }); }
           catch (error) { toBlobError = String(error && error.message || error); }
           finally { HTMLCanvasElement.prototype.toBlob = originalToBlob; }
 
           var missingToBlobError = '';
           HTMLCanvasElement.prototype.toBlob = undefined;
-          try { await Archify.exportMenu.shareCard({ variant: 'route' }); }
+          try { await BlueprintLens.exportMenu.shareCard({ variant: 'route' }); }
           catch (error) { missingToBlobError = String(error && error.message || error); }
           finally { HTMLCanvasElement.prototype.toBlob = originalToBlob; }
 
           var missingContextError = '';
           var originalGetContext = HTMLCanvasElement.prototype.getContext;
           HTMLCanvasElement.prototype.getContext = function () { return null; };
-          try { await Archify.exportMenu.shareCard({ variant: 'route' }); }
+          try { await BlueprintLens.exportMenu.shareCard({ variant: 'route' }); }
           catch (error) { missingContextError = String(error && error.message || error); }
           finally { HTMLCanvasElement.prototype.getContext = originalGetContext; }
 
@@ -1073,23 +1073,23 @@ try {
             }
           });
           window.Image = FailingImage;
-          try { await Archify.exportMenu.shareCard({ variant: 'route' }); }
+          try { await BlueprintLens.exportMenu.shareCard({ variant: 'route' }); }
           catch (error) { imageDecodeError = String(error && error.message || error); }
           finally { window.Image = OriginalImage; }
 
           var unknownVariantError = '';
-          try { await Archify.exportMenu.shareCard({ variant: 'unknown' }); }
+          try { await BlueprintLens.exportMenu.shareCard({ variant: 'unknown' }); }
           catch (error) { unknownVariantError = String(error && error.message || error); }
 
           var svgDownloadIndex = captured.length;
-          await Archify.exportMenu.run('svg');
+          await BlueprintLens.exportMenu.run('svg');
           var exportedSvgText = captured[svgDownloadIndex] ? await captured[svgDownloadIndex] : '';
           var svgReceipt = {
             format: document.documentElement.getAttribute('data-last-export-format'),
             variant: document.documentElement.getAttribute('data-last-export-variant'),
             canonical: document.documentElement.getAttribute('data-last-export-canonical')
           };
-          await Archify.exportMenu.run('png');
+          await BlueprintLens.exportMenu.run('png');
           var pngReceipt = {
             format: document.documentElement.getAttribute('data-last-export-format'),
             variant: document.documentElement.getAttribute('data-last-export-variant'),
@@ -1133,16 +1133,16 @@ try {
           }
 
           var asyncClearIndex = captured.length;
-          var asyncClearPromise = Archify.exportMenu.shareCard({ variant: 'route' });
-          Archify.routeProbe.clear({ updateUrl: false, preserveView: true });
+          var asyncClearPromise = BlueprintLens.exportMenu.shareCard({ variant: 'route' });
+          BlueprintLens.routeProbe.clear({ updateUrl: false, preserveView: true });
           var asyncClearBlob = await asyncClearPromise;
           var asyncClearFingerprint = fingerprint(await captured[asyncClearIndex]);
           var hiddenAfterClear = routeMenuItem.hidden && routeMenuItem.disabled &&
             getComputedStyle(routeMenuItem).display === 'none';
           var staleError = '';
-          try { await Archify.exportMenu.shareCard({ variant: 'route' }); }
+          try { await BlueprintLens.exportMenu.shareCard({ variant: 'route' }); }
           catch (error) { staleError = String(error && error.message || error); }
-          await Archify.exportMenu.downloadRouteShareCard();
+          await BlueprintLens.exportMenu.downloadRouteShareCard();
           var failedReceipt = {
             format: document.documentElement.getAttribute('data-last-export-format'),
             variant: document.documentElement.getAttribute('data-last-export-variant'),
@@ -1190,7 +1190,7 @@ try {
             exportedSvgDualTheme: /prefers-color-scheme:\s*light/.test(Array.from(exportedSvg.querySelectorAll('style')).map(function (style) { return style.textContent; }).join('\n')),
             asyncClearStable: asyncClearBlob && asyncClearBlob.type === 'image/png' && asyncClearFingerprint === routeFingerprints[0],
             hiddenAfterClear: hiddenAfterClear,
-            staleSnapshot: Archify.routeProbe.exportSnapshot(),
+            staleSnapshot: BlueprintLens.routeProbe.exportSnapshot(),
             staleError: staleError,
             routeFingerprints: routeFingerprints,
             downloads: downloads,
@@ -1287,7 +1287,7 @@ try {
     await cdp.send('Emulation.setEmulatedMedia', {
       features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }],
     }, sessionId);
-    await navigateReady(file, '!!(window.Archify && Archify.routeProbe && Archify.exportMenu && Archify.motionGovernor)', label);
+    await navigateReady(file, '!!(window.BlueprintLens && BlueprintLens.routeProbe && BlueprintLens.exportMenu && BlueprintLens.motionGovernor)', label);
 
     async function sourceFingerprint() {
       return withTimeout(evaluate(cdp, sessionId, String.raw`(async function () {
@@ -1298,7 +1298,7 @@ try {
           return originalCreateObjectURL(blob);
         };
         try {
-          await Archify.exportMenu.shareCard({ variant: 'route' });
+          await BlueprintLens.exportMenu.shareCard({ variant: 'route' });
           var source = await sourcePromise;
           var hash = 2166136261;
           for (var index = 0; index < source.length; index++) {
@@ -1313,13 +1313,13 @@ try {
     }
 
     const setup = await evaluate(cdp, sessionId, `(function () {
-      Archify.routeProbe.begin({ source: ${JSON.stringify(sourceId)}, focusNode: false });
-      if (!Archify.routeProbe.choose(${JSON.stringify(targetId)}, { updateUrl: false })) return { resolved: false };
-      Archify.routeProbe.showOverview({ reveal: false });
+      BlueprintLens.routeProbe.begin({ source: ${JSON.stringify(sourceId)}, focusNode: false });
+      if (!BlueprintLens.routeProbe.choose(${JSON.stringify(targetId)}, { updateUrl: false })) return { resolved: false };
+      BlueprintLens.routeProbe.showOverview({ reveal: false });
       return {
         resolved: true,
-        started: Archify.routeProbe.playJourney(),
-        playing: Archify.routeProbe.isJourneyPlaying(),
+        started: BlueprintLens.routeProbe.playJourney(),
+        playing: BlueprintLens.routeProbe.isJourneyPlaying(),
         motion: document.documentElement.getAttribute('data-motion')
       };
     })()`);
@@ -1334,7 +1334,7 @@ try {
       reduced = await evaluate(cdp, sessionId, `({
         matches: matchMedia('(prefers-reduced-motion: reduce)').matches,
         motion: document.documentElement.getAttribute('data-motion'),
-        playing: Archify.routeProbe.isJourneyPlaying()
+        playing: BlueprintLens.routeProbe.isJourneyPlaying()
       })`);
       if (reduced.matches && reduced.motion === 'still' && !reduced.playing) break;
       await delay(20);
@@ -1350,19 +1350,19 @@ try {
   }
 
   async function captureRouteVisualMatrix(file, label, sourceId, targetId) {
-    await navigateReady(file, '!!(window.Archify && Archify.preset && Archify.routeProbe && Archify.exportMenu)', label);
+    await navigateReady(file, '!!(window.BlueprintLens && BlueprintLens.preset && BlueprintLens.routeProbe && BlueprintLens.exportMenu)', label);
     const matrix = await withTimeout(evaluate(cdp, sessionId, String.raw`(async function () {
-      Archify.routeProbe.begin({ source: ${JSON.stringify(sourceId)}, focusNode: false });
-      if (!Archify.routeProbe.choose(${JSON.stringify(targetId)}, { updateUrl: false })) {
+      BlueprintLens.routeProbe.begin({ source: ${JSON.stringify(sourceId)}, focusNode: false });
+      if (!BlueprintLens.routeProbe.choose(${JSON.stringify(targetId)}, { updateUrl: false })) {
         throw new Error('route did not resolve');
       }
-      var identity = JSON.stringify(Archify.routeProbe.exportSnapshot());
+      var identity = JSON.stringify(BlueprintLens.routeProbe.exportSnapshot());
       var results = [];
       for (var preset of ['classic', 'signal-flow', 'blueprint', 'editorial']) {
-        if (!Archify.preset.apply(preset)) throw new Error('could not apply preset ' + preset);
+        if (!BlueprintLens.preset.apply(preset)) throw new Error('could not apply preset ' + preset);
         for (var theme of ['dark', 'light']) {
           document.documentElement.setAttribute('data-theme', theme);
-          var blob = await Archify.exportMenu.shareCard({ variant: 'route' });
+          var blob = await BlueprintLens.exportMenu.shareCard({ variant: 'route' });
           var bytes = new Uint8Array(await blob.arrayBuffer());
           var hash = 2166136261;
           for (var index = 0; index < bytes.length; index++) {
@@ -1378,7 +1378,7 @@ try {
             width: view.getUint32(16),
             height: view.getUint32(20),
             hash: (hash >>> 0).toString(16),
-            identity: JSON.stringify(Archify.routeProbe.exportSnapshot())
+            identity: JSON.stringify(BlueprintLens.routeProbe.exportSnapshot())
           });
         }
       }
@@ -1398,19 +1398,19 @@ try {
   }
 
   async function captureReachShareCard(file, label, originId, direction, options = {}) {
-    await navigateReady(file, '!!(window.Archify && Archify.focus && Archify.focus.reachabilitySnapshot && Archify.exportMenu && Archify.exportMenu.downloadReachShareCard)', label);
+    await navigateReady(file, '!!(window.BlueprintLens && BlueprintLens.focus && BlueprintLens.focus.reachabilitySnapshot && BlueprintLens.exportMenu && BlueprintLens.exportMenu.downloadReachShareCard)', label);
     const reachPayload = await withTimeout(evaluate(cdp, sessionId, String.raw`(async function () {
       try {
-        window.alert = function (message) { window.__archifyReachAlert = String(message); };
-        if (!Archify.focus.set(${JSON.stringify(originId)}, { toggle: false, updateUrl: false })) {
+        window.alert = function (message) { window.__blueprintLensReachAlert = String(message); };
+        if (!BlueprintLens.focus.set(${JSON.stringify(originId)}, { toggle: false, updateUrl: false })) {
           throw new Error('focus origin did not resolve');
         }
-        if (!Archify.focus.reach(${JSON.stringify(direction)}, { toggle: false, updateUrl: false, reveal: false })) {
+        if (!BlueprintLens.focus.reach(${JSON.stringify(direction)}, { toggle: false, updateUrl: false, reveal: false })) {
           throw new Error('authored reach did not resolve');
         }
-        var snapshot = Archify.focus.reachabilitySnapshot();
+        var snapshot = BlueprintLens.focus.reachabilitySnapshot();
         if (!snapshot) throw new Error('active authored reach exposed no export snapshot');
-        Archify.exportMenu.syncReachShare();
+        BlueprintLens.exportMenu.syncReachShare();
         var reachMenuItem = document.querySelector('[data-action="reach-share-card"]');
         var menuResolved = !!reachMenuItem && !reachMenuItem.hidden && !reachMenuItem.disabled &&
           getComputedStyle(reachMenuItem).display !== 'none';
@@ -1429,12 +1429,12 @@ try {
           duplicateGeometry.setAttribute('d', duplicateGeometry.getAttribute('d') + ' M 0 0 L 1 1');
         }
         svg.appendChild(duplicateCarrier);
-        var duplicateGeometryRejected = Archify.focus.reachabilitySnapshot() === null;
+        var duplicateGeometryRejected = BlueprintLens.focus.reachabilitySnapshot() === null;
         var duplicateExportError = '';
-        try { await Archify.exportMenu.shareCard({ variant: 'reach' }); }
+        try { await BlueprintLens.exportMenu.shareCard({ variant: 'reach' }); }
         catch (error) { duplicateExportError = String(error && error.message || error); }
         duplicateCarrier.remove();
-        snapshot = Archify.focus.reachabilitySnapshot();
+        snapshot = BlueprintLens.focus.reachabilitySnapshot();
         if (!snapshot) throw new Error('reach snapshot did not recover after geometry restoration');
 
         function stableLiveSnapshot() {
@@ -1465,9 +1465,9 @@ try {
         HTMLAnchorElement.prototype.click = function () { downloads.push(this.download); };
 
         try {
-          var blob = await Archify.exportMenu.shareCard({ variant: 'reach' });
+          var blob = await BlueprintLens.exportMenu.shareCard({ variant: 'reach' });
           var reachSvgText = captured[0] ? await captured[0] : '';
-          var downloadedBlob = await Archify.exportMenu.downloadReachShareCard();
+          var downloadedBlob = await BlueprintLens.exportMenu.downloadReachShareCard();
           var reachReceipt = {
             format: document.documentElement.getAttribute('data-last-export-format'),
             variant: document.documentElement.getAttribute('data-last-export-variant'),
@@ -1510,10 +1510,10 @@ try {
           if (${JSON.stringify(options.matrix === true)}) {
             var identity = JSON.stringify(snapshot);
             for (var preset of ['classic', 'signal-flow', 'blueprint', 'editorial']) {
-              if (!Archify.preset.apply(preset)) throw new Error('could not apply preset ' + preset);
+              if (!BlueprintLens.preset.apply(preset)) throw new Error('could not apply preset ' + preset);
               for (var theme of ['dark', 'light']) {
                 document.documentElement.setAttribute('data-theme', theme);
-                var matrixBlob = await Archify.exportMenu.shareCard({ variant: 'reach' });
+                var matrixBlob = await BlueprintLens.exportMenu.shareCard({ variant: 'reach' });
                 var matrixBytes = new Uint8Array(await matrixBlob.arrayBuffer());
                 var matrixView = new DataView(matrixBytes.buffer, matrixBytes.byteOffset, matrixBytes.byteLength);
                 matrix.push({
@@ -1524,7 +1524,7 @@ try {
                   width: matrixView.getUint32(16),
                   height: matrixView.getUint32(20),
                   hash: fingerprintBytes(matrixBytes),
-                  identity: JSON.stringify(Archify.focus.reachabilitySnapshot())
+                  identity: JSON.stringify(BlueprintLens.focus.reachabilitySnapshot())
                 });
               }
             }
@@ -1533,14 +1533,14 @@ try {
             }
           }
 
-          Archify.focus.clearReach({ updateUrl: false });
-          Archify.exportMenu.syncReachShare();
+          BlueprintLens.focus.clearReach({ updateUrl: false });
+          BlueprintLens.exportMenu.syncReachShare();
           var hiddenAfterClear = reachMenuItem.hidden && reachMenuItem.disabled &&
             getComputedStyle(reachMenuItem).display === 'none';
           var staleError = '';
-          try { await Archify.exportMenu.shareCard({ variant: 'reach' }); }
+          try { await BlueprintLens.exportMenu.shareCard({ variant: 'reach' }); }
           catch (error) { staleError = String(error && error.message || error); }
-          await Archify.exportMenu.downloadReachShareCard();
+          await BlueprintLens.exportMenu.downloadReachShareCard();
           var failedReceipt = {
             format: document.documentElement.getAttribute('data-last-export-format'),
             variant: document.documentElement.getAttribute('data-last-export-variant'),
@@ -1548,7 +1548,7 @@ try {
             error: document.documentElement.getAttribute('data-last-export-error')
           };
           var canonicalIndex = captured.length;
-          await Archify.exportMenu.run('svg');
+          await BlueprintLens.exportMenu.run('svg');
           var canonicalSvgText = captured[canonicalIndex] ? await captured[canonicalIndex] : '';
           var canonicalSvg = parser.parseFromString(canonicalSvgText, 'image/svg+xml').documentElement;
           var canonicalReachResidue = canonicalSvg.hasAttribute('data-share-reach') ||
@@ -1587,7 +1587,7 @@ try {
             downloads: downloads,
             reachReceipt: reachReceipt,
             hiddenAfterClear: hiddenAfterClear,
-            staleSnapshot: Archify.focus.reachabilitySnapshot(),
+            staleSnapshot: BlueprintLens.focus.reachabilitySnapshot(),
             staleError: staleError,
             failedReceipt: failedReceipt,
             canonicalReachResidue: canonicalReachResidue,
@@ -1685,18 +1685,18 @@ try {
     await captureReachShareCard(
       externalReachSource,
       'external-reach',
-      process.env.ARCHIFY_REACH_CARD_ORIGIN || 'router',
-      process.env.ARCHIFY_REACH_CARD_DIRECTION || 'downstream',
+      process.env.BLUEPRINT_LENS_REACH_CARD_ORIGIN || 'router',
+      process.env.BLUEPRINT_LENS_REACH_CARD_DIRECTION || 'downstream',
       { outputPath: externalReachOutput },
     );
     console.log(`ok external Reach Card artifact: ${externalReachOutput}`);
   }
   await verifyDynamicReducedMotionRoute(routeOutputs.architecture, 'architecture-route reduced motion', 'users', 'api');
-  await navigateReady(output, '!!(window.Archify && Archify.motion && Archify.motion.canRecord())', 'motion artifact');
+  await navigateReady(output, '!!(window.BlueprintLens && BlueprintLens.motion && BlueprintLens.motion.canRecord())', 'motion artifact');
 
   const payload = await withTimeout(evaluate(cdp, sessionId, String.raw`(async function () {
     try {
-      var blob = await Archify.motion.recordWebm({ duration: 1400, fps: 12 });
+      var blob = await BlueprintLens.motion.recordWebm({ duration: 1400, fps: 12 });
       var bytes = new Uint8Array(await blob.arrayBuffer());
       var binary = '';
       for (var offset = 0; offset < bytes.length; offset += 32768) {

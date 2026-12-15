@@ -39,7 +39,7 @@ export function checkCorpus(corpus) {
 // This probe operates on a throw-away copy; source declarations of editability are ignored.
 export async function probeEditability({ source, format, type, chromePath }) {
   const unknown = reason => ({ status: 'unverified', passed: false, method: null, unknownReasons: [reason] });
-  if (format !== 'archify') return unknown('Independent reload/edit/render probe not yet implemented for ' + format);
+  if (format !== 'blueprint-lens') return unknown('Independent reload/edit/render probe not yet implemented for ' + format);
   const data = JSON.parse(source), graph = parseSource(format, source, { type });
   if (graph.status !== 'verified') return unknown('Source semantics not fully supported for editing probe');
   const collection = { architecture: 'components', workflow: 'nodes', sequence: 'participants', dataflow: 'nodes', lifecycle: 'states' }[type || data.diagram_type];
@@ -53,16 +53,16 @@ export async function probeEditability({ source, format, type, chromePath }) {
   const edited = parseSource(format, JSON.stringify(copy), { type });
   const facts = g => JSON.stringify({ nodes: g.nodes.map(n => [n.id, n.label]), edges: g.edges.map(e => [e.from, e.to, e.label]) });
   requireValue(facts(expected) === facts(edited), 'Editing unexpectedly changed native topology');
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-quality-edit-'));
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-quality-edit-'));
   try {
     const artifact = path.join(temp, 'edited.html'), input = path.join(temp, 'source.json');
     copy.meta = { ...copy.meta, output: 'edited.html' };
     fs.writeFileSync(input, JSON.stringify(copy));
-    const render = spawnSync(process.execPath, [path.join(root, 'archify/bin/archify.mjs'), 'render', type || data.diagram_type, input, artifact], { cwd: temp, encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024 });
-    if (render.status !== 0 || !fs.existsSync(artifact)) return { status: 'verified', passed: false, method: 'archify-reload-rename-render', unknownReasons: ['Edited source did not render'] };
+    const render = spawnSync(process.execPath, [path.join(root, 'blueprint-lens/bin/blueprint-lens.mjs'), 'render', type || data.diagram_type, input, artifact], { cwd: temp, encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024 });
+    if (render.status !== 0 || !fs.existsSync(artifact)) return { status: 'verified', passed: false, method: 'blueprint-lens-reload-rename-render', unknownReasons: ['Edited source did not render'] };
     const observation = await observeArtifact({ artifactPath: artifact, graph: edited, chromePath });
     const preserved = evaluateSemantics({ nodes: edited.nodes.map(({ id, label }) => ({ id, label })), edges: edited.edges.map(({ from, to, label }) => ({ from, to, label })) }, edited, observation);
-    return { status: preserved.status, passed: preserved.status === 'verified' && preserved.passed, method: 'archify-reload-rename-render', editedNode: changed.id, unknownReasons: observation.unknownReasons };
+    return { status: preserved.status, passed: preserved.status === 'verified' && preserved.passed, method: 'blueprint-lens-reload-rename-render', editedNode: changed.id, unknownReasons: observation.unknownReasons };
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
 }
 

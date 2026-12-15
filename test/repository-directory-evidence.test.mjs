@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import test from 'node:test';
-import { verifyRepositoryEvidence } from '../archify/renderers/shared/repository-evidence.mjs';
+import { verifyRepositoryEvidence } from '../blueprint-lens/renderers/shared/repository-evidence.mjs';
 import { fixture, run, git, cli, evidencePayload } from './helpers/repository-evidence-fixture.mjs';
 
 test('directory references verify the pinned tree and link to folders without claiming descendant or line evidence', () => {
@@ -29,12 +29,12 @@ test('directory references verify the pinned tree and link to folders without cl
   assert.deepEqual(pinned.nodes[data.diagram.components[0].id][0], { path: 'src', kind: 'directory', label: 'Source directory' }, 'the pinned Git tree is independent of the working directory');
   fs.mkdirSync(path.join(data.root, 'untracked'));
   data.diagram.components[0].sources = [{ path: 'untracked' }];
-  assert.throws(() => verifyRepositoryEvidence('architecture', data.diagram, data.root), error => error.archifyDiagnostics.some(d => d.code === 'repository-evidence/file-missing'));
+  assert.throws(() => verifyRepositoryEvidence('architecture', data.diagram, data.root), error => error.blueprintLensDiagnostics.some(d => d.code === 'repository-evidence/file-missing'));
   data.diagram.components[0].sources = [{ path: 'src', line: 1 }];
-  assert.throws(() => verifyRepositoryEvidence('architecture', data.diagram, data.root), error => error.archifyDiagnostics.some(d => d.code === 'repository-evidence/directory-line'));
+  assert.throws(() => verifyRepositoryEvidence('architecture', data.diagram, data.root), error => error.blueprintLensDiagnostics.some(d => d.code === 'repository-evidence/directory-line'));
   for (const sourcePath of ['src/../src', 'src//router.js', '.git/config', '../src', 'src/./router.js']) {
     data.diagram.components[0].sources = [{ path: sourcePath }];
-    assert.throws(() => verifyRepositoryEvidence('architecture', data.diagram, data.root), error => error.archifyDiagnostics.some(d => d.code === 'repository-evidence/path-escape'));
+    assert.throws(() => verifyRepositoryEvidence('architecture', data.diagram, data.root), error => error.blueprintLensDiagnostics.some(d => d.code === 'repository-evidence/path-escape'));
   }
 });
 

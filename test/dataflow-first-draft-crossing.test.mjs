@@ -6,16 +6,16 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { checkRenderOutputHtml } from '../archify/scripts/check-render-output.mjs';
-import { compileDataflow } from '../archify/renderers/dataflow/dataflow-compiler.mjs';
-import { prepareDiagramBrandMarks } from '../archify/renderers/shared/brand-marks.mjs';
-import { collectAmbiguousCorridors, properSegmentIntersection } from '../archify/renderers/shared/geometry.mjs';
+import { checkRenderOutputHtml } from '../blueprint-lens/scripts/check-render-output.mjs';
+import { compileDataflow } from '../blueprint-lens/renderers/dataflow/dataflow-compiler.mjs';
+import { prepareDiagramBrandMarks } from '../blueprint-lens/renderers/shared/brand-marks.mjs';
+import { collectAmbiguousCorridors, properSegmentIntersection } from '../blueprint-lens/renderers/shared/geometry.mjs';
 import { failedDiagnostic, renderedArrowheadMasks, showcase } from './helpers/showcase-validation.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
 const renderer = path.join(skillRoot, 'renderers', 'dataflow', 'render-dataflow.mjs');
-const cli = path.join(skillRoot, 'bin', 'archify.mjs');
+const cli = path.join(skillRoot, 'bin', 'blueprint-lens.mjs');
 const fixture = path.join(__dirname, 'fixtures', 'dataflow-first-draft', 'ml-features.dataflow.json');
 
 test('Dataflow brand width repairs do not put an arrowhead under a label', async t => {
@@ -38,7 +38,7 @@ test('Dataflow brand width repairs do not put an arrowhead under a label', async
   const offset = { ...diagram, flows: [{ ...flow, labelDx: 28, labelDy: 15 }] };
   await prepareDiagramBrandMarks('dataflow', offset);
   assert.throws(() => compileDataflow({ dataflow: offset, qualityProfile: 'showcase', verifyRenderedSvg: () => true }), error => {
-    assert.deepEqual(error.archifyDiagnostics?.find(({ code }) => code === 'layout/brand-top-rail')?.supportedFixes, []);
+    assert.deepEqual(error.blueprintLensDiagnostics?.find(({ code }) => code === 'layout/brand-top-rail')?.supportedFixes, []);
     return true;
   });
 
@@ -78,7 +78,7 @@ async function dataflowArrowheadMasks(diagram) {
 }
 
 function render(diagram, env = process.env) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-dataflow-first-draft-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-dataflow-first-draft-'));
   const input = path.join(directory, 'candidate.json');
   const output = path.join(directory, 'candidate.html');
   fs.writeFileSync(input, JSON.stringify(diagram));
@@ -125,7 +125,7 @@ for (const [name, pin] of [['without a crossing', {}], ['with a source side pin'
   test(`a stage-skipping flow remains readable ${name}`, t => {
     const diagram = JSON.parse(fs.readFileSync(fixture, 'utf8'));
     Object.assign(diagram.flows.find(flow => flow.from === 'store' && flow.to === 'serve'), pin);
-    const env = { ...process.env, ARCHIFY_QUALITY_PROFILE: 'showcase' };
+    const env = { ...process.env, BLUEPRINT_LENS_QUALITY_PROFILE: 'showcase' };
     const result = render(diagram, env);
     t.after(() => fs.rmSync(path.dirname(result.input), { recursive: true, force: true }));
     assert.equal(result.status, 0, result.stdout + result.stderr);
@@ -765,7 +765,7 @@ test('a Dataflow row repair keeps a pinned label beside its flow', t => {
 });
 
 test('CLI validate, deliver and finalize retain the overlap receipt for 540 co-located Dataflow nodes', t => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-dataflow-dense-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-dataflow-dense-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const input = path.join(directory, 'candidate.json');
   const nodes = Array.from({ length: 540 }, (_, index) => ({

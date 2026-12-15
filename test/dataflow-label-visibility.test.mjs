@@ -5,19 +5,19 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { labelPoint, rectsOverlap, segmentRectClearanceWithin } from '../archify/renderers/shared/geometry.mjs';
+import { labelPoint, rectsOverlap, segmentRectClearanceWithin } from '../blueprint-lens/renderers/shared/geometry.mjs';
 
-const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/dataflow-label-visibility.json', import.meta.url)));
 function render(t, diagram) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-dataflow-label-visibility-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-dataflow-label-visibility-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const input = path.join(directory, 'source.json');
   const output = path.join(directory, 'diagram.html');
   const source = JSON.stringify(diagram);
   fs.writeFileSync(input, source);
-  const env = { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' };
-  delete env.ARCHIFY_QUALITY_PROFILE;
+  const env = { ...process.env, BLUEPRINT_LENS_UPDATE_CHECK_DISABLED: '1' };
+  delete env.BLUEPRINT_LENS_QUALITY_PROFILE;
   const result = spawnSync(process.execPath, [cli, 'render', 'dataflow', input, output], { encoding: 'utf8', env });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.equal(fs.readFileSync(input, 'utf8'), source);

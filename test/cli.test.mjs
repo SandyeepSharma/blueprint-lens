@@ -47,24 +47,24 @@ function copyInstalledSkill(target, sourceRoot = skillRoot) {
 test('cli: help lists commands and diagram types', () => {
   const result = run(['--help']);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /archify render <type>/);
-  assert.match(result.stdout, /archify compare architecture <base\.json> <head\.json>/);
-  assert.match(result.stdout, /archify deliver <type>/);
-  assert.match(result.stdout, /archify finalize <type>/);
-  assert.match(result.stdout, /archify preview <type>/);
-  assert.match(result.stdout, /archify browser-check <output\.html>/);
-  assert.match(result.stdout, /archify visual-check <output\.html>/);
+  assert.match(result.stdout, /blueprint-lens render <type>/);
+  assert.match(result.stdout, /blueprint-lens compare architecture <base\.json> <head\.json>/);
+  assert.match(result.stdout, /blueprint-lens deliver <type>/);
+  assert.match(result.stdout, /blueprint-lens finalize <type>/);
+  assert.match(result.stdout, /blueprint-lens preview <type>/);
+  assert.match(result.stdout, /blueprint-lens browser-check <output\.html>/);
+  assert.match(result.stdout, /blueprint-lens visual-check <output\.html>/);
   assert.match(result.stdout, /--open/);
-  assert.match(result.stdout, /archify validate <type> <input\.json> .*\[--repo-root path\]/);
+  assert.match(result.stdout, /blueprint-lens validate <type> <input\.json> .*\[--repo-root path\]/);
   assert.doesNotMatch(result.stdout, /architecture only/);
-  assert.match(result.stdout, /archify guide \[scenario or question\]/);
-  assert.match(result.stdout, /archify doctor/);
-  assert.match(result.stdout, /archify demo \[output-directory\]/);
+  assert.match(result.stdout, /blueprint-lens guide \[scenario or question\]/);
+  assert.match(result.stdout, /blueprint-lens doctor/);
+  assert.match(result.stdout, /blueprint-lens demo \[output-directory\]/);
   assert.match(result.stdout, /architecture, workflow, sequence, dataflow, lifecycle/);
 });
 
 test('cli: sole subcommand --help returns canonical usage without operations', (t) => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-cli-help-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-cli-help-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const global = run(['--help'], { cwd: scratch });
   assert.equal(global.status, 0, global.stderr);
@@ -121,17 +121,17 @@ test('cli: doctor reports a complete installation is ready', () => {
   assert.match(result.stdout, /\[ok\] architecture renderer, schema, and example/);
   assert.match(result.stdout, /\[ok\] lifecycle renderer, schema, and example/);
   assert.match(result.stdout, /\[ok\] Story runtime and playback assets/);
-  assert.match(result.stdout, /Archify is ready\./);
+  assert.match(result.stdout, /Blueprint Lens is ready\./);
 });
 
 test('cli: doctor detects a missing Story container runtime', () => {
   const installedRoot = path.join(tmp, 'missing-story-container');
   copyInstalledSkill(installedRoot);
   fs.unlinkSync(path.join(installedRoot, 'story/story-container.js'));
-  const result = spawnSync(process.execPath, [path.join(installedRoot, 'bin/archify.mjs'), 'doctor'], { cwd: installedRoot, encoding: 'utf8' });
+  const result = spawnSync(process.execPath, [path.join(installedRoot, 'bin/blueprint-lens.mjs'), 'doctor'], { cwd: installedRoot, encoding: 'utf8' });
   assert.equal(result.status, 1);
   assert.match(result.stdout, /\[missing\] Story runtime and playback assets/);
-  assert.match(result.stderr, /Archify is not ready: 1 required file missing\./);
+  assert.match(result.stderr, /Blueprint Lens is not ready: 1 required file missing\./);
 });
 
 test('cli: doctor detects each missing visual-check runtime module exactly once', () => {
@@ -144,7 +144,7 @@ test('cli: doctor detects each missing visual-check runtime module exactly once'
   for (const { name } of modules) {
     const file = path.join(bin, name);
     fs.renameSync(file, `${file}.saved`);
-    const result = spawnSync(process.execPath, [path.join(bin, 'archify.mjs'), 'doctor'], { cwd: installedRoot, encoding: 'utf8' });
+    const result = spawnSync(process.execPath, [path.join(bin, 'blueprint-lens.mjs'), 'doctor'], { cwd: installedRoot, encoding: 'utf8' });
     assert.equal(result.status, 1, name);
     assert.match(result.stdout, /\[missing\] Visual-check runtime/, name);
     assert.match(result.stderr, /1 required file missing\./, name);
@@ -156,9 +156,9 @@ test('cli: doctor identifies an incomplete installation', () => {
   const incompleteRoot = path.join(tmp, 'incomplete-skill');
   const incompleteBin = path.join(incompleteRoot, 'bin');
   fs.mkdirSync(incompleteBin, { recursive: true });
-  fs.copyFileSync(cli, path.join(incompleteBin, 'archify.mjs'));
+  fs.copyFileSync(cli, path.join(incompleteBin, 'blueprint-lens.mjs'));
 
-  const result = spawnSync(process.execPath, [path.join(incompleteBin, 'archify.mjs'), 'doctor'], {
+  const result = spawnSync(process.execPath, [path.join(incompleteBin, 'blueprint-lens.mjs'), 'doctor'], {
     cwd: incompleteRoot,
     encoding: 'utf8',
   });
@@ -168,14 +168,14 @@ test('cli: doctor identifies an incomplete installation', () => {
   assert.match(result.stdout, /\[missing\] Core template/);
   assert.match(result.stdout, /\[missing\] Scenario recipe guide/);
   assert.match(result.stdout, /\[missing\] workflow renderer, schema, and example/);
-  assert.match(result.stderr, /Archify is not ready: \d+ required files? missing\./);
+  assert.match(result.stderr, /Blueprint Lens is not ready: \d+ required files? missing\./);
 });
 
 test('cli: doctor detects a missing CLI dependency', () => {
   const installedRoot = path.join(tmp, 'missing-cli-dependency');
   copyInstalledSkill(installedRoot);
   fs.unlinkSync(path.join(installedRoot, 'bin/cli/staging.mjs'));
-  const result = spawnSync(process.execPath, [path.join(installedRoot, 'bin/archify.mjs'), 'doctor'], {
+  const result = spawnSync(process.execPath, [path.join(installedRoot, 'bin/blueprint-lens.mjs'), 'doctor'], {
     cwd: installedRoot,
     encoding: 'utf8',
   });
@@ -183,23 +183,23 @@ test('cli: doctor detects a missing CLI dependency', () => {
   assert.equal(result.status, 1);
   assert.match(result.stdout, /\[missing\] CLI command modules .*staging\.mjs/);
   assert.match(result.stdout, /\[ok\] Core template/);
-  assert.match(result.stderr, /Archify is not ready: 1 required file missing\./);
+  assert.match(result.stderr, /Blueprint Lens is not ready: 1 required file missing\./);
 });
 
 test('cli: non-doctor commands report a clear reinstall hint when CLI modules are missing', () => {
   const incompleteRoot = path.join(tmp, 'incomplete-skill-non-doctor');
   const incompleteBin = path.join(incompleteRoot, 'bin');
   fs.mkdirSync(incompleteBin, { recursive: true });
-  fs.copyFileSync(cli, path.join(incompleteBin, 'archify.mjs'));
+  fs.copyFileSync(cli, path.join(incompleteBin, 'blueprint-lens.mjs'));
 
-  const result = spawnSync(process.execPath, [path.join(incompleteBin, 'archify.mjs'), '--help'], {
+  const result = spawnSync(process.execPath, [path.join(incompleteBin, 'blueprint-lens.mjs'), '--help'], {
     cwd: incompleteRoot,
     encoding: 'utf8',
   });
 
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /Archify installation is incomplete: missing CLI command modules/);
-  assert.match(result.stderr, /reinstall Archify/);
+  assert.match(result.stderr, /Blueprint Lens installation is incomplete: missing CLI command modules/);
+  assert.match(result.stderr, /reinstall Blueprint Lens/);
   assert.doesNotMatch(result.stderr, /ERR_MODULE_NOT_FOUND\n\s+at /);
 });
 
@@ -208,21 +208,21 @@ test('cli: doctor rejects a corrupt standalone validator', () => {
   copyInstalledSkill(corruptRoot);
   fs.writeFileSync(path.join(corruptRoot, 'renderers/shared/generated-validators.mjs'), 'export const workflow = ;\n');
 
-  const result = spawnSync(process.execPath, [path.join(corruptRoot, 'bin/archify.mjs'), 'doctor'], {
+  const result = spawnSync(process.execPath, [path.join(corruptRoot, 'bin/blueprint-lens.mjs'), 'doctor'], {
     cwd: corruptRoot,
     encoding: 'utf8',
   });
 
   assert.equal(result.status, 1);
   assert.match(result.stdout, /\[invalid\] Standalone schema validators/);
-  assert.match(result.stderr, /Archify is not ready: 1 runtime check failed\./);
+  assert.match(result.stderr, /Blueprint Lens is not ready: 1 runtime check failed\./);
 });
 
 test('cli: examples renders from an installed skill', () => {
   const installedRoot = path.join(tmp, 'installed-skill');
   copyInstalledSkill(installedRoot);
 
-  const result = spawnSync(process.execPath, [path.join(installedRoot, 'bin/archify.mjs'), 'examples'], {
+  const result = spawnSync(process.execPath, [path.join(installedRoot, 'bin/blueprint-lens.mjs'), 'examples'], {
     cwd: installedRoot,
     encoding: 'utf8',
   });
@@ -257,7 +257,7 @@ test('cli: guide lists all scenario recipes by diagram type', () => {
   const result = run(['guide']);
 
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /Archify scenario recipes \(17\)/);
+  assert.match(result.stdout, /Blueprint Lens scenario recipes \(17\)/);
   for (const type of ['architecture', 'workflow', 'sequence', 'dataflow', 'lifecycle', 'erd', 'class', 'tree', 'timeline', 'waterfall']) {
     assert.match(result.stdout, new RegExp(`\\[${type}\\]`));
   }
@@ -288,7 +288,7 @@ test('cli: guide detects Chinese and explains the recommendation boundary', () =
 test('cli: guide works from an installed skill without node_modules', () => {
   const installedRoot = path.join(tmp, 'installed-guide-skill');
   copyInstalledSkill(installedRoot);
-  const installedCli = path.join(installedRoot, 'bin/archify.mjs');
+  const installedCli = path.join(installedRoot, 'bin/blueprint-lens.mjs');
 
   const result = spawnSync(process.execPath, [installedCli, 'guide', 'incident-runbook', '--json'], {
     cwd: installedRoot,
@@ -333,7 +333,7 @@ test('cli: guide prints localized repair advice, including an explicit language 
 
 test('cli: demo creates a ready-to-open diagram in a chosen directory', () => {
   const outputDirectory = path.join(tmp, 'my-demo');
-  const output = path.join(outputDirectory, 'archify-demo.html');
+  const output = path.join(outputDirectory, 'blueprint-lens-demo.html');
   const result = run(['demo', outputDirectory]);
 
   assert.equal(result.status, 0, result.stderr);
@@ -341,7 +341,7 @@ test('cli: demo creates a ready-to-open diagram in a chosen directory', () => {
   assert.match(fs.readFileSync(output, 'utf8'), /Sample Web App Diagram/);
   assert.match(result.stdout, new RegExp(`Demo ready: ${output.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
   assert.match(result.stdout, /Next: open the HTML in your browser/);
-  assert.match(result.stdout, /archify render architecture/);
+  assert.match(result.stdout, /blueprint-lens render architecture/);
 });
 
 test('cli: demo defaults to the current directory', () => {
@@ -350,7 +350,7 @@ test('cli: demo defaults to the current directory', () => {
   const result = run(['demo'], { cwd: workingDirectory });
 
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(fs.existsSync(path.join(workingDirectory, 'archify-demo.html')), true);
+  assert.equal(fs.existsSync(path.join(workingDirectory, 'blueprint-lens-demo.html')), true);
 });
 
 test('cli: demo rejects a mistyped option without creating an output directory', () => {
@@ -378,7 +378,7 @@ test('cli: visual-check returns a skipped receipt with exit 2 when Chrome is una
   fs.writeFileSync(out, '<!doctype html><html><body>delivered</body></html>');
   const missingChrome = path.join(tmp, 'missing-chrome');
   const result = run(['visual-check', out, '--json'], {
-    env: { ...process.env, ARCHIFY_CHROME: missingChrome },
+    env: { ...process.env, BLUEPRINT_LENS_CHROME: missingChrome },
   });
 
   assert.equal(result.status, 2, result.stderr || result.stdout);
@@ -395,7 +395,7 @@ test('cli: browser-check returns deterministic evidence without requesting perce
   fs.writeFileSync(out, '<!doctype html><html><body>delivered</body></html>');
   const missingChrome = path.join(tmp, 'missing-browser-check-chrome');
   const result = run(['browser-check', out, '--json'], {
-    env: { ...process.env, ARCHIFY_CHROME: missingChrome },
+    env: { ...process.env, BLUEPRINT_LENS_CHROME: missingChrome },
   });
 
   assert.equal(result.status, 2, result.stderr || result.stdout);
@@ -418,7 +418,7 @@ test('cli: finalize emits one compact receipt and keeps complete stage evidence 
   const result = run([
     'finalize', 'architecture', input, out,
     '--quality', 'showcase', '--json', '--out-dir', outDir,
-  ], { env: { ...process.env, ARCHIFY_CHROME: missingChrome } });
+  ], { env: { ...process.env, BLUEPRINT_LENS_CHROME: missingChrome } });
 
   assert.equal(result.status, 2, result.stderr || result.stdout);
   assert.equal(result.stdout.trim().split('\n').length, 1, 'agent stdout stays compact');
@@ -446,7 +446,7 @@ test('cli: visual-check summary preserves skipped and failed evidence without cl
   fs.writeFileSync(out, '<!doctype html><html><body>delivered</body></html>');
   const outDir = path.join(tmp, 'visual-summary-evidence');
   const result = run(['visual-check', out, '--summary', '--out-dir', outDir], {
-    env: { ...process.env, ARCHIFY_CHROME: path.join(tmp, 'summary-missing-chrome') },
+    env: { ...process.env, BLUEPRINT_LENS_CHROME: path.join(tmp, 'summary-missing-chrome') },
   });
   assert.equal(result.status, 2, result.stderr || result.stdout);
   assert.equal(result.stdout.trim().split('\n').length, 1);
@@ -476,7 +476,7 @@ test('cli: visual-check --out-dir writes the receipt into that directory, not be
   const missingChrome = path.join(tmp, 'missing-chrome-outdir');
   const outDir = path.join(tmp, 'visual-check-outdir-evidence');
   const result = run(['visual-check', out, '--json', '--out-dir', outDir], {
-    env: { ...process.env, ARCHIFY_CHROME: missingChrome },
+    env: { ...process.env, BLUEPRINT_LENS_CHROME: missingChrome },
   });
 
   assert.equal(result.status, 2, result.stderr || result.stdout);
@@ -520,7 +520,7 @@ test('cli: visual-check rejects an invalid raw --out-dir before filesystem mutat
     'visual-check', out, '--json', '--out-dir', invalidOutDir,
   ], {
     cwd: workingDirectory,
-    env: { ...process.env, ARCHIFY_CHROME: missingChrome },
+    env: { ...process.env, BLUEPRINT_LENS_CHROME: missingChrome },
   });
 
   assert.equal(result.status, 1, result.stderr || result.stdout);
@@ -551,7 +551,7 @@ test('cli: visual-check describes human output as automated browser evidence, no
   fs.writeFileSync(out, '<!doctype html><html><body>delivered</body></html>');
   const missingChrome = path.join(tmp, 'missing-browser-evidence-chrome');
   const result = run(['visual-check', out], {
-    env: { ...process.env, ARCHIFY_CHROME: missingChrome },
+    env: { ...process.env, BLUEPRINT_LENS_CHROME: missingChrome },
   });
 
   assert.equal(result.status, 2, result.stderr || result.stdout);
@@ -666,7 +666,7 @@ test('cli: deliver failure never invokes the optional opener', {
 test('cli: a missing optional opener module preserves verified delivery with a fallback receipt', () => {
   const installedRoot = path.join(tmp, 'missing-open-module-skill');
   copyInstalledSkill(installedRoot);
-  const installedCli = path.join(installedRoot, 'bin/archify.mjs');
+  const installedCli = path.join(installedRoot, 'bin/blueprint-lens.mjs');
   fs.rmSync(path.join(installedRoot, 'bin/open-artifact.mjs'));
   const input = path.join(installedRoot, 'examples/agent-tool-call.workflow.json');
   const out = path.join(tmp, 'missing-open-module-delivery.html');
@@ -707,7 +707,7 @@ test('cli: deliver preserves the renderer default output contract', () => {
 test('cli: deliver works from an installed skill without node_modules', () => {
   const installedRoot = path.join(tmp, 'installed-deliver-skill');
   copyInstalledSkill(installedRoot);
-  const installedCli = path.join(installedRoot, 'bin/archify.mjs');
+  const installedCli = path.join(installedRoot, 'bin/blueprint-lens.mjs');
   const cases = [
     ['architecture-boundaries', 'architecture', 'production-deployment.architecture.json'],
     ['architecture-issue-110', 'architecture', 'brand-aware-delivery.architecture.json'],
@@ -754,7 +754,7 @@ test('cli: deliver XML guard parses markup instead of scanning attribute-like te
 test('cli: preview runs from an installed skill without node_modules and exits cleanly', { timeout: 30000 }, async (t) => {
   const installedRoot = path.join(tmp, 'installed-preview-skill');
   copyInstalledSkill(installedRoot);
-  const installedCli = path.join(installedRoot, 'bin/archify.mjs');
+  const installedCli = path.join(installedRoot, 'bin/blueprint-lens.mjs');
   const input = path.join(installedRoot, 'examples/web-app.architecture.json');
   const output = path.join(tmp, 'installed-preview.html');
   // Windows child.kill() terminates immediately, bypassing the signal handler.
@@ -803,7 +803,7 @@ test('cli: preview runs from an installed skill without node_modules and exits c
     assert.deepEqual(exit, { code: 0, signal: null });
     assert.match(stdout, /stopping preview/);
     await assert.rejects(fetch(previewUrl));
-    assert.deepEqual(fs.readdirSync(path.dirname(output)).filter((name) => name.startsWith('.archify-preview-')), []);
+    assert.deepEqual(fs.readdirSync(path.dirname(output)).filter((name) => name.startsWith('.blueprint-lens-preview-')), []);
   } finally {
     t.signal.removeEventListener('abort', forceStop);
     forceStop();
@@ -814,7 +814,7 @@ test('cli: preview runs from an installed skill without node_modules and exits c
 test('cli: deliver preserves the previous artifact when the final check fails', () => {
   const installedRoot = path.join(tmp, 'broken-deliver-skill');
   copyInstalledSkill(installedRoot);
-  const installedCli = path.join(installedRoot, 'bin/archify.mjs');
+  const installedCli = path.join(installedRoot, 'bin/blueprint-lens.mjs');
   const templatePath = path.join(installedRoot, 'assets/template.html');
   const template = fs.readFileSync(templatePath, 'utf8');
   fs.writeFileSync(templatePath, template.replace('</body>', '<svg aria-label="accidental second svg"></svg>\n</body>'));
@@ -839,7 +839,7 @@ test('cli: deliver preserves the previous artifact when the final check fails', 
   assert.equal(failure.checker.checks.find((entry) => entry.name === 'single_svg').ok, false);
   assert.equal(fs.readFileSync(out, 'utf8'), trustedPriorArtifact);
   assert.deepEqual(
-    fs.readdirSync(path.dirname(out)).filter((name) => name.includes('.archify-delivery-')),
+    fs.readdirSync(path.dirname(out)).filter((name) => name.includes('.blueprint-lens-delivery-')),
     [],
   );
 
@@ -865,7 +865,7 @@ test('cli: deliver reports an output-limit failure distinctly and preserves the 
   fs.writeFileSync(out, trustedPriorArtifact);
 
   const result = run(['deliver', 'architecture', input, out, '--json'], {
-    env: { ...process.env, ARCHIFY_CHECK_MAX_BUFFER: '1024' },
+    env: { ...process.env, BLUEPRINT_LENS_CHECK_MAX_BUFFER: '1024' },
   });
 
   assert.equal(result.status, 1);
@@ -878,13 +878,13 @@ test('cli: deliver reports an output-limit failure distinctly and preserves the 
   assert.equal(failure.diagnostics[0].evidence.systemCode, 'ENOBUFS');
   assert.equal(failure.diagnostics[0].evidence.limitBytes, 1024);
   assert.ok(failure.diagnostics[0].evidence.receivedBytes >= 1024);
-  assert.ok(failure.diagnostics[0].supportedFixes.some((fix) => fix.includes('ARCHIFY_CHECK_MAX_BUFFER')));
+  assert.ok(failure.diagnostics[0].supportedFixes.some((fix) => fix.includes('BLUEPRINT_LENS_CHECK_MAX_BUFFER')));
   assert.equal(fs.readFileSync(out, 'utf8'), trustedPriorArtifact);
   const provenance = JSON.parse(fs.readFileSync(deliveryProvenancePath(out), 'utf8'));
   assert.equal(provenance.status, 'failed');
   assert.equal(provenance.stage, 'check');
   assert.deepEqual(
-    fs.readdirSync(path.dirname(out)).filter((name) => name.includes('.archify-delivery-')),
+    fs.readdirSync(path.dirname(out)).filter((name) => name.includes('.blueprint-lens-delivery-')),
     [],
   );
 });
@@ -898,13 +898,13 @@ test('cli: deliver records the output-limit failure before it releases the deliv
   // The failure receipt must be recorded before the delivery releases its
   // staging. Both steps are observable from the CLI process: the receipt is
   // published as the `.delivery.json` sidecar (linked into place), and the
-  // staging directory is retired through an `.archify-staging-remove-` quarantine.
+  // staging directory is retired through an `.blueprint-lens-staging-remove-` quarantine.
   const orderLog = path.join(tmp, 'output-limit-order.log');
   const probe = path.join(tmp, 'output-limit-order-probe.mjs');
   fs.writeFileSync(
     probe,
     `import fs from 'node:fs';
-const log = process.env.ARCHIFY_ORDER_LOG;
+const log = process.env.BLUEPRINT_LENS_ORDER_LOG;
 // Instrumentation must never change CLI behavior, so a log write failure is ignored.
 const note = (event) => { try { if (log) fs.appendFileSync(log, event + '\\n'); } catch {} };
 const publishesReceipt = (to) => typeof to === 'string' && to.endsWith('.delivery.json');
@@ -916,7 +916,7 @@ fs.linkSync = function (from, to) {
 const renameSync = fs.renameSync;
 fs.renameSync = function (from, to) {
   if (publishesReceipt(to)) note('record-failure');
-  if (typeof to === 'string' && to.includes('.archify-staging-remove-')) {
+  if (typeof to === 'string' && to.includes('.blueprint-lens-staging-remove-')) {
     const retired = String(from).split(/[\\\\/]/).pop();
     note('release-staging:' + retired);
   }
@@ -928,7 +928,7 @@ fs.renameSync = function (from, to) {
   const nodeOptions = `${process.env.NODE_OPTIONS ? `${process.env.NODE_OPTIONS} ` : ''}--import=${pathToFileURL(probe).href}`;
 
   const result = run(['deliver', 'architecture', input, out, '--json'], {
-    env: { ...process.env, ARCHIFY_CHECK_MAX_BUFFER: '1024', ARCHIFY_ORDER_LOG: orderLog, NODE_OPTIONS: nodeOptions },
+    env: { ...process.env, BLUEPRINT_LENS_CHECK_MAX_BUFFER: '1024', BLUEPRINT_LENS_ORDER_LOG: orderLog, NODE_OPTIONS: nodeOptions },
   });
 
   assert.equal(result.status, 1);
@@ -938,8 +938,8 @@ fs.renameSync = function (from, to) {
   const order = fs.readFileSync(orderLog, 'utf8').trim().split('\n').filter(Boolean);
   const recorded = order.indexOf('record-failure');
   // The delivery staging basename is its mkdtemp name; matching that shape keeps
-  // sibling stagings and `.archify-delivery-lock.json` from colliding with it.
-  const deliveryStaging = /^release-staging:\.archify-delivery-[A-Za-z0-9]{6}$/;
+  // sibling stagings and `.blueprint-lens-delivery-lock.json` from colliding with it.
+  const deliveryStaging = /^release-staging:\.blueprint-lens-delivery-[A-Za-z0-9]{6}$/;
   const released = order.findIndex((event) => deliveryStaging.test(event));
   assert.notEqual(recorded, -1, `the failure receipt was not recorded (${order.join(' -> ') || 'no events'})`);
   assert.notEqual(released, -1, `the delivery staging directory was not released (${order.join(' -> ') || 'no events'})`);
@@ -952,7 +952,7 @@ fs.renameSync = function (from, to) {
 test('cli: validate reports an output-limit failure with the same diagnostic', () => {
   const input = path.join(skillRoot, 'examples/web-app.architecture.json');
   const result = run(['validate', 'architecture', input, '--json'], {
-    env: { ...process.env, ARCHIFY_CHECK_MAX_BUFFER: '1024' },
+    env: { ...process.env, BLUEPRINT_LENS_CHECK_MAX_BUFFER: '1024' },
   });
 
   assert.equal(result.status, 1);
@@ -968,7 +968,7 @@ test('cli: migrate reports an output-limit failure with the same diagnostic', ()
   const source = path.join(__dirname, 'fixtures/v1-workflow-700x400.workflow.json');
   const destination = path.join(tmp, 'output-limit-migrated.workflow.json');
   const result = run(['migrate', 'workflow', source, destination, '--to-schema', '2', '--json'], {
-    env: { ...process.env, ARCHIFY_CHECK_MAX_BUFFER: '1024' },
+    env: { ...process.env, BLUEPRINT_LENS_CHECK_MAX_BUFFER: '1024' },
   });
 
   assert.equal(result.status, 1);
@@ -985,7 +985,7 @@ test('cli: compare reports an output-limit failure with the same diagnostic', ()
   const input = path.join(skillRoot, 'examples/web-app.architecture.json');
   const out = path.join(tmp, 'compare-output-limit.html');
   const result = run(['compare', 'architecture', input, input, out, '--json'], {
-    env: { ...process.env, ARCHIFY_CHECK_MAX_BUFFER: '1024' },
+    env: { ...process.env, BLUEPRINT_LENS_CHECK_MAX_BUFFER: '1024' },
   });
 
   assert.equal(result.status, 1);
@@ -1051,7 +1051,7 @@ childProcess.spawnSync = (executable, childArgs, options) => {
     return {
       status: 0,
       signal: null,
-      stdout: JSON.stringify({ contract: 'archify.renderer.failure.v1', diagnostics: [] }),
+      stdout: JSON.stringify({ contract: 'blueprint-lens.renderer.failure.v1', diagnostics: [] }),
       stderr: '',
       error: Object.assign(new Error('buffer exceeded'), { code: 'ENOBUFS' }),
     };
@@ -1094,7 +1094,7 @@ test('cli: check reports an output-limit failure with a classified receipt', () 
   assert.equal(rendered.status, 0, rendered.stderr);
 
   const result = run(['check', artifact], {
-    env: { ...process.env, ARCHIFY_CHECK_MAX_BUFFER: '1024' },
+    env: { ...process.env, BLUEPRINT_LENS_CHECK_MAX_BUFFER: '1024' },
   });
 
   assert.equal(result.status, 1);
@@ -1152,7 +1152,7 @@ require('node:module').syncBuiltinESMExports();
       const result = spawnSync(process.execPath, ['--require', preload, cli, ...args], {
         cwd: skillRoot,
         encoding: 'utf8',
-        env: { ...process.env, ARCHIFY_CHECK_MAX_BUFFER: '1024' },
+        env: { ...process.env, BLUEPRINT_LENS_CHECK_MAX_BUFFER: '1024' },
       });
       const witness = JSON.parse(fs.readFileSync(log, 'utf8').trim().split('\n')[0]);
       assert.equal(witness.status, 0);
@@ -1177,9 +1177,9 @@ test('cli: finalize captures a near-limit check receipt with provenance after de
   fs.writeFileSync(input, JSON.stringify(bipartiteArchitectureSpec(10)));
   const out = path.join(tmp, 'near-limit-finalize.html');
   // The same receipt also verifies default delivery against Node's implicit
-  // 1 MiB limit. Scrub the override so this setup exercises Archify's default.
+  // 1 MiB limit. Scrub the override so this setup exercises Blueprint Lens's default.
   const setupEnv = { ...process.env };
-  delete setupEnv.ARCHIFY_CHECK_MAX_BUFFER;
+  delete setupEnv.BLUEPRINT_LENS_CHECK_MAX_BUFFER;
   const delivered = run(['deliver', 'architecture', input, out, '--json'], { env: setupEnv });
   assert.equal(delivered.status, 0, delivered.stderr);
   const delivery = JSON.parse(delivered.stdout);
@@ -1217,8 +1217,8 @@ test('cli: finalize captures a near-limit check receipt with provenance after de
   ], {
     env: {
       ...process.env,
-      ARCHIFY_CHECK_MAX_BUFFER: String(knob),
-      ARCHIFY_CHROME: missingChrome,
+      BLUEPRINT_LENS_CHECK_MAX_BUFFER: String(knob),
+      BLUEPRINT_LENS_CHROME: missingChrome,
     },
   });
 
@@ -1296,7 +1296,7 @@ childProcess.spawnSync = (executable, args, options) => {
   const result = original(executable, args, options);
   if (result.status === 0 && String(args[0]).endsWith('check-render-output.mjs')) {
     const receipt = JSON.parse(result.stdout);
-    mutations.get(process.env.ARCHIFY_TEST_CHECKER_MUTATION)(receipt);
+    mutations.get(process.env.BLUEPRINT_LENS_TEST_CHECKER_MUTATION)(receipt);
     result.stdout = JSON.stringify(receipt);
   }
   return result;
@@ -1308,7 +1308,7 @@ await import(${JSON.stringify(pathToFileURL(cli).href)});
   const deliverWithMutation = (name, target = output) => spawnSync(process.execPath, [wrapper, target], {
     cwd: skillRoot,
     encoding: 'utf8',
-    env: { ...process.env, ARCHIFY_TEST_CHECKER_MUTATION: name },
+    env: { ...process.env, BLUEPRINT_LENS_TEST_CHECKER_MUTATION: name },
   });
   const artifactMismatches = [];
   const hasPendingJournal = () => fs.readdirSync(dir).some(file => file.endsWith('.delivery-pending.json'));
@@ -1881,7 +1881,7 @@ test('cli: validate JSON exposes only the primary v1 column-capacity diagnostic'
   }, null, 2)}\n`);
 
   const result = run(['validate', 'workflow', input, '--json'], {
-    env: { ...process.env, ARCHIFY_DIAGNOSTIC_FORMAT: 'json' },
+    env: { ...process.env, BLUEPRINT_LENS_DIAGNOSTIC_FORMAT: 'json' },
   });
 
   assert.equal(result.status, 1, result.stderr || result.stdout);
@@ -2043,7 +2043,7 @@ test('cli: validate --json --with-layout returns the verdict and the --layout-js
 test('cli: --with-layout is the only way to request a layout report through the CLI environment', () => {
   const input = path.join(skillRoot, 'examples/agent-tool-call.workflow.json');
   const callerReport = path.join(tmp, 'caller-layout-report.json');
-  const env = { ...process.env, ARCHIFY_LAYOUT_REPORT_PATH: callerReport };
+  const env = { ...process.env, BLUEPRINT_LENS_LAYOUT_REPORT_PATH: callerReport };
   const plain = run(['validate', 'workflow', input, '--json'], { env });
   assert.equal(plain.status, 0, plain.stderr || plain.stdout);
   assert.equal(JSON.parse(plain.stdout).layout, undefined);
@@ -2074,7 +2074,7 @@ const original = childProcess.spawnSync;
 childProcess.spawnSync = (executable, childArgs, options) => {
   fs.appendFileSync(${JSON.stringify(log)}, String(childArgs?.[0]) + '\\n');
   const result = original(executable, childArgs, options);
-  const reportPath = options?.env?.ARCHIFY_LAYOUT_REPORT_PATH;
+  const reportPath = options?.env?.BLUEPRINT_LENS_LAYOUT_REPORT_PATH;
   if (result.status === 0 && reportPath) {
     switch (process.env.LAYOUT_REPORT_FAULT) {
       case 'missing': fs.unlinkSync(reportPath); break;
@@ -2111,7 +2111,7 @@ await import(${JSON.stringify(pathToFileURL(cli).href)});
     assert.deepEqual(fs.readdirSync(validateTemp), [], `${fault}: validate must remove its working directory`);
   }
 
-  const gateEnv = { ...env, ARCHIFY_CHECK_MAX_BUFFER: '1024' };
+  const gateEnv = { ...env, BLUEPRINT_LENS_CHECK_MAX_BUFFER: '1024' };
   const plain = run(['validate', 'workflow', input, '--json'], { env: gateEnv });
   const combined = run(['validate', 'workflow', input, '--json', '--with-layout'], { env: gateEnv });
   assert.equal(plain.status, 1, plain.stderr || plain.stdout);
@@ -2375,7 +2375,7 @@ test('cli: inspect argument failures exit 2 with a clean, truthful diagnostic', 
 });
 
 test('cli: inspect emits architecture layout json', () => {
-  const input = path.resolve(skillRoot, '../examples/archify-repo-grid.architecture.json');
+  const input = path.resolve(skillRoot, '../examples/blueprint-lens-repo-grid.architecture.json');
   const result = run(['inspect', 'architecture', input]);
   assert.equal(result.status, 0, result.stderr);
   const parsed = JSON.parse(result.stdout);
@@ -2446,7 +2446,7 @@ test('cli: validate rejects an unknown type without leaking a temp directory', (
 test('render rejects a mistyped option instead of writing a file named after it', () => {
   const dir = fs.mkdtempSync(path.join(tmp, 'render-guard-'));
   const spec = path.join(dir, 'spec.json');
-  fs.copyFileSync(path.join(skillRoot, '../examples/archify-repo.architecture.json'), spec);
+  fs.copyFileSync(path.join(skillRoot, '../examples/blueprint-lens-repo.architecture.json'), spec);
 
   // Without the guard this wrote a 600KB file literally named `--json` and
   // never wrote out.html, exiting 0.
@@ -2460,7 +2460,7 @@ test('render rejects a mistyped option instead of writing a file named after it'
 test('render rejects an extra positional argument', () => {
   const dir = fs.mkdtempSync(path.join(tmp, 'render-arity-'));
   const spec = path.join(dir, 'spec.json');
-  fs.copyFileSync(path.join(skillRoot, '../examples/archify-repo.architecture.json'), spec);
+  fs.copyFileSync(path.join(skillRoot, '../examples/blueprint-lens-repo.architecture.json'), spec);
 
   const result = run(['render', 'architecture', spec, 'out.html', 'extra.html'], { cwd: dir });
 
@@ -2470,7 +2470,7 @@ test('render rejects an extra positional argument', () => {
 
 
 test('installed Skill copy excludes concurrent package-test markers and nested dependencies', () => {
-  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-copy-marker-'));
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-copy-marker-'));
   const source = path.join(out, 'source');
   const marker = '.package-negative-fixture.txt';
   const nested = path.join(source, 'modules', 'code-analysis', 'node_modules', 'example');

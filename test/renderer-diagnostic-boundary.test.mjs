@@ -8,8 +8,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const diagnostics = new URL('../archify/renderers/shared/diagnostics.mjs', import.meta.url).href;
-const cli = fileURLToPath(new URL('../archify/bin/archify.mjs', import.meta.url));
+const diagnostics = new URL('../blueprint-lens/renderers/shared/diagnostics.mjs', import.meta.url).href;
+const cli = fileURLToPath(new URL('../blueprint-lens/bin/blueprint-lens.mjs', import.meta.url));
 
 // A pipe holds 8KB on macOS and 64KB on Linux before it blocks. The large case
 // stays far above both so the receipt cannot leave the renderer in one write.
@@ -19,7 +19,7 @@ const LARGEST_COMMON_PIPE_BUFFER = 64 * 1024;
 const STALLED_READER_MS = 300;
 
 function crashingRenderer(t, count) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-diagnostic-boundary-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-diagnostic-boundary-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const script = path.join(dir, 'crash.mjs');
   fs.writeFileSync(script, [
@@ -50,7 +50,7 @@ function runCrashingRenderer(script) {
     // Mirror the CLI's renderer spawn contract: the machine-readable
     // diagnostic channel requires stderr to carry exactly the receipt, so
     // Node runtime warnings must not precede it.
-    env: { ...process.env, ARCHIFY_DIAGNOSTIC_FORMAT: 'json', NODE_NO_WARNINGS: '1' },
+    env: { ...process.env, BLUEPRINT_LENS_DIAGNOSTIC_FORMAT: 'json', NODE_NO_WARNINGS: '1' },
     maxBuffer: 64 * 1024 * 1024,
   });
 }
@@ -77,7 +77,7 @@ test('the renderer boundary delivers a receipt larger than the pipe buffer', t =
 test('the renderer boundary waits for a stalled reader instead of truncating', async t => {
   const script = crashingRenderer(t, LARGE_DIAGNOSTIC_COUNT);
   const child = spawn(process.execPath, [script], {
-    env: { ...process.env, ARCHIFY_DIAGNOSTIC_FORMAT: 'json', NODE_NO_WARNINGS: '1' },
+    env: { ...process.env, BLUEPRINT_LENS_DIAGNOSTIC_FORMAT: 'json', NODE_NO_WARNINGS: '1' },
     stdio: ['ignore', 'ignore', 'pipe'],
   });
   t.after(() => child.kill('SIGKILL'));
@@ -112,7 +112,7 @@ test('the renderer boundary keeps delivering receipts that fit in one write', t 
 });
 
 test('the production JSON-mode spawn path keeps Node warnings off the renderer diagnostic channel', t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-production-spawn-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-production-spawn-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 
   // Every Node process in the spawn chain imports this module at startup and

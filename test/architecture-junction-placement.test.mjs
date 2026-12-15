@@ -5,12 +5,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { normalizeRoutePoints } from '../archify/renderers/shared/geometry.mjs';
+import { normalizeRoutePoints } from '../blueprint-lens/renderers/shared/geometry.mjs';
 
-const renderer = fileURLToPath(new URL('../archify/renderers/architecture/render-architecture.mjs', import.meta.url));
+const renderer = fileURLToPath(new URL('../blueprint-lens/renderers/architecture/render-architecture.mjs', import.meta.url));
 
 function render(t, cards, links, frame) {
-  const dir = mkdtempSync(join(tmpdir(), 'archify-junction-'));
+  const dir = mkdtempSync(join(tmpdir(), 'blueprint-lens-junction-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const input = join(dir, 'input.json');
   writeFileSync(input, JSON.stringify({

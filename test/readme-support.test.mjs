@@ -1,4 +1,4 @@
-// Modified by Blueprint Lens: upstream README assertions read README_EN.md (README.md is the fork README).
+// Modified by Blueprint Lens: upstream README assertions read GUIDE.md (README.md is the fork README).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -8,7 +8,7 @@ import { parseFragment } from 'parse5';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readmes = [
-  { file: 'README_EN.md', contributing: '## Contributing', contributors: '## Contributors' },
+  { file: 'GUIDE.md', contributing: '## Contributing', contributors: '## Contributors' },
   { file: 'README_ZH.md', contributing: '## 参与贡献', contributors: '## 贡献者' },
   { file: 'README_JA.md', contributing: '## コントリビュート', contributors: '## コントリビューター' },
   { file: 'README_KO.md', contributing: '## 기여하기', contributors: '## 기여자' },
@@ -31,10 +31,10 @@ test('every README language places the maintainer support QR codes after contrib
 });
 
 const supportBadges = [
-  { file: 'README_EN.md', heading: 'Support Archify' },
-  { file: 'README_ZH.md', heading: '支持 Archify' },
-  { file: 'README_JA.md', heading: 'Archify を支援する' },
-  { file: 'README_KO.md', heading: 'Archify 지원하기' },
+  { file: 'GUIDE.md', heading: 'Support Blueprint Lens' },
+  { file: 'README_ZH.md', heading: '支持 Blueprint Lens' },
+  { file: 'README_JA.md', heading: 'Blueprint Lens を支援する' },
+  { file: 'README_KO.md', heading: 'Blueprint Lens 지원하기' },
 ];
 
 function checkSupportLink(text, heading, file) {
@@ -49,7 +49,7 @@ function checkSupportLink(text, heading, file) {
   const attr = (node, name) => node.attrs?.find(attribute => attribute.name === name)?.value;
   function visit(node, anchor) {
     const parentLink = node.tagName === 'a' ? node : anchor;
-    if (node.tagName === 'img' && attr(node, 'alt') === 'Support Archify') {
+    if (node.tagName === 'img' && attr(node, 'alt') === 'Support Blueprint Lens') {
       assert.ok(attr(node, 'src')?.trim(), `${file}: Support badge must have an image source`);
       links.push(parentLink && attr(parentLink, 'href'));
     }

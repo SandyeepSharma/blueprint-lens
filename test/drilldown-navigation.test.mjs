@@ -5,21 +5,21 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { architecture as validateArchitecture } from '../archify/renderers/shared/generated-validators.mjs';
-import { svgRootAttrs as legacySvgRootAttrs } from '../archify/renderers/shared/cli.mjs';
+import { architecture as validateArchitecture } from '../blueprint-lens/renderers/shared/generated-validators.mjs';
+import { svgRootAttrs as legacySvgRootAttrs } from '../blueprint-lens/renderers/shared/cli.mjs';
 import {
   isSiblingHtmlHref,
   normalizeDrilldowns,
   resolveNodeDrilldowns,
   focusNodeAttrs,
   svgRootAttrs,
-} from '../archify/renderers/shared/svg-semantics.mjs';
+} from '../blueprint-lens/renderers/shared/svg-semantics.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillRoot = path.resolve(__dirname, '..', 'archify');
+const skillRoot = path.resolve(__dirname, '..', 'blueprint-lens');
 const overviewPath = path.join(skillRoot, 'examples/drilldown-overview.architecture.json');
 const platformPath = path.join(skillRoot, 'examples/drilldown-platform.architecture.json');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-drilldown-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-drilldown-'));
 
 /**
  * 校验 drilldowns / href 简写 / parentHref 契约与渲染透传：
@@ -112,17 +112,17 @@ test('focusNodeAttrs and svgRootAttrs emit drilldown hooks', () => {
 
 test('both svgRootAttrs entry points honor the quality profile precedence', (t) => {
   assert.equal(legacySvgRootAttrs, svgRootAttrs);
-  const previous = process.env.ARCHIFY_QUALITY_PROFILE;
+  const previous = process.env.BLUEPRINT_LENS_QUALITY_PROFILE;
   t.after(() => {
-    if (previous === undefined) delete process.env.ARCHIFY_QUALITY_PROFILE;
-    else process.env.ARCHIFY_QUALITY_PROFILE = previous;
+    if (previous === undefined) delete process.env.BLUEPRINT_LENS_QUALITY_PROFILE;
+    else process.env.BLUEPRINT_LENS_QUALITY_PROFILE = previous;
   });
-  process.env.ARCHIFY_QUALITY_PROFILE = 'showcase';
+  process.env.BLUEPRINT_LENS_QUALITY_PROFILE = 'showcase';
   const fromEnv = svgRootAttrs({ quality_profile: 'standard' });
   assert.match(fromEnv, /data-quality-profile="showcase"/);
   assert.doesNotMatch(fromEnv, /data-quality-gates=/);
   assert.match(svgRootAttrs({}, 'standard'), /data-quality-profile="standard"/);
-  delete process.env.ARCHIFY_QUALITY_PROFILE;
+  delete process.env.BLUEPRINT_LENS_QUALITY_PROFILE;
   assert.match(svgRootAttrs({ quality_profile: 'showcase' }), /data-quality-profile="showcase"/);
   assert.match(svgRootAttrs({}), /data-quality-profile="standard" data-quality-gates="advisory"/);
 });
@@ -142,9 +142,9 @@ test('architecture render includes drilldown viewer surfaces', () => {
   assert.match(html, /function isSafeRelativeHtmlHref/);
   assert.match(html, /function rewriteDrilldownAnchors/);
   assert.match(html, /function syncParentBackControls/);
-  assert.match(html, /archify-drilldown-mark/);
-  // 多目标只写 Passport 属性；模板 JS 会提到 data-archify-drilldown，但 SVG 里不该出现单目标 <a>
-  assert.doesNotMatch(html, /<a class="archify-drilldown-link"/);
+  assert.match(html, /blueprint-lens-drilldown-mark/);
+  // 多目标只写 Passport 属性；模板 JS 会提到 data-blueprint-lens-drilldown，但 SVG 里不该出现单目标 <a>
+  assert.doesNotMatch(html, /<a class="blueprint-lens-drilldown-link"/);
 });
 
 test('single-child href sugar wraps a native SVG anchor and mark', () => {
@@ -155,9 +155,9 @@ test('single-child href sugar wraps a native SVG anchor and mark', () => {
     output,
   ]);
   const html = fs.readFileSync(output, 'utf8');
-  assert.match(html, /data-archify-drilldown="1"/);
+  assert.match(html, /data-blueprint-lens-drilldown="1"/);
   assert.match(html, /href="drilldown-integrations\.html"/);
-  assert.match(html, /archify-drilldown-mark/);
+  assert.match(html, /blueprint-lens-drilldown-mark/);
   assert.match(html, /function rewriteDrilldownAnchors/);
 });
 
@@ -177,6 +177,6 @@ test('all five supported native modes render authored sibling navigation', () =>
     fs.writeFileSync(input, JSON.stringify(model));
     execFileSync(process.execPath, [path.join(skillRoot, 'renderers', type, `render-${type}.mjs`), input, output]);
     const html = fs.readFileSync(output, 'utf8');
-    assert.match(html, /<a class="archify-drilldown-link"[^>]*href="detail\.html"/, type);
+    assert.match(html, /<a class="blueprint-lens-drilldown-link"[^>]*href="detail\.html"/, type);
   }
 });

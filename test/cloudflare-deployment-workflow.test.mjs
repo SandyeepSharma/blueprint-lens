@@ -33,12 +33,12 @@ test('Cloudflare publishes only the checked artifact at the current main SHA', (
   assert.equal(deployment.with.apiToken, '${{ secrets.CLOUDFLARE_API_TOKEN }}');
   assert.match(deployment.with.wranglerVersion, /^\d+\.\d+\.\d+$/);
   assert.ok(!steps.some(step => /\b(?:pnpm|npm) (?:run build|install|ci)/.test(step.run ?? '')), 'deployment must not rebuild');
-  const build = workflow.jobs.website.steps.find(step => step.env?.ARCHIFY_SITE_TARGET === 'cloudflare');
+  const build = workflow.jobs.website.steps.find(step => step.env?.BLUEPRINT_LENS_SITE_TARGET === 'cloudflare');
   assert.match(build.run, /pnpm run build && node scripts\/check-cloudflare-output.mjs/);
   assert.match(build.run, /node --test test\/deployment-target.test.mjs/);
-  const browser = workflow.jobs.website.steps.find(step => step.env?.ARCHIFY_SITE_ROOT?.endsWith('/website/dist-cloudflare'));
-  assert.equal(browser.env.ARCHIFY_SITE_BASE, '');
-  assert.equal(browser.env.ARCHIFY_SITE_INTEGRATION, '1');
+  const browser = workflow.jobs.website.steps.find(step => step.env?.BLUEPRINT_LENS_SITE_ROOT?.endsWith('/website/dist-cloudflare'));
+  assert.equal(browser.env.BLUEPRINT_LENS_SITE_BASE, '');
+  assert.equal(browser.env.BLUEPRINT_LENS_SITE_INTEGRATION, '1');
   assert.equal(browser.run, 'pnpm run test:browser');
   assert.deepEqual(workflow.jobs.website.strategy.matrix.target, ['pages', 'cloudflare']);
   const upload = workflow.jobs.website.steps.find(step => step.with?.name === download.with.name);
@@ -49,7 +49,7 @@ test('Cloudflare publishes only the checked artifact at the current main SHA', (
 
 test('Cloudflare marks only the current main commit as deployable', t => {
   const gate = cloudflare.steps.find(step => step.id === 'deployment-head');
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-deployment-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'blueprint-lens-deployment-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const output = path.join(root, 'output');
   const script = `gh() {
@@ -74,8 +74,8 @@ test('Cloudflare destination rejects invalid values without evaluating them as s
   const run = project => spawnSync('bash', ['-c', step.run], {
     env: { ...process.env, CLOUDFLARE_PAGES_PROJECT: project, CLOUDFLARE_ACCOUNT_ID: 'a'.repeat(32) },
   });
-  assert.equal(run('archify').status, 0);
-  for (const value of ['', '--help', 'archify --branch=dev', '$(exit 0)', 'a\nb']) {
+  assert.equal(run('blueprint-lens').status, 0);
+  for (const value of ['', '--help', 'blueprint-lens --branch=dev', '$(exit 0)', 'a\nb']) {
     assert.notEqual(run(value).status, 0, value);
   }
 });
