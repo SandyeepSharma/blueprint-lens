@@ -12,7 +12,7 @@
   },
   "artifact": {
     "path": "/home/user/blueprint-lens/docs/cases/explainer/finalize-delivery.html",
-    "sha256": "af2c80fe5712de19146479b93023148feda3388fea309d9f9c254214d748fac3",
+    "sha256": "c6640c56dd2550a3909d71a82ea1572e60a94dbdd8c9fc1309b9c4ca579aa08c",
     "bytes": 628235
   },
   "gates": {
@@ -32,7 +32,7 @@
     "summaryReceipt": "/home/user/blueprint-lens/docs/cases/explainer/finalize-delivery.finalize-summary.json"
   },
   "visualReview": "not-requested",
-  "durationMs": 1865,
+  "durationMs": 1271,
   "browserCheck": {
     "requested": false,
     "ran": false

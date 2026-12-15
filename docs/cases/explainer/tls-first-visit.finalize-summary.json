@@ -12,8 +12,8 @@
   },
   "artifact": {
     "path": "/home/user/blueprint-lens/docs/cases/explainer/tls-first-visit.html",
-    "sha256": "fc586f7767d79c182b557f717cacd2bfcf6a1e313d8896a387217c182b72aa12",
-    "bytes": 656101
+    "sha256": "781ac07c7375c76399f3e62b2e1cb8e313dae1f942a79a2513dcfa6cc021c4e7",
+    "bytes": 656097
   },
   "gates": {
     "validate": "pass",
@@ -32,7 +32,7 @@
     "summaryReceipt": "/home/user/blueprint-lens/docs/cases/explainer/tls-first-visit.finalize-summary.json"
   },
   "visualReview": "not-requested",
-  "durationMs": 1556,
+  "durationMs": 1255,
   "browserCheck": {
     "requested": false,
     "ran": false

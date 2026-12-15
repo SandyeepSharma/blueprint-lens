@@ -3,7 +3,7 @@
 > The feature roadmap is in the [README](README.md#roadmap). This file keeps the architectural
 > direction and rationale inherited from the open source codebase Blueprint Lens is built on.
 
-The current stable version is `v3.3.5`. Published changes are recorded in [CHANGELOG.md](CHANGELOG.md), which is the single owner for delivered feature history. This file owns architectural direction, retained rationale, and explicitly declined ideas.
+The current stable version is `v3.4.0`. Published changes are recorded in [CHANGELOG.md](CHANGELOG.md), which is the single owner for delivered feature history. This file owns architectural direction, retained rationale, and explicitly declined ideas.
 
 <details>
 <summary>Archived delivered-slice context (frozen; no longer maintained as a second changelog)</summary>
