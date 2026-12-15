@@ -12,3 +12,6 @@ node_modules/
 /blueprint-lens/.validator-check-*/
 __pycache__/
 *.py[cod]
+
+# Blueprint Lens working folders (candidates, receipts, review evidence)
+/.blueprint-lens/

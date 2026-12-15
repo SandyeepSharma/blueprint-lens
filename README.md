@@ -30,6 +30,20 @@ questions for the reader: **what is this component, and why is it here?**
 - **Reader context:** component details, connection details, and a security overlay
   (Blueprint Lens additions)
 
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/blueprint-lens-project-flow-dark.svg">
+  <img src="docs/assets/blueprint-lens-project-flow-light.svg" alt="Blueprint Lens flow: a request goes through SKILL.md to candidate.json, then finalize runs validate + deliver, check and browser-check before publishing a standalone HTML diagram; a failed gate goes back for repair" width="900">
+</picture>
+
+Your agent picks a diagram type from `SKILL.md` and writes a typed JSON candidate.
+`finalize` then runs its gates in order (validate + deliver, strict `check`, real-browser
+`browser-check`) and stops at the first failure, so the agent can repair the candidate and
+run it again. Open the [interactive version](docs/project-flow.html) to click any step and
+see the source code behind it. This diagram was made with Blueprint Lens; its source is
+[`docs/diagrams/project-flow.workflow.json`](docs/diagrams/project-flow.workflow.json).
+
 ## Roadmap
 
 | # | Feature | Status | Description |
