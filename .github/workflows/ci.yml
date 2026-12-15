@@ -414,9 +414,8 @@ jobs:
           package-manager-cache: false
           node-version: 22
       - name: Public notifier manifest must reference an existing stable Release
-        # Modified by Blueprint Lens: Blueprint Lens's update-notifier Releases exist only
-        # upstream; a fork has no stable Release to bind to, so skip it elsewhere.
-        if: github.repository == 'SandyeepSharma/blueprint-lens'
+        # Until this repository publishes its first stable vX.Y.Z Release there is
+        # nothing to bind the manifest to, so the step reports that and passes.
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -427,6 +426,10 @@ jobs:
           # Blueprint Lens Skill. Select the newest release whose tag is an Blueprint Lens
           # v<major>.<minor>.<patch> tag.
           latest_stable_tag="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '[.[] | select(.draft == false and .prerelease == false) | select(.tag_name | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))][0].tag_name')"
+          if [[ -z "$latest_stable_tag" ]]; then
+            echo "::notice::No stable vX.Y.Z Release is published yet; stable.json is checked once the first Release exists."
+            exit 0
+          fi
           if [[ "$latest_stable_tag" != "v${manifest_version}" ]]; then
             echo "::error::stable.json v${manifest_version} must match the latest published stable Release ${latest_stable_tag:-'(missing)'}"
             exit 1

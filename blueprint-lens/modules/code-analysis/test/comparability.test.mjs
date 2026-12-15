@@ -268,7 +268,8 @@ test('comparison: numeric stable hashes retain normal comparison and context che
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   // Keep the observed rule/subject identity, with a small synthetic body that
   // crosses the reporting threshold. Exercise the producer, not a hand-made id.
-  const file = path.join(root, 'blueprint-lens/modules/code-analysis/overlay/source-changes.mjs');
+  // The file name is chosen so the stable hash is all digits.
+  const file = path.join(root, 'blueprint-lens/modules/code-analysis/overlay/source-changes-485.mjs');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, `export function sourceChanges(x) {${Array.from({ length: 15 }, (_, i) => `if (x === ${i}) return ${i};`).join('')}return -1;}`);
   const { facts, config } = extractFacts(root, { language: 'ts' });
@@ -276,7 +277,7 @@ test('comparison: numeric stable hashes retain normal comparison and context che
   const { analysis } = previous;
   assert.equal(previous.diagnostics.length, 1);
   const finding = previous.diagnostics[0];
-  assert.equal(finding.id, 'COMP-546883947289');
+  assert.equal(finding.id, 'COMP-038013443295');
   assert.deepEqual(schemaErrors('findings', previous), []);
   assert.deepEqual(schemaErrors('baseline', { schema_version: 1, accepted: [{ id: finding.id, code: finding.code, reason: 'known signal' }] }), []);
   const compare = (currentAnalysis, diagnostics = [finding]) => reviewFindings(diagnostics, { previous, analysis: currentAnalysis }).comparison;

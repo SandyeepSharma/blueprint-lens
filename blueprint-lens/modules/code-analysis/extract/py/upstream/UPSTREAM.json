@@ -82,7 +82,7 @@
       "path": "localization/localize.ts",
       "source": "packages/pyright-internal/src/localization/localize.ts",
       "sha256": "e6c4e68b188ab5a983c5bf4c595a783fc36204343369f02104c67bc1cb4bfa55",
-      "localSha256": "e7ab3c56d74286c3dbcddb932494cf7090152e7302744592232bb1405465772c",
+      "localSha256": "def5d0b2a4fee2092291314a14f3f1ab6fff272d356fafe1f031d130c83e0020",
       "modified": true
     },
     {
@@ -117,7 +117,7 @@
       "path": "parser/parser.ts",
       "source": "packages/pyright-internal/src/parser/parser.ts",
       "sha256": "16458a9e6036128413b58d1e5ab46dcd943118aa01712c6b82f23cf5f7edd65d",
-      "localSha256": "816369cb38995c1757cbed20be31dbf42a0feb331808b10dbc40113093e4ba03",
+      "localSha256": "c1396de3828bbc1509acdb6c000906be6532ab6b547d7e7ec0f2289f3361e1eb",
       "modified": true
     },
     {
@@ -131,7 +131,7 @@
       "path": "parser/stringVersionChecks.ts",
       "source": "packages/pyright-internal/src/analyzer/checker.ts",
       "sha256": "e751cf2b875ba51650a93fd853979cbd749d387d833e4c55e227835566f5618c",
-      "localSha256": "0bc9ed91108aa8213ca5da71d281589845b84e0a445cc718e3a961235154e76f",
+      "localSha256": "1e47671cba81a489224daf01f0cec54bca528b47336eb5b2392d93b4eb2aa08f",
       "modified": true
     },
     {
