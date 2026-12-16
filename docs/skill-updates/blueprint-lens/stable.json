@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "skillId": "blueprint-lens",
   "channel": "stable",
-  "version": "3.4.2",
-  "publishedAt": "2026-12-16T00:43:20Z",
+  "version": "3.5.0",
+  "publishedAt": "2026-12-16T19:17:10Z",
   "source": {
     "repository": "https://github.com/SandyeepSharma/blueprint-lens",
-    "ref": "v3.4.2",
-    "treeSha": "90d8207b89aaa358adc23f5e6f38d649ed140d7e"
+    "ref": "v3.5.0",
+    "treeSha": "696c034230daadb473a375f217efc44513ee98d2"
   },
   "artifact": {
-    "sha256": "a8ef9998da3a2f17671eb24257aff938acb787a4adf5c32144e0ef50194b2960"
+    "sha256": "012bd7baa330e42aed59652e72eadb286691875036c92e9ed476a16222b3956f"
   },
-  "summary": "First Blueprint Lens release: C4 workspaces with L1–L4 tabs, 280 logos, official AWS/Azure and generic icons, component details and a Security overlay.",
-  "releaseNotes": "https://github.com/SandyeepSharma/blueprint-lens/releases/tag/v3.4.2",
+  "summary": "Adds a C4 Overview tab for one detailed map across levels, and C4 workspaces now keep component details, connections and grouped parts.",
+  "releaseNotes": "https://github.com/SandyeepSharma/blueprint-lens/releases/tag/v3.5.0",
   "severity": "normal"
 }
