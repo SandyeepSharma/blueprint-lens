@@ -48,7 +48,7 @@ context that architects, reviewers, and security teams ask for in a design revie
 | **Technology logos** | 107 brand logos | 280 brand logos, adding everyday IT tools (Git, Linux, Java, Maven, Tomcat, Confluence) and more infrastructure, CI/CD, and security tools |
 | **Official cloud icons** | Not available | Import an icon from the official AWS or Azure package you downloaded; it is embedded unmodified and pinned by its hash |
 | **Generic icons** | Everyday and status icons | 13 neutral infrastructure icons (server, router, switch, firewall, load balancer, storage and more) for products whose owners restrict logo use |
-| **C4 model** | Not available | One offline page with a tab for each C4 level (context, containers, components, code) plus deployment, dynamic, and landscape views; click a component to zoom in a level |
+| **C4 model** | Not available | One offline page with a tab for each C4 level (context, containers, components, code) plus an overview map with all the detail, and deployment, dynamic, and landscape views; click a component to zoom in a level |
 
 Every addition is optional: a diagram without the new fields renders exactly as before.
 The new fields stay out of exported images, so a shared SVG or PNG never exposes owners,
@@ -77,7 +77,7 @@ see the source code behind it. This diagram was made with Blueprint Lens; its so
 | 3 | **Session flow diagrams** | Done | Login, token refresh, and logout as a sequence ([OIDC example](blueprint-lens/examples/oidc-session.sequence.json)) and session states as a lifecycle ([example](blueprint-lens/examples/session-states.lifecycle.json)) |
 | 4 | **Connection details on click** | Done | Protocol, port, sync/async, authentication, encryption, and data classification for each arrow |
 | 5 | **Security overlay** | Done | Badges for internet-facing and sensitive components, red dashed unencrypted connections, and a findings list ([example](blueprint-lens/examples/secure-web-app.architecture.json)) |
-| 6 | **C4 workspace** | Done | One page with tabs for L1 system context, L2 containers, L3 components and L4 code, plus deployment, dynamic and landscape views. Click a box to zoom to the next level; empty tabs offer a copyable prompt ([example](examples/c4-checkout-workspace.html), [guide](blueprint-lens/references/c4-workspace.md)) |
+| 6 | **C4 workspace** | Done | One page with tabs for L1 system context, L2 containers, L3 components and L4 code, plus an overview map that keeps all the detail, and deployment, dynamic and landscape views. Click a box to zoom to the next level; empty tabs offer a copyable prompt ([example](examples/c4-checkout-workspace.html), [guide](blueprint-lens/references/c4-workspace.md)) |
 | 7 | **Official AWS and Azure icons** | Done | Import one icon file from the official package you downloaded with `brands import`; Blueprint Lens never ships the icon sets ([guide](blueprint-lens/references/brand-marks.md#official-icon-packs-aws-azure-and-others)) |
 | 8 | **Generic infrastructure icons** | Done | Server, router, switch, firewall, load balancer, storage, container, function, gateway, monitoring, network, mainframe and enterprise application ([guide](blueprint-lens/references/brand-marks.md#generic-icons)) |
 

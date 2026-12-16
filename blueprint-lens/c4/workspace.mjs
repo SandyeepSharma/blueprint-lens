@@ -1,6 +1,6 @@
 // Blueprint Lens: C4 workspace. One page with a tab for each C4 zoom level
 // (L1 context, L2 containers, L3 components, L4 code) and for the supporting
-// views (deployment, dynamic, landscape). Every view is an ordinary native
+// views (overview, deployment, dynamic, landscape). Every view is an ordinary native
 // diagram that passes the complete finalize gates on its own; the workspace
 // only bundles the verified artifacts and adds navigation between them.
 
@@ -35,6 +35,12 @@ export const C4_SLOTS = Object.freeze([
     summary: 'Classes, schemas or modules inside one component, pinned to a commit because code changes fast.',
     audience: 'Engineers changing that component.',
     prompt: (system, workspace) => `Create an L4 code view (class diagram or ERD) for one component of ${system}, pin it to the current commit, link it from that component in the L3 view, and add it to the C4 workspace ${workspace}.`,
+  },
+  {
+    id: 'overview', level: null, label: 'Overview', types: ['architecture'],
+    summary: 'One detailed map across all levels: repositories, services, identity and infrastructure together, with nothing abstracted away.',
+    audience: 'Onboarding, walkthroughs and anyone who wants the whole picture on one page.',
+    prompt: (system, workspace) => `Create a detailed overview map of ${system} that shows its repositories, services, identity and infrastructure together on one page with component details (or reuse an existing detailed architecture diagram of ${system} unchanged), and add it to the C4 workspace ${workspace}.`,
   },
   {
     id: 'deployment', level: null, label: 'Deployment', types: ['architecture'],
