@@ -95,7 +95,6 @@ export function classifyPaths(paths, onFullPath) {
       plan.changedTests.push(name);
       if (name === 'test/repository-evidence-replacement.test.mjs' || name === 'test/cli-delivery-lock.test.mjs') plan.windows = true;
       if (name === storyTest) media.add('story');
-      if (name === 'test/site-language-continuity.test.mjs') plan.website = true;
       if (maintainedBrowserTests.has(name) || name.endsWith('-browser.test.mjs')) {
         plan.browser = true;
         if (!plan.changedTests.includes(browserGateTest)) plan.changedTests.push(browserGateTest);
