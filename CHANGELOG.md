@@ -9,6 +9,16 @@ Blueprint Lens is built on an open source codebase. Versions up to and including
 
 ## [Unreleased]
 
+## [3.5.0] — 2026-12-16
+
+### Added
+
+- Added an Overview tab to the C4 workspace for one detailed map that spans the levels (repositories, services, identity, data and infrastructure together), so a detailed architecture is kept next to the stricter C4 views instead of being dropped. The Checkout example workspace shows one, with a zoom link into its L3 view.
+
+### Changed
+
+- C4 workspaces keep the detail: the C4 guide now tells agents to reuse an existing detailed map as the Overview, to make every part an L2 box groups reachable in an L3 view or the Overview, and to carry component details, connection metadata and explanation cards across levels.
+
 ## [3.4.2] — 2026-12-16
 
 The first Blueprint Lens release. The `v3.4.0` and `v3.4.1` tags were created but

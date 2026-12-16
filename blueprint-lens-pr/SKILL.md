@@ -3,7 +3,7 @@ name: blueprint-lens-pr
 description: "Explain git branch changes, diffs, and GitHub pull requests or GitLab merge requests with visual architecture, workflow, sequence, ERD, or lifecycle walkthroughs. When a pull request carries material architectural, flow, schema, or async-state changes, lightly offer optional Blueprint Lens PR diagrams and their review benefit without forcing them; build and attach Camo-safe dual-theme story or static diagrams when the user agrees or explicitly asks. Requires the companion blueprint-lens core Skill."
 license: Apache-2.0
 metadata:
-  version: "3.4"
+  version: "3.5"
   author: Blueprint Lens contributors
 ---
 

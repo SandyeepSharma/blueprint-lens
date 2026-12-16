@@ -5,7 +5,7 @@
   "status": "pass",
   "type": "explainer",
   "quality": "showcase",
-  "startedAt": "2026-12-16T00:23:04.906Z",
+  "startedAt": "2026-12-16T18:57:45.784Z",
   "specification": {
     "path": "/home/user/blueprint-lens/docs/cases/explainer/first-rental.blueprint-lens.md",
     "sha256": "8c9dd2938943bb0d94a0c27552ae31a16f073461d450770cc11c132ea633f9ec",
@@ -13,7 +13,7 @@
   },
   "artifact": {
     "path": "/home/user/blueprint-lens/docs/cases/explainer/first-rental.html",
-    "sha256": "d80d5019d49b92a4fb55dcd975aea185ee1d3cbeb7c3f4719ce9ea32e8235f52",
+    "sha256": "542a6133e344943a19c69d1f67bfe12f002b3c061a82381cf3f513953ffa8072",
     "bytes": 660629
   },
   "stages": {
@@ -58,7 +58,7 @@
     "deliver": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 524,
+      "durationMs": 732,
       "command": [
         "/opt/node22/bin/node",
         "/home/user/blueprint-lens/blueprint-lens/bin/blueprint-lens.mjs",
@@ -72,14 +72,14 @@
       ],
       "receipt": {
         "schemaVersion": 1,
-        "receiptId": "e75a1623-9e49-4f55-89e1-56cdf6b95a25",
+        "receiptId": "b5366f86-fb79-41f0-a16c-ccd15d387cb8",
         "ok": true,
         "command": "deliver",
         "type": "explainer",
         "input": "/home/user/blueprint-lens/docs/cases/explainer/first-rental.blueprint-lens.md",
         "output": "/home/user/blueprint-lens/docs/cases/explainer/first-rental.html",
         "explainer": {
-          "preparedSha256": "379c7ef635bb7fa5e23283511af2b420a94ccf750f70677c92ef7805d22f74ac",
+          "preparedSha256": "77281c646cbd8c5760ac7730c079649952a5ddd8d4e55af46d20811160528346",
           "dependencies": [
             {
               "kind": "diagram-spec",
@@ -95,7 +95,7 @@
           "bytes": 4589
         },
         "artifact": {
-          "sha256": "d80d5019d49b92a4fb55dcd975aea185ee1d3cbeb7c3f4719ce9ea32e8235f52",
+          "sha256": "542a6133e344943a19c69d1f67bfe12f002b3c061a82381cf3f513953ffa8072",
           "bytes": 660629
         },
         "validation": {
@@ -122,7 +122,7 @@
     "check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 231,
+      "durationMs": 355,
       "command": [
         "/opt/node22/bin/node",
         "/home/user/blueprint-lens/blueprint-lens/bin/blueprint-lens.mjs",
@@ -135,7 +135,7 @@
         "file": "/home/user/blueprint-lens/docs/cases/explainer/first-rental.html",
         "family": "explainer",
         "artifact": {
-          "sha256": "d80d5019d49b92a4fb55dcd975aea185ee1d3cbeb7c3f4719ce9ea32e8235f52",
+          "sha256": "542a6133e344943a19c69d1f67bfe12f002b3c061a82381cf3f513953ffa8072",
           "bytes": 660629
         },
         "checks": [
@@ -188,7 +188,7 @@
                 "ok": true,
                 "file": "<explainer:rent-flow>",
                 "artifact": {
-                  "sha256": "b9ce5f44920d7b38608d62f2b95443b7cb9f0787e96b931a50024e81f99b6e22",
+                  "sha256": "90bdb6bc4257b5698725b38faf7a08155fda8e9f79aa428cc4676815dfdc509e",
                   "bytes": 984593
                 },
                 "checks": [
@@ -312,7 +312,7 @@
           ]
         },
         "provenance": "current",
-        "deliveryReceiptId": "e75a1623-9e49-4f55-89e1-56cdf6b95a25"
+        "deliveryReceiptId": "b5366f86-fb79-41f0-a16c-ccd15d387cb8"
       }
     }
   },
@@ -326,8 +326,8 @@
     "summaryReceipt": "/home/user/blueprint-lens/docs/cases/explainer/first-rental.finalize-summary.json"
   },
   "visualReview": "not-requested",
-  "finishedAt": "2026-12-16T00:23:06.082Z",
-  "durationMs": 1175,
+  "finishedAt": "2026-12-16T18:57:47.479Z",
+  "durationMs": 1694,
   "update": {
     "status": "unavailable",
     "installedVersion": null,

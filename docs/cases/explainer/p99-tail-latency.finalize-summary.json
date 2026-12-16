@@ -12,7 +12,7 @@
   },
   "artifact": {
     "path": "/home/user/blueprint-lens/docs/cases/explainer/p99-tail-latency.html",
-    "sha256": "8f06554bc0577e379ed14d434a12cefd20927112acc1ac5220a196ed847322ef",
+    "sha256": "d470b9a072e2e83a1667486ef014d8c3d3480570afbc605f814143adce391f60",
     "bytes": 651882
   },
   "gates": {
@@ -32,7 +32,7 @@
     "summaryReceipt": "/home/user/blueprint-lens/docs/cases/explainer/p99-tail-latency.finalize-summary.json"
   },
   "visualReview": "not-requested",
-  "durationMs": 1168,
+  "durationMs": 1759,
   "browserCheck": {
     "requested": false,
     "ran": false
