@@ -21,6 +21,7 @@ tabs for each level is available.
 | `containers` | L2 | `architecture` | Separately deployable units: apps, APIs, databases, queues, and how they talk (protocol on each arrow) | Classes, modules inside one service |
 | `components` | L3 | `architecture` | Modules, services and interfaces inside one container | Other containers' internals |
 | `code` | L4 | `class`, `erd` or `tree` | Classes, schemas or modules inside one component | Whole-system scope |
+| `overview` | - | `architecture` | One detailed map across levels: repositories, services, identity, data and infrastructure together, with component and connection details | Nothing that the source map shows |
 | `deployment` | - | `architecture` | Containers mapped onto hosts, clusters, regions or environments | Request order |
 | `dynamic` | - | `sequence`, `dataflow`, `workflow` or `lifecycle` | One important flow: request path, message order or data movement | Static inventory |
 | `landscape` | - | `architecture` | The portfolio of systems around this one and how they integrate | One system's internals |
@@ -34,8 +35,24 @@ tabs for each level is available.
 - "Full C4" or "all levels": L1, L2, L3 for the two or three most important containers, and
   one dynamic view of the main flow.
 - L4 only when asked, pinned to the repository commit, because code changes fast.
+- An existing detailed Architecture of the same system (an earlier map the user made or
+  points to) goes into `overview` unchanged, by referencing its candidate. Never drop it
+  because it mixes levels; that is what the Overview tab is for.
 - Never fill a tab with a guess. An empty tab already offers the reader a prompt to create it;
   use `pending` to suggest specific next views, for example the L3 view of a container you did not draw.
+
+## Keep the detail
+
+The levels hide detail; they must not lose it.
+
+- Every part of the source map stays reachable: a part that an L2 box groups (for example
+  five repositories shown as one "code repos" box) appears individually in an L3 view or in
+  the Overview, and that L2 box gets a `zoom` link to it.
+- Copy `details` (what, why, owner, stack, links, exposure, data classification) onto every
+  box that shows the same part at another level, and `connection` metadata onto every
+  relationship that shows the same link. Copy only values the source has; never invent them.
+- Carry explanation cards over to the level where their subject is drawn, and keep the
+  complete set in the Overview map.
 
 Keep names consistent across levels: the L1 system box, the L2 boundary and the workspace
 `system` use the same name, and an L3 view is named after its L2 container.

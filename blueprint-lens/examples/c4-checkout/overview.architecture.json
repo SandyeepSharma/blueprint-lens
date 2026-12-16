@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Checkout Platform — Overview",
+    "subtitle": "Every part on one map: edge, services, data, identity and operations.",
+    "output": "overview.html",
+    "quality_profile": "showcase"
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "buyer", "type": "external", "label": "Buyer", "sublabel": "Web + mobile", "icon": "person" },
+    {
+      "id": "cdn", "type": "cloud", "label": "CDN + WAF", "sublabel": "TLS edge, bot rules", "icon": "firewall",
+      "details": { "what": "Terminates TLS for the storefront and filters bots and injection attempts before traffic reaches the cluster.", "exposure": "internet" }
+    },
+    { "id": "web", "type": "frontend", "label": "Storefront", "sublabel": "React single-page app" },
+    {
+      "id": "checkout", "type": "backend", "label": "Checkout API", "sublabel": "Orders + payments",
+      "details": { "what": "Validates carts, creates orders and takes payment.", "why": "Keeps the money path in one deployable unit with its own trust zone.", "stack": ["Node.js", "Kubernetes"], "criticality": "critical", "exposure": "internal", "dataClassification": "confidential" }
+    },
+    {
+      "id": "orders", "type": "database", "label": "Orders DB", "sublabel": "PostgreSQL", "brand": "postgresql",
+      "details": { "what": "System of record for orders and payment references.", "criticality": "critical", "exposure": "private", "dataClassification": "confidential" }
+    },
+    { "id": "events", "type": "messagebus", "label": "Order events", "sublabel": "Kafka topic", "brand": "apache-kafka" },
+    { "id": "fulfil", "type": "backend", "label": "Fulfilment worker", "sublabel": "Async shipping jobs" },
+    {
+      "id": "secrets", "type": "security", "label": "Secrets vault", "sublabel": "PSP keys, DB credentials",
+      "details": { "what": "Issues short-lived database credentials and holds the payment provider API key.", "exposure": "private", "dataClassification": "restricted" }
+    },
+    { "id": "idp", "type": "security", "label": "Identity provider", "sublabel": "Buyer sign-in, OIDC" },
+    { "id": "observe", "type": "cloud", "label": "Logs + traces", "sublabel": "Every service", "icon": "monitoring" },
+    { "id": "psp", "type": "external", "label": "Payment provider", "sublabel": "External" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Checkout Platform cluster", "wraps": ["web", "checkout", "orders", "events", "fulfil", "secrets"] }
+  ],
+  "connections": [
+    { "id": "browse", "from": "buyer", "to": "cdn", "label": "HTTPS", "variant": "emphasis" },
+    { "id": "edge", "from": "cdn", "to": "web", "label": "filtered", "variant": "emphasis" },
+    { "id": "signin", "from": "web", "to": "idp", "label": "OIDC sign-in", "variant": "security", "connection": { "protocol": "OIDC", "mode": "sync", "encryption": "tls" } },
+    { "id": "place", "from": "web", "to": "checkout", "label": "JSON/HTTPS", "variant": "emphasis", "connection": { "protocol": "HTTPS", "mode": "sync", "auth": "OIDC access token", "encryption": "tls", "dataClassification": "confidential" } },
+    { "id": "persist", "from": "checkout", "to": "orders", "label": "SQL", "connection": { "protocol": "PostgreSQL", "port": 5432, "mode": "sync", "encryption": "tls" } },
+    { "id": "creds", "from": "checkout", "to": "secrets", "label": "fetch keys", "variant": "security" },
+    { "id": "publish", "from": "checkout", "to": "events", "label": "order placed", "variant": "dashed" },
+    { "id": "consume", "from": "events", "to": "fulfil", "label": "consume", "variant": "dashed" },
+    { "id": "charge", "from": "checkout", "to": "psp", "label": "authorise", "variant": "security", "connection": { "protocol": "HTTPS", "mode": "sync", "auth": "API key", "encryption": "tls", "dataClassification": "restricted" } },
+    { "id": "telemetry", "from": "checkout", "to": "observe", "label": "traces", "variant": "dashed" }
+  ]
+}

@@ -51,7 +51,7 @@ test('the C4 workspace opens verified views in tabs, zooms between levels and of
   await until('document.documentElement.dataset.ready === "true"', 'workspace script');
   assert.equal(await run('document.querySelector("[role=tab][aria-selected=true]").dataset.slot'), 'containers');
   assert.deepEqual(await run('[...document.querySelectorAll("[role=tab]")].map(tab => tab.dataset.slot + ":" + tab.dataset.empty)'), [
-    'context:false', 'containers:false', 'components:false', 'code:true', 'deployment:true', 'dynamic:false', 'landscape:true',
+    'context:false', 'containers:false', 'components:false', 'code:true', 'overview:false', 'deployment:true', 'dynamic:false', 'landscape:true',
   ]);
   await until('document.querySelector("iframe[data-view=containers]")?.dataset.ready === "true"', 'containers view');
   assert.equal(await run('document.querySelector("iframe[data-view=containers]").getAttribute("sandbox").includes("allow-same-origin")'), false);
@@ -65,6 +65,13 @@ test('the C4 workspace opens verified views in tabs, zooms between levels and of
 
   await run('document.querySelector(".ws-crumb").click()');
   assert.equal(await run('location.hash'), '#view=containers');
+
+  await run('document.getElementById("tab-overview").click()');
+  await until('document.querySelector("iframe[data-view=overview]")?.dataset.ready === "true"', 'overview view');
+  assert.equal(await run('document.querySelector("[role=tab][aria-selected=true]").dataset.slot'), 'overview');
+  await run('document.querySelector("[data-zoom-view=checkout-api]").click()');
+  await until('document.querySelector("iframe[data-view=checkout-api]")?.dataset.ready === "true"', 'components view from overview');
+  assert.equal(await run('location.hash'), '#view=checkout-api');
 
   await run('document.getElementById("tab-landscape").click()');
   assert.equal(await run('document.getElementById("ws-empty-title").textContent'), 'Landscape');

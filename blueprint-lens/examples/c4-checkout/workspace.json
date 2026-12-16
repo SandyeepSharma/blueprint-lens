@@ -3,7 +3,7 @@
   "diagram_type": "c4-workspace",
   "meta": {
     "title": "Checkout Platform — C4 workspace",
-    "subtitle": "Illustrative example: one system from context down to components, plus one request flow.",
+    "subtitle": "Illustrative example: one system from context down to components, a detailed overview map and one request flow.",
     "output": "examples/c4-checkout-workspace.html"
   },
   "system": "Checkout Platform",
@@ -13,6 +13,8 @@
     { "id": "containers", "slot": "containers", "type": "architecture", "candidate": "containers.architecture.json", "label": "Checkout Platform",
       "zoom": [{ "node": "checkout", "view": "checkout-api" }] },
     { "id": "checkout-api", "slot": "components", "type": "architecture", "candidate": "checkout-api.components.architecture.json", "label": "Checkout API" },
+    { "id": "overview", "slot": "overview", "type": "architecture", "candidate": "overview.architecture.json", "label": "Whole platform",
+      "zoom": [{ "node": "checkout", "view": "checkout-api" }] },
     { "id": "place-order", "slot": "dynamic", "type": "sequence", "candidate": "place-order.sequence.json", "label": "Place an order" }
   ],
   "pending": [

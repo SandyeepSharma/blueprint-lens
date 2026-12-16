@@ -46,7 +46,7 @@ function payloadOf(html) {
 test('the shipped example workspace validates against its own candidates', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(exampleDir, 'workspace.json'), 'utf8'));
   assert.deepEqual(validateWorkspace(manifest, { manifestDir: exampleDir }), []);
-  assert.deepEqual(C4_SLOTS.map((slot) => slot.id), ['context', 'containers', 'components', 'code', 'deployment', 'dynamic', 'landscape']);
+  assert.deepEqual(C4_SLOTS.map((slot) => slot.id), ['context', 'containers', 'components', 'code', 'overview', 'deployment', 'dynamic', 'landscape']);
   assert.deepEqual(C4_SLOTS.filter((slot) => slot.level).map((slot) => slot.level), ['L1', 'L2', 'L3', 'L4']);
 });
 
@@ -62,6 +62,8 @@ test('workspace validation names the field and the fix for each authoring mistak
   assert.deepEqual(codes((m) => { m.views[0].zoom[0].view = 'nowhere'; }), ['c4/zoom-target']);
   assert.deepEqual(codes((m) => { m.views[0].zoom[0].view = 'context'; }), ['c4/zoom-self']);
   assert.deepEqual(codes((m) => { m.views[1].slot = 'context'; m.views[1].zoom = []; }), ['c4/single-view-slot']);
+  assert.deepEqual(codes((m) => { m.views[4].slot = 'overview'; }), ['c4/view-type']);
+  assert.deepEqual(codes((m) => { m.views.push({ ...m.views[3], id: 'overview-2', zoom: [] }); }), []);
   assert.deepEqual(codes((m) => { m.views[2].candidate = 'missing.json'; }), ['c4/candidate-missing']);
   assert.deepEqual(codes((m) => { m.views[2].slot = 'attic'; }), ['c4/view-slot']);
   assert.deepEqual(codes((m) => { m.views[3].colour = 'red'; }), ['c4/unknown-field']);
@@ -78,9 +80,9 @@ test('a workspace bundles every finalized view, its zoom links and prompts for e
   const calls = [];
   const receipt = await buildWorkspace({ manifestPath, cwd: dir, finalizeView: stubFinalize(calls) });
   assert.equal(receipt.ok, true, JSON.stringify(receipt.diagnostics));
-  assert.deepEqual(calls.map((call) => call.view), ['context', 'containers', 'checkout-api', 'place-order']);
+  assert.deepEqual(calls.map((call) => call.view), ['context', 'containers', 'checkout-api', 'overview', 'place-order']);
   assert.ok(calls.every((call) => call.viewQuality === 'showcase'));
-  assert.deepEqual(receipt.filledTabs, ['context', 'containers', 'components', 'dynamic']);
+  assert.deepEqual(receipt.filledTabs, ['context', 'containers', 'components', 'overview', 'dynamic']);
   assert.deepEqual(receipt.emptyTabs, ['code', 'deployment', 'landscape']);
   const output = path.join(dir, 'out', 'workspace.html');
   assert.equal(receipt.artifact.path, output);
@@ -89,7 +91,9 @@ test('a workspace bundles every finalized view, its zoom links and prompts for e
   assert.match(html, /data-blueprint-lens-artifact="c4-workspace"/);
   const payload = payloadOf(html);
   assert.equal(payload.system, 'Checkout Platform');
-  assert.equal(payload.views.length, 4);
+  assert.equal(payload.views.length, 5);
+  assert.deepEqual(payload.views.find((view) => view.id === 'overview').zoom, [{ node: 'checkout', view: 'checkout-api' }]);
+  assert.equal(payload.slots.find((slot) => slot.id === 'overview').level, null);
   const containers = payload.views.find((view) => view.id === 'containers');
   assert.deepEqual(containers.zoom, [{ node: 'checkout', view: 'checkout-api' }]);
   const inflated = zlib.gunzipSync(Buffer.from(containers.htmlGzip, 'base64')).toString('utf8');
