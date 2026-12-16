@@ -192,9 +192,6 @@ test('media fixtures and Story inputs select the check that reads them', () => {
     assert.ok(plan.webm, source);
     assert.equal(plan.webmProfile, profile, source);
   }
-  const siteFixture = classifyPaths(['test/site-language-continuity.test.mjs']);
-  assert.equal(siteFixture.website, true);
-  assert.equal(siteFixture.webm, false);
 });
 
 test('independent product areas keep broader regressions while omitting both media checks', () => {

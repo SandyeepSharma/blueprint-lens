@@ -12,7 +12,7 @@
   },
   "artifact": {
     "path": "/home/user/blueprint-lens/docs/cases/explainer/first-rental.html",
-    "sha256": "23a754ce53c47c89b92c43474a71299f93bde011d02e593972b549fd8154010f",
+    "sha256": "d80d5019d49b92a4fb55dcd975aea185ee1d3cbeb7c3f4719ce9ea32e8235f52",
     "bytes": 660629
   },
   "gates": {
@@ -32,7 +32,7 @@
     "summaryReceipt": "/home/user/blueprint-lens/docs/cases/explainer/first-rental.finalize-summary.json"
   },
   "visualReview": "not-requested",
-  "durationMs": 1405,
+  "durationMs": 1175,
   "browserCheck": {
     "requested": false,
     "ran": false

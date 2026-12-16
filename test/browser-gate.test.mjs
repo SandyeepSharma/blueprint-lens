@@ -162,11 +162,9 @@ test('CI and release use the same browser command and retain WebM decoding', () 
       const media = jobs[webmJob].steps.find(step => step.env?.CI_WEBM_PROFILE);
       assert.equal(media?.env.CI_WEBM_PROFILE, '${{ needs.scope.outputs.webmProfile }}');
       assert.equal(media.run, 'node test/webm-artifact.smoke.mjs "$CI_WEBM_PROFILE"');
-      const builders = jobs['canonical-test'].steps.find(step => step.run?.includes("--test-name-pattern='custom site builders'"));
-      assert.equal(builders?.if, "needs.scope.outputs.scope == 'core' && needs.scope.outputs.generated == 'true' && needs.scope.outputs.website == 'false'");
     } else {
       assert.ok(jobs[webmJob].steps.some(step => step.run === 'pnpm run test:webm'));
-      assert.equal(manifest.scripts['test:webm'], 'node test/webm-artifact.smoke.mjs && node --test test/site-language-integration.mjs');
+      assert.equal(manifest.scripts['test:webm'], 'node test/webm-artifact.smoke.mjs');
     }
   }
 });
