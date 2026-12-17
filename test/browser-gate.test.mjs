@@ -151,7 +151,7 @@ test('CI and release use the same browser command and retain WebM decoding', () 
   assert.equal(manifest.scripts['test:browser'], 'node scripts/run-browser-tests.mjs');
   for (const [workflow, browserJob, webmJob, browserCommand] of [
     ['ci.yml', 'browser-regression', 'webm-decode', 'pnpm run test:browser --shard=${{ matrix.shard }}/${{ strategy.job-total }}'],
-    ['release.yml', 'release', 'release', 'pnpm run test:browser'],
+    ['release.yml', 'release-browser', 'release-webm', 'pnpm run test:browser --shard=${{ matrix.shard }}/${{ strategy.job-total }}'],
   ]) {
     const jobs = parse(fs.readFileSync(path.join(repoRoot, '.github/workflows', workflow), 'utf8')).jobs;
     const gate = jobs[browserJob].steps.find(step => step.name === 'Run shared browser regression gate');
@@ -222,7 +222,8 @@ test('CI browser profiles preserve the exact Atlas and media test inventories ac
     assert.notEqual(list(env).status, 0);
   }
   const ci = parse(fs.readFileSync(path.join(repoRoot, '.github/workflows/ci.yml'), 'utf8')).jobs;
-  const release = parse(fs.readFileSync(path.join(repoRoot, '.github/workflows/release.yml'), 'utf8')).jobs.release;
+  const releaseJobs = parse(fs.readFileSync(path.join(repoRoot, '.github/workflows/release.yml'), 'utf8')).jobs;
+  const release = releaseJobs['release-browser'];
   const browser = job => job.steps.find(step => step.name === 'Run shared browser regression gate');
   assert.equal(browser(ci['browser-regression']).env.CI_BROWSER_PROFILE, '${{ needs.scope.outputs.browserProfile }}');
   assert.equal(browser(ci['browser-regression']).env.CI_BROWSER_TESTS, '${{ needs.scope.outputs.browserTests }}');
@@ -230,7 +231,10 @@ test('CI browser profiles preserve the exact Atlas and media test inventories ac
   assert.equal(browser(ci['browser-regression']).env.CI_STORY_BROWSER_OWNER,
     "${{ needs.scope.outputs.webm == 'true' && needs.scope.outputs.webmProfile != 'viewer' && 'webm' || 'browser' }}");
   assert.equal(browser(release).env.CI_STORY_BROWSER_OWNER, 'webm');
-  assert.ok(release.steps.findIndex(step => step.run === 'pnpm run test:webm') < release.steps.indexOf(browser(release)));
+  // The Story media suite runs in the WebM job, and publication waits for both.
+  assert.deepEqual(release.strategy.matrix.shard, [1, 2, 3, 4]);
+  assert.ok(releaseJobs['release-webm'].steps.some(step => step.run === 'pnpm run test:webm'));
+  for (const job of ['release-browser', 'release-webm']) assert.ok(releaseJobs.release.needs.includes(job));
 });
 
 test('changed browser profile runs only maintained suites and rejects invalid selections before launch', () => {

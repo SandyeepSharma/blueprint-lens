@@ -37,14 +37,96 @@ jobs:
         shell: pwsh
         run: scripts/windows-path-fixtures.ps1 -NodeVersion '${{ matrix.node-version }}' -Cleanup
 
-  release:
-    needs: windows-test-portability
+  # The release gates run in parallel shards, as CI does, so a release takes
+  # about ten minutes instead of half an hour. The publish job below waits for
+  # every shard and the Windows contracts before it builds anything.
+  release-regression:
+    name: Release regression (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+        include:
+          - shard: analysis-1
+            module-shard: 1
+          - shard: analysis-2
+            module-shard: 2
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          package-manager-cache: false
+          node-version: 22.23.5
+      - uses: ./.github/actions/setup-pnpm
+      - name: Install regression dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Generated outputs and representative goldens
+        if: matrix.shard == 2
+        run: pnpm run test:generated
+      - name: Install Code Analysis duplicate detector
+        if: matrix.module-shard
+        run: npm install --prefix "$RUNNER_TEMP/blueprint-lens-jscpd" --ignore-scripts --no-audit --no-fund jscpd@5.4.3
+      - name: Install Code Analysis C/C++ parser
+        if: matrix.module-shard
+        run: |
+          python3 -m venv "$RUNNER_TEMP/blueprint-lens-clang"
+          "$RUNNER_TEMP/blueprint-lens-clang/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: --no-deps libclang==18.1.1
+      - name: Verify generated Code Analysis Python parser
+        if: matrix.module-shard == 1
+        run: pnpm run check:python
+        working-directory: blueprint-lens/modules/code-analysis
+      - name: Verify vendored Code Analysis packages
+        if: matrix.module-shard == 1
+        run: pnpm run check:vendor
+        working-directory: blueprint-lens/modules/code-analysis
+      - name: Code Analysis module suite
+        if: matrix.module-shard
+        run: node --test --test-shard=${{ matrix.module-shard }}/2 test/*.test.mjs
+        working-directory: blueprint-lens/modules/code-analysis
+        env:
+          BLUEPRINT_LENS_TEST_JSCPD: ${{ runner.temp }}/blueprint-lens-jscpd/node_modules/.bin/jscpd
+          BLUEPRINT_LENS_CPP_PYTHON: ${{ runner.temp }}/blueprint-lens-clang/bin/python
+          BLUEPRINT_LENS_CPP_REQUIRED: '1'
+      - name: Run a complete regression shard
+        if: '!matrix.module-shard'
+        run: node scripts/run-tests.mjs --shard=${{ matrix.shard }}/4
+
+  release-browser:
+    name: Release browser gate (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          package-manager-cache: false
+          node-version: 22.23.5
+      - name: Provision a known Chrome runtime
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4 # v2.2.0
+        with:
+          chrome-version: stable
+          install-dependencies: true
+      - uses: ./.github/actions/setup-pnpm
+      - name: Install browser test dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      # The Story media suite belongs to the WebM job below.
+      - name: Run shared browser regression gate
+        run: pnpm run test:browser --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        env:
+          BLUEPRINT_LENS_CHROME: ${{ steps.setup-chrome.outputs.chrome-path }}
+          BLUEPRINT_LENS_CHROME_NO_SANDBOX: '1'
+          CI_STORY_BROWSER_OWNER: webm
+
+  release-webm:
+    name: Release WebM export
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-      - name: Fetch exact tag object
-        shell: bash
-        run: git fetch --force --no-tags origin "+refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           package-manager-cache: false
@@ -52,8 +134,6 @@ jobs:
       - uses: ./.github/actions/setup-pnpm
       - name: Install renderer dependencies
         run: pnpm install --frozen-lockfile
-      - name: Complete regression suite on canonical Node before releasing
-        run: pnpm run test:full
       - name: Provision a known Chrome runtime
         id: setup-chrome
         uses: browser-actions/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4 # v2.2.0
@@ -67,12 +147,22 @@ jobs:
         env:
           BLUEPRINT_LENS_CHROME: ${{ steps.setup-chrome.outputs.chrome-path }}
           BLUEPRINT_LENS_CHROME_NO_SANDBOX: '1'
-      - name: Run shared browser regression gate
-        run: pnpm run test:browser
-        env:
-          BLUEPRINT_LENS_CHROME: ${{ steps.setup-chrome.outputs.chrome-path }}
-          BLUEPRINT_LENS_CHROME_NO_SANDBOX: '1'
-          CI_STORY_BROWSER_OWNER: webm
+
+  release:
+    needs: [windows-test-portability, release-regression, release-browser, release-webm]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Fetch exact tag object
+        shell: bash
+        run: git fetch --force --no-tags origin "+refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          package-manager-cache: false
+          node-version: 22.23.5
+      - uses: ./.github/actions/setup-pnpm
+      - name: Install renderer dependencies
+        run: pnpm install --frozen-lockfile
       - name: Tag must match package.json version
         run: |
           pkg_version="$(node -p "require('./blueprint-lens/package.json').version")"
