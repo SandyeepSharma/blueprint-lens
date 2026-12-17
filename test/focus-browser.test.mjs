@@ -63,7 +63,8 @@ test('Focus preserves semantic selection, relationships, reachability and shared
     window.focusErrors=[];window.pulseEvents=[];addEventListener('error',e=>focusErrors.push(e.message));addEventListener('unhandledrejection',e=>focusErrors.push(String(e.reason)));
     for(const type of ['animationend','animationcancel'])addEventListener(type,e=>{if(e.target.matches('.relationship-flow-pulse'))pulseEvents.push({type,trusted:e.isTrusted});},true);
     try{localStorage.removeItem('blueprint-lens-motion');}catch(_){}
-    window.focusWait=predicate=>new Promise((resolve,reject)=>{const start=performance.now();function poll(){if(predicate())return resolve();if(performance.now()-start>12000)return reject(new Error('Focus observation timed out'));requestAnimationFrame(poll);}requestAnimationFrame(poll);});
+    // The budget covers a loaded CI runner; the checks are about behavior, not speed.
+    window.focusWait=predicate=>new Promise((resolve,reject)=>{const start=performance.now();function poll(){if(predicate())return resolve();if(performance.now()-start>30000)return reject(new Error('Focus observation timed out waiting for: '+String(predicate)));requestAnimationFrame(poll);}requestAnimationFrame(poll);});
   ` });
   let navigationId=0;
   async function load(mode='graph', { theme='dark', reduced=true, width=1440, hash='' }={}) {
