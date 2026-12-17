@@ -518,7 +518,14 @@ test('story SVGs render in <img>/<picture>, settle under prefers-reduced-motion,
     await seekVideo(video, 0.25);
     const firstFrame = frameSample(video);
     await seekVideo(video, video.duration - 0.5);
-    const lastFrame = frameSample(video);
+    // seeked can fire before the new frame is ready to draw, so a busy machine
+    // samples the previous frame again. Resample while it is pixel-identical
+    // to the first frame; a video that never advances still fails below.
+    let lastFrame = frameSample(video);
+    for (let attempt = 0; attempt < 40 && lastFrame.every((channel, i) => channel === firstFrame[i]); attempt += 1) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+      lastFrame = frameSample(video);
+    }
     video.removeAttribute('src');
     video.load();
     URL.revokeObjectURL(vUrl);

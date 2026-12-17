@@ -1793,5 +1793,6 @@ test('CI and tagged releases keep real Windows paths on both Nodes and detailed 
 
   const releaseWorkflow = workflows[1][1];
   const release = workflowJob(releaseWorkflow, 'release');
-  assert.match(release, /needs:\s*windows-test-portability/);
+  assert.match(release, /needs:\s*\[windows-test-portability, release-regression, release-browser, release-webm\]/,
+    'publication waits for the Windows contracts and every parallel release gate');
 });

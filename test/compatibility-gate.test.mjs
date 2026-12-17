@@ -87,6 +87,15 @@ test('all maintained Node check names remain and publication uses exhaustive ver
     assert.equal(step.if, "needs.scope.outputs.scope == 'core'", 'full aggregation must not bootstrap another runtime');
   }
   assert.ok(ci.jobs.test.steps.some(step => step.run === 'pnpm run test:compat'));
-  assert.ok(release.jobs.release.steps.some(step => step.run === 'pnpm run test:full'));
-  assert.ok(!release.jobs.release.steps.some(step => step.run === 'pnpm test'));
+  // The release runs the complete regression (test:full) as parallel shards
+  // that cover the same parts, and publishes only after every shard passes.
+  const regression = release.jobs['release-regression'];
+  assert.deepEqual(regression.strategy.matrix.shard, [1, 2, 3, 4]);
+  assert.deepEqual(regression.strategy.matrix.include.map(entry => entry['module-shard']), [1, 2]);
+  assert.ok(regression.steps.some(step => step.run === 'node scripts/run-tests.mjs --shard=${{ matrix.shard }}/4'));
+  assert.ok(regression.steps.some(step => step.run === 'node --test --test-shard=${{ matrix.module-shard }}/2 test/*.test.mjs'));
+  assert.ok(regression.steps.some(step => step.run === 'pnpm run test:generated' && step.if === 'matrix.shard == 2'));
+  assert.equal(regression.strategy['fail-fast'], false);
+  assert.ok(release.jobs.release.needs.includes('release-regression'));
+  for (const job of Object.values(release.jobs)) assert.ok(!job.steps.some(step => step.run === 'pnpm test'));
 });

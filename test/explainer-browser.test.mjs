@@ -235,7 +235,9 @@ test('a hosted Viewer keeps preset controls and blueprint decoration without sta
   // Enter the hosted frame as a reader would. Chrome 158 keeps child focus
   // on body when DevTools calls .focus() before the host enters that frame.
   await keyboardActivate(browser,'[data-close-diagram]','Tab');
-  const entered=await pageValue(browser,`({inside:document.activeElement.matches('#diagram-dialog iframe'),active:document.activeElement.outerHTML.slice(0,160),frame:(()=>{const f=document.querySelector('#diagram-dialog iframe');if(!f)return null;const r=f.getBoundingClientRect();return {w:r.width,h:r.height,visible:getComputedStyle(f).visibility,display:getComputedStyle(f).display,tab:f.tabIndex}})()})`);
+  // Tabbing into the sandboxed (out-of-process) Viewer frame hands focus over
+  // asynchronously; the host shows body in between. Wait for the handoff.
+  let entered;for(let attempt=0;attempt<40;attempt++){entered=await pageValue(browser,`({inside:document.activeElement.matches('#diagram-dialog iframe'),active:document.activeElement.outerHTML.slice(0,160),frame:(()=>{const f=document.querySelector('#diagram-dialog iframe');if(!f)return null;const r=f.getBoundingClientRect();return {w:r.width,h:r.height,visible:getComputedStyle(f).visibility,display:getComputedStyle(f).display,tab:f.tabIndex}})()})`);if(entered.inside)break;await new Promise(resolve=>setTimeout(resolve,50));}
   assert.equal(entered.inside,true,'Tab enters the native Viewer from the dialog close button: '+JSON.stringify(entered));
   const attached=await browser.cdp.send('Target.attachToTarget',{targetId:viewer.targetId,flatten:true});
   try {
